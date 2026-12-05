@@ -1,5 +1,5 @@
 {
-  "generated_at": 1796474681,
+  "generated_at": 1796475816,
   "count": 141823,
   "hltb": {
     "10": {
@@ -309,13 +309,13 @@
       "complete": 104.0,
       "avg": 48.8,
       "match": "Defense Grid: The Awakening",
-      "fetched_at": 1796011545,
+      "fetched_at": 1796475708,
       "raw": {
         "main": 11.4,
         "extra": 31.1,
         "complete": 104.0
       },
-      "n_comp": 969
+      "n_comp": 970
     },
     "32440": {
       "main": null,
@@ -995,13 +995,13 @@
       "complete": 2.7,
       "avg": 2.2,
       "match": "Hexcells",
-      "fetched_at": 1796011253,
+      "fetched_at": 1796475349,
       "raw": {
         "main": 1.9,
         "extra": 2.0,
         "complete": 2.7
       },
-      "n_comp": 1864
+      "n_comp": 1866
     },
     "268910": {
       "main": 10.6,
@@ -1457,13 +1457,14 @@
       "complete": 11.3,
       "avg": 8.4,
       "match": "Yoku's Island Express",
-      "fetched_at": 1796011610,
+      "fetched_at": 1796475773,
       "raw": {
         "main": 5.7,
         "extra": 8.1,
         "complete": 11.3
       },
-      "n_comp": 1993
+      "n_comp": 1997,
+      "comp_grew": true
     },
     "337320": {
       "main": 5.3,
@@ -1916,7 +1917,7 @@
       "complete": 74.1,
       "avg": 48.3,
       "match": "Epic Battle Fantasy 5",
-      "fetched_at": 1796011202,
+      "fetched_at": 1796475305,
       "raw": {
         "main": 28.0,
         "extra": 42.9,
@@ -2220,7 +2221,7 @@
       "complete": 113.4,
       "avg": 57.7,
       "match": "Turing Complete",
-      "fetched_at": 1796011419,
+      "fetched_at": 1796475575,
       "raw": {
         "main": 18.1,
         "extra": 41.5,
@@ -42132,7 +42133,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Krampus",
-      "fetched_at": 1792547628,
+      "fetched_at": 1796474804,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -45330,18 +45331,18 @@
       "n_comp": 2
     },
     "3855540": {
-      "main": 14.3,
+      "main": 14.5,
       "extra": 33.6,
       "complete": 48.6,
       "avg": 32.2,
       "match": "Black Souls II",
-      "fetched_at": 1796011411,
+      "fetched_at": 1796475542,
       "raw": {
-        "main": 14.3,
+        "main": 14.5,
         "extra": 33.6,
         "complete": 48.6
       },
-      "n_comp": 67
+      "n_comp": 68
     },
     "4302410": {
       "main": null,
@@ -80294,7 +80295,7 @@
       "complete": 214.1,
       "avg": 104.8,
       "match": "Hello Kitty Island Adventure",
-      "fetched_at": 1796010812,
+      "fetched_at": 1796474923,
       "raw": {
         "main": 26.2,
         "extra": 74.1,
@@ -130074,18 +130075,18 @@
       "attempts": 6
     },
     "3755860": {
-      "main": 14.3,
+      "main": 14.5,
       "extra": 33.6,
       "complete": 48.6,
       "avg": 32.2,
       "match": "Black Souls II",
-      "fetched_at": 1796010956,
+      "fetched_at": 1796475058,
       "raw": {
-        "main": 14.3,
+        "main": 14.5,
         "extra": 33.6,
         "complete": 48.6
       },
-      "n_comp": 67
+      "n_comp": 68
     },
     "3755920": {
       "main": null,
@@ -133803,7 +133804,7 @@
       "complete": 5.1,
       "avg": 4.6,
       "match": "Keep on Mining!",
-      "fetched_at": 1796010935,
+      "fetched_at": 1796475037,
       "raw": {
         "main": 4.1,
         "extra": 4.6,
@@ -137702,13 +137703,13 @@
       "complete": 23.4,
       "avg": 12.8,
       "match": "RACCOIN: Coin Pusher Roguelike",
-      "fetched_at": 1796011942,
+      "fetched_at": 1796475356,
       "raw": {
         "main": 2.2,
         "extra": 12.8,
         "complete": 23.4
       },
-      "n_comp": 64
+      "n_comp": 65
     },
     "3784040": {
       "main": 3.9,
@@ -278297,18 +278298,19 @@
       "n_comp": 1
     },
     "4121170": {
-      "main": 3.0,
-      "extra": 3.0,
-      "complete": 3.7,
-      "avg": 3.2,
-      "match": "Fears to Fathom - Scratch Creek",
-      "fetched_at": 1796010924,
+      "main": 2.0,
+      "extra": 2.1,
+      "complete": 2.1,
+      "avg": 2.1,
+      "match": "Fears to Fathom - Ironbark Lookout",
+      "fetched_at": 1796475027,
       "raw": {
-        "main": 3.0,
-        "extra": 3.0,
-        "complete": 3.7
+        "main": 2.0,
+        "extra": 2.1,
+        "complete": 2.1
       },
-      "n_comp": 81
+      "n_comp": 294,
+      "comp_grew": true
     },
     "4121260": {
       "main": null,
@@ -279432,7 +279434,7 @@
       "complete": 38.9,
       "avg": 25.5,
       "match": "Stronghold 2",
-      "fetched_at": 1796011370,
+      "fetched_at": 1796475460,
       "raw": {
         "main": 16.9,
         "extra": 20.8,
@@ -279840,7 +279842,7 @@
       "complete": 74.6,
       "avg": 39.0,
       "match": "PULSAR: Lost Colony",
-      "fetched_at": 1796011355,
+      "fetched_at": 1796475444,
       "raw": {
         "main": 18.4,
         "extra": 23.9,
@@ -279977,7 +279979,7 @@
       "complete": 122.9,
       "avg": 55.2,
       "match": "Offworld Trading Company",
-      "fetched_at": 1796011354,
+      "fetched_at": 1796475442,
       "raw": {
         "main": 9.2,
         "extra": 33.6,
@@ -280107,13 +280109,14 @@
       "complete": 71.5,
       "avg": 47.0,
       "match": "Final Fantasy XIII-2",
-      "fetched_at": 1796011092,
+      "fetched_at": 1796475190,
       "raw": {
         "main": 28.0,
         "extra": 41.6,
         "complete": 71.5
       },
-      "n_comp": 2893
+      "n_comp": 2898,
+      "comp_grew": true
     },
     "293760": {
       "main": null,
@@ -280374,7 +280377,7 @@
       "complete": 46.8,
       "avg": 35.6,
       "match": "The Universim",
-      "fetched_at": 1796010856,
+      "fetched_at": 1796474961,
       "raw": {
         "main": 14.8,
         "extra": 45.1,
@@ -280945,7 +280948,7 @@
       "complete": 31.2,
       "avg": 21.9,
       "match": "Gold Rush: The Game",
-      "fetched_at": 1796010746,
+      "fetched_at": 1796474860,
       "raw": {
         "main": 10.9,
         "extra": 23.6,
@@ -281428,7 +281431,7 @@
       "complete": 82.6,
       "avg": 52.8,
       "match": "Xenonauts 2",
-      "fetched_at": 1796011280,
+      "fetched_at": 1796475373,
       "raw": {
         "main": 27.0,
         "extra": 48.7,
@@ -281719,7 +281722,7 @@
       "complete": 86.4,
       "avg": 52.2,
       "match": "Old World",
-      "fetched_at": 1796010989,
+      "fetched_at": 1796475091,
       "raw": {
         "main": 23.1,
         "extra": 47.0,
@@ -281821,7 +281824,7 @@
       "complete": 5811.7,
       "avg": 1979.5,
       "match": "Idle Champions of the Forgotten Realms",
-      "fetched_at": 1796010766,
+      "fetched_at": 1796474878,
       "raw": {
         "main": 39.5,
         "extra": 87.3,
@@ -282691,7 +282694,7 @@
       "complete": 55.4,
       "avg": 33.5,
       "match": "Per Aspera",
-      "fetched_at": 1796011350,
+      "fetched_at": 1796475439,
       "raw": {
         "main": 19.9,
         "extra": 25.3,
@@ -283054,7 +283057,7 @@
       "complete": 164.9,
       "avg": 113.1,
       "match": "Super Robot Wars 30",
-      "fetched_at": 1796011046,
+      "fetched_at": 1796475146,
       "raw": {
         "main": 57.6,
         "extra": 116.9,
@@ -283520,7 +283523,7 @@
       "complete": 68.7,
       "avg": 31.6,
       "match": "Root",
-      "fetched_at": 1796011531,
+      "fetched_at": 1796475695,
       "raw": {
         "main": 1.5,
         "extra": 24.5,
@@ -283848,13 +283851,13 @@
       "complete": 116.6,
       "avg": 77.9,
       "match": "Digimon Story: Cyber Sleuth",
-      "fetched_at": 1796010803,
+      "fetched_at": 1796474914,
       "raw": {
         "main": 50.2,
         "extra": 66.9,
         "complete": 116.6
       },
-      "n_comp": 832
+      "n_comp": 834
     },
     "1043810": {
       "main": 13.1,
@@ -284394,7 +284397,7 @@
       "complete": 93.0,
       "avg": 66.6,
       "match": "The Last Spell",
-      "fetched_at": 1796010786,
+      "fetched_at": 1796474897,
       "raw": {
         "main": 40.7,
         "extra": 66.0,
@@ -284505,18 +284508,18 @@
       "n_comp": 82
     },
     "1121640": {
-      "main": 13.9,
+      "main": 14.3,
       "extra": 19.5,
-      "complete": 35.5,
+      "complete": 35.1,
       "avg": 23.0,
       "match": "The Wandering Village",
-      "fetched_at": 1796010926,
+      "fetched_at": 1796475029,
       "raw": {
-        "main": 13.9,
+        "main": 14.3,
         "extra": 19.5,
-        "complete": 35.5
+        "complete": 35.1
       },
-      "n_comp": 109
+      "n_comp": 111
     },
     "1124260": {
       "main": 4.0,
@@ -284936,7 +284939,7 @@
       "complete": 20.9,
       "avg": 17.1,
       "match": "Starship Troopers: Terran Command",
-      "fetched_at": 1796010828,
+      "fetched_at": 1796474939,
       "raw": {
         "main": 13.8,
         "extra": 16.5,
@@ -285455,13 +285458,14 @@
       "complete": 49.0,
       "avg": 23.3,
       "match": "Ship of Fools",
-      "fetched_at": 1796011172,
+      "fetched_at": 1796475274,
       "raw": {
         "main": 6.1,
         "extra": 14.9,
         "complete": 49.0
       },
-      "n_comp": 173
+      "n_comp": 176,
+      "comp_grew": true
     },
     "1287530": {
       "main": 25.8,
@@ -286622,7 +286626,7 @@
       "complete": 31.2,
       "avg": 23.8,
       "match": "Tempest Rising",
-      "fetched_at": 1796010823,
+      "fetched_at": 1796474933,
       "raw": {
         "main": 16.7,
         "extra": 23.5,
@@ -286666,7 +286670,7 @@
       "complete": 128.1,
       "avg": 76.1,
       "match": "Settlement Survival",
-      "fetched_at": 1796010944,
+      "fetched_at": 1796475046,
       "raw": {
         "main": 30.5,
         "extra": 69.8,
@@ -287224,7 +287228,7 @@
       "complete": 79.8,
       "avg": 39.7,
       "match": "Dune: Spice Wars",
-      "fetched_at": 1796010790,
+      "fetched_at": 1796474901,
       "raw": {
         "main": 12.3,
         "extra": 27.0,
@@ -287628,13 +287632,13 @@
       "complete": 110.6,
       "avg": 70.5,
       "match": "For The King II",
-      "fetched_at": 1796010750,
+      "fetched_at": 1796474863,
       "raw": {
         "main": 39.9,
         "extra": 61.0,
         "complete": 110.6
       },
-      "n_comp": 79
+      "n_comp": 81
     },
     "1677280": {
       "main": 21.7,
@@ -288091,13 +288095,14 @@
       "complete": 123.6,
       "avg": 89.7,
       "match": "Shin Megami Tensei: Persona 3 Portable",
-      "fetched_at": 1796011404,
+      "fetched_at": 1796475535,
       "raw": {
         "main": 64.3,
         "extra": 81.2,
         "complete": 123.6
       },
-      "n_comp": 2697
+      "n_comp": 2700,
+      "comp_grew": true
     },
     "1812300": {
       "main": 15.1,
@@ -288312,7 +288317,7 @@
       "complete": 80.0,
       "avg": 38.3,
       "match": "Total Conflict: Resistance",
-      "fetched_at": 1796011599,
+      "fetched_at": 1796475763,
       "raw": {
         "main": 15.0,
         "extra": 20.0,
@@ -288701,7 +288706,7 @@
       "complete": 18.3,
       "avg": 13.4,
       "match": "Windblown",
-      "fetched_at": 1796010861,
+      "fetched_at": 1796474965,
       "raw": {
         "main": 10.2,
         "extra": 11.6,
@@ -289588,16 +289593,16 @@
     "2060160": {
       "main": 9.8,
       "extra": 20.4,
-      "complete": 33.2,
-      "avg": 21.1,
+      "complete": 35.5,
+      "avg": 21.9,
       "match": "The Farmer Was Replaced",
-      "fetched_at": 1796010879,
+      "fetched_at": 1796474986,
       "raw": {
         "main": 9.8,
         "extra": 20.4,
-        "complete": 33.2
+        "complete": 35.5
       },
-      "n_comp": 82
+      "n_comp": 83
     },
     "2060240": {
       "main": null,
@@ -290330,7 +290335,7 @@
       "complete": 95.9,
       "avg": 67.9,
       "match": "Two Point Museum",
-      "fetched_at": 1796010792,
+      "fetched_at": 1796474902,
       "raw": {
         "main": 44.9,
         "extra": 62.8,
@@ -290973,7 +290978,7 @@
       "complete": 65.0,
       "avg": 42.0,
       "match": "Super Fantasy Kingdom",
-      "fetched_at": 1796011207,
+      "fetched_at": 1796475310,
       "raw": {
         "main": 11.4,
         "extra": 49.6,
@@ -292329,7 +292334,7 @@
       "complete": 248.4,
       "avg": 110.2,
       "match": "Diablo II",
-      "fetched_at": 1796011143,
+      "fetched_at": 1796475245,
       "raw": {
         "main": 34.1,
         "extra": 48.2,
@@ -292852,7 +292857,7 @@
       "complete": 11.9,
       "avg": 10.2,
       "match": "Aviassembly",
-      "fetched_at": 1796010882,
+      "fetched_at": 1796474987,
       "raw": {
         "main": 8.5,
         "extra": 10.1,
@@ -292965,7 +292970,7 @@
       "complete": 62.5,
       "avg": 42.6,
       "match": "Planet Coaster 2",
-      "fetched_at": 1796010769,
+      "fetched_at": 1796474881,
       "raw": {
         "main": 23.0,
         "extra": 42.3,
@@ -293070,7 +293075,7 @@
       "complete": 24.1,
       "avg": 15.4,
       "match": "Sol Cesto",
-      "fetched_at": 1796011644,
+      "fetched_at": 1796475808,
       "raw": {
         "main": 9.2,
         "extra": 12.8,
@@ -294887,7 +294892,7 @@
       "complete": 22.1,
       "avg": 16.0,
       "match": "Town to City",
-      "fetched_at": 1796010979,
+      "fetched_at": 1796475081,
       "raw": {
         "main": 11.0,
         "extra": 14.9,
@@ -295340,17 +295345,17 @@
     },
     "3274580": {
       "main": 10.4,
-      "extra": 25.0,
-      "complete": 59.8,
-      "avg": 31.7,
+      "extra": 23.8,
+      "complete": 54.1,
+      "avg": 29.4,
       "match": "Anno 117: Pax Romana",
-      "fetched_at": 1796010809,
+      "fetched_at": 1796474920,
       "raw": {
         "main": 10.4,
-        "extra": 25.0,
-        "complete": 59.8
+        "extra": 23.8,
+        "complete": 54.1
       },
-      "n_comp": 61
+      "n_comp": 62
     },
     "3284290": {
       "main": 3.5,
@@ -306496,13 +306501,13 @@
       "complete": 29.9,
       "avg": 18.3,
       "match": "Magical Princess",
-      "fetched_at": 1796010928,
+      "fetched_at": 1796475030,
       "raw": {
         "main": 8.8,
         "extra": 16.1,
         "complete": 29.9
       },
-      "n_comp": 34
+      "n_comp": 35
     },
     "3575980": {
       "main": 9.3,
@@ -315975,7 +315980,7 @@
       "complete": 159.6,
       "avg": 106.7,
       "match": "Zenless Zone Zero",
-      "fetched_at": 1796010743,
+      "fetched_at": 1796474856,
       "raw": {
         "main": 49.2,
         "extra": 111.2,
@@ -322238,7 +322243,7 @@
       "complete": 31.9,
       "avg": 19.4,
       "match": "Command & Conquer: Red Alert 3 - Uprising",
-      "fetched_at": 1796011296,
+      "fetched_at": 1796475386,
       "raw": {
         "main": 9.8,
         "extra": 16.4,
@@ -322252,13 +322257,13 @@
       "complete": 36.2,
       "avg": 27.3,
       "match": "Command & Conquer: Red Alert 3",
-      "fetched_at": 1796011314,
+      "fetched_at": 1796475402,
       "raw": {
         "main": 20.9,
         "extra": 24.7,
         "complete": 36.2
       },
-      "n_comp": 851
+      "n_comp": 852
     },
     "25980": {
       "main": null,
@@ -322642,13 +322647,13 @@
       "complete": 29.8,
       "avg": 22.1,
       "match": "Dungeons 2",
-      "fetched_at": 1796011564,
+      "fetched_at": 1796475729,
       "raw": {
         "main": 15.4,
         "extra": 21.0,
         "complete": 29.8
       },
-      "n_comp": 445
+      "n_comp": 446
     },
     "280680": {
       "main": null,
@@ -322712,7 +322717,7 @@
       "complete": 91.8,
       "avg": 52.1,
       "match": "RollerCoaster Tycoon 2: Triple Thrill Pack",
-      "fetched_at": 1796011300,
+      "fetched_at": 1796475390,
       "raw": {
         "main": 19.4,
         "extra": 45.0,
@@ -323031,7 +323036,7 @@
       "complete": 33.0,
       "avg": 28.5,
       "match": "Sheltered",
-      "fetched_at": 1796011112,
+      "fetched_at": 1796475209,
       "raw": {
         "main": 21.1,
         "extra": 31.4,
@@ -323135,7 +323140,7 @@
       "complete": 60.7,
       "avg": 38.2,
       "match": "Anno 2205",
-      "fetched_at": 1796011099,
+      "fetched_at": 1796475197,
       "raw": {
         "main": 18.2,
         "extra": 35.8,
@@ -323576,7 +323581,7 @@
       "complete": 60.2,
       "avg": 38.1,
       "match": "Metal Gear Survive",
-      "fetched_at": 1796011380,
+      "fetched_at": 1796475472,
       "raw": {
         "main": 22.7,
         "extra": 31.3,
@@ -324321,17 +324326,17 @@
     },
     "750130": {
       "main": 18.8,
-      "extra": 25.8,
+      "extra": 25.7,
       "complete": 31.7,
       "avg": 25.4,
       "match": "The Sinking City",
-      "fetched_at": 1796011418,
+      "fetched_at": 1796475571,
       "raw": {
         "main": 18.8,
-        "extra": 25.8,
+        "extra": 25.7,
         "complete": 31.7
       },
-      "n_comp": 622
+      "n_comp": 624
     },
     "751780": {
       "main": 15.6,
@@ -324414,13 +324419,13 @@
       "complete": 49.0,
       "avg": 30.9,
       "match": "Mr. Prepper",
-      "fetched_at": 1796011483,
+      "fetched_at": 1796475642,
       "raw": {
         "main": 14.3,
         "extra": 29.4,
         "complete": 49.0
       },
-      "n_comp": 88
+      "n_comp": 89
     },
     "768200": {
       "main": 30.9,
@@ -324456,7 +324461,7 @@
       "complete": 146.8,
       "avg": 83.9,
       "match": "MechWarrior 5: Mercenaries",
-      "fetched_at": 1796010759,
+      "fetched_at": 1796474871,
       "raw": {
         "main": 34.8,
         "extra": 70.0,
@@ -324541,13 +324546,13 @@
       "complete": 27.1,
       "avg": 18.6,
       "match": "Atomfall",
-      "fetched_at": 1796011543,
+      "fetched_at": 1796475706,
       "raw": {
         "main": 10.7,
         "extra": 17.9,
         "complete": 27.1
       },
-      "n_comp": 588
+      "n_comp": 590
     },
     "805550": {
       "main": 14.5,
@@ -325083,7 +325088,7 @@
       "complete": 32.6,
       "avg": 24.5,
       "match": "Kebab Chefs! - Restaurant Simulator",
-      "fetched_at": 1796010937,
+      "fetched_at": 1796475039,
       "raw": {
         "main": 16.7,
         "extra": 24.3,
@@ -325797,7 +325802,7 @@
       "complete": 26.7,
       "avg": 24.1,
       "match": "Voidtrain",
-      "fetched_at": 1796010869,
+      "fetched_at": 1796474973,
       "raw": {
         "main": 19.8,
         "extra": 25.8,
@@ -326304,13 +326309,13 @@
       "complete": 12.8,
       "avg": 10.0,
       "match": "Warpips",
-      "fetched_at": 1796011622,
+      "fetched_at": 1796475785,
       "raw": {
         "main": 7.0,
         "extra": 10.2,
         "complete": 12.8
       },
-      "n_comp": 96
+      "n_comp": 97
     },
     "1299460": {
       "main": 10.4,
@@ -326533,7 +326538,7 @@
       "complete": 32.4,
       "avg": 28.0,
       "match": "Taxi Life: A City Driving Simulator",
-      "fetched_at": 1796011501,
+      "fetched_at": 1796475662,
       "raw": {
         "main": 21.5,
         "extra": 30.0,
@@ -326796,13 +326801,13 @@
       "complete": 38.6,
       "avg": 22.2,
       "match": "Democracy 4",
-      "fetched_at": 1796011070,
+      "fetched_at": 1796475171,
       "raw": {
         "main": 6.8,
         "extra": 21.1,
         "complete": 38.6
       },
-      "n_comp": 80
+      "n_comp": 81
     },
     "1419850": {
       "main": 76.6,
@@ -327074,7 +327079,7 @@
       "complete": 60.6,
       "avg": 43.8,
       "match": "Last Train Home",
-      "fetched_at": 1796011552,
+      "fetched_at": 1796475715,
       "raw": {
         "main": 28.0,
         "extra": 42.9,
@@ -327463,7 +327468,7 @@
       "complete": 43.5,
       "avg": 23.2,
       "match": "Tape to Tape",
-      "fetched_at": 1796011630,
+      "fetched_at": 1796475794,
       "raw": {
         "main": 6.5,
         "extra": 19.6,
@@ -327731,7 +327736,7 @@
       "complete": 30.8,
       "avg": 28.5,
       "match": "Forever Skies",
-      "fetched_at": 1796010898,
+      "fetched_at": 1796475001,
       "raw": {
         "main": 26.6,
         "extra": 28.0,
@@ -327903,7 +327908,7 @@
       "complete": 81.2,
       "avg": 59.1,
       "match": "Sengoku Dynasty",
-      "fetched_at": 1796010948,
+      "fetched_at": 1796475050,
       "raw": {
         "main": 28.3,
         "extra": 67.7,
@@ -328120,7 +328125,7 @@
       "complete": 50.0,
       "avg": 34.3,
       "match": "HumanitZ",
-      "fetched_at": 1796010772,
+      "fetched_at": 1796474884,
       "raw": {
         "main": 23.0,
         "extra": 30.0,
@@ -328405,7 +328410,7 @@
       "complete": 102.7,
       "avg": 49.5,
       "match": "Rogue Tower",
-      "fetched_at": 1796011263,
+      "fetched_at": 1796475358,
       "raw": {
         "main": 10.2,
         "extra": 35.5,
@@ -329120,13 +329125,13 @@
       "complete": 34.0,
       "avg": 25.4,
       "match": "Tiny Bookshop",
-      "fetched_at": 1796010950,
+      "fetched_at": 1796475052,
       "raw": {
         "main": 17.9,
         "extra": 24.2,
         "complete": 34.0
       },
-      "n_comp": 144
+      "n_comp": 145
     },
     "2134900": {
       "main": null,
@@ -329595,7 +329600,7 @@
       "complete": 15.9,
       "avg": 13.1,
       "match": "Into the Dead: Our Darkest Days",
-      "fetched_at": 1796010870,
+      "fetched_at": 1796474975,
       "raw": {
         "main": 9.8,
         "extra": 13.7,
@@ -329766,13 +329771,13 @@
       "complete": 16.0,
       "avg": 12.2,
       "match": "Five Nights at Freddy's: Help Wanted 2",
-      "fetched_at": 1796011577,
+      "fetched_at": 1796475741,
       "raw": {
         "main": 8.4,
         "extra": 12.1,
         "complete": 16.0
       },
-      "n_comp": 89
+      "n_comp": 90
     },
     "2287550": {
       "main": null,
@@ -330123,7 +330128,7 @@
       "complete": 78.3,
       "avg": 40.8,
       "match": "Car Dealer Simulator",
-      "fetched_at": 1796010854,
+      "fetched_at": 1796474960,
       "raw": {
         "main": 21.9,
         "extra": 22.1,
@@ -330165,7 +330170,7 @@
       "complete": 470.0,
       "avg": 229.3,
       "match": "Farm Together 2",
-      "fetched_at": 1796011502,
+      "fetched_at": 1796475664,
       "raw": {
         "main": 3.0,
         "extra": 214.9,
@@ -331107,7 +331112,7 @@
       "complete": 18.4,
       "avg": 13.6,
       "match": "Ale & Tale Tavern",
-      "fetched_at": 1796010860,
+      "fetched_at": 1796474964,
       "raw": {
         "main": 9.3,
         "extra": 13.1,
@@ -331263,7 +331268,7 @@
       "complete": 28.6,
       "avg": 20.7,
       "match": "Command & Conquer: Generals - Zero Hour",
-      "fetched_at": 1796011146,
+      "fetched_at": 1796475248,
       "raw": {
         "main": 13.9,
         "extra": 19.6,
@@ -331401,7 +331406,7 @@
       "complete": 24.3,
       "avg": 12.2,
       "match": "Keep Driving",
-      "fetched_at": 1796011155,
+      "fetched_at": 1796475257,
       "raw": {
         "main": 3.6,
         "extra": 8.6,
@@ -331792,18 +331797,18 @@
       "n_comp": 2
     },
     "2933080": {
-      "main": 11.7,
+      "main": 11.5,
       "extra": 18.1,
-      "complete": 46.5,
-      "avg": 25.4,
+      "complete": 46.9,
+      "avg": 25.5,
       "match": "Crime Boss: Rockay City",
-      "fetched_at": 1796010845,
+      "fetched_at": 1796474951,
       "raw": {
-        "main": 11.7,
+        "main": 11.5,
         "extra": 18.1,
-        "complete": 46.5
+        "complete": 46.9
       },
-      "n_comp": 114
+      "n_comp": 115
     },
     "2933130": {
       "main": 36.2,
@@ -332742,14 +332747,14 @@
     },
     "3293260": {
       "main": 20.0,
-      "extra": 28.9,
+      "extra": 29.4,
       "complete": 42.0,
-      "avg": 30.3,
+      "avg": 30.5,
       "match": "Waterpark Simulator",
-      "fetched_at": 1796010770,
+      "fetched_at": 1796474882,
       "raw": {
         "main": 20.0,
-        "extra": 28.9,
+        "extra": 29.4,
         "complete": 42.0
       },
       "n_comp": 47
@@ -364400,7 +364405,7 @@
       "complete": 1.5,
       "avg": 1.4,
       "match": "93, Kuindzhi",
-      "fetched_at": 1796011109,
+      "fetched_at": 1796475206,
       "raw": {
         "main": 1.2,
         "extra": 1.4,
@@ -369676,13 +369681,13 @@
       "complete": 0.8,
       "avg": 0.7,
       "match": "Control, I'm Not Coming Back",
-      "fetched_at": 1796011002,
+      "fetched_at": 1796475105,
       "raw": {
         "main": 0.6,
         "extra": 0.7,
         "complete": 0.8
       },
-      "n_comp": 110
+      "n_comp": 111
     },
     "4520990": {
       "main": null,
@@ -416264,16 +416269,16 @@
     "3167550": {
       "main": 12.8,
       "extra": 21.8,
-      "complete": 85.1,
-      "avg": 39.9,
+      "complete": 85.8,
+      "avg": 40.1,
       "match": "Tiny Pasture",
-      "fetched_at": 1796010911,
+      "fetched_at": 1796475015,
       "raw": {
         "main": 12.8,
         "extra": 21.8,
-        "complete": 85.1
+        "complete": 85.8
       },
-      "n_comp": 66
+      "n_comp": 67
     },
     "3167610": {
       "main": null,
@@ -486878,7 +486883,7 @@
       "complete": 127.2,
       "avg": 71.4,
       "match": "Rome: Total War",
-      "fetched_at": 1796011053,
+      "fetched_at": 1796475153,
       "raw": {
         "main": 34.1,
         "extra": 52.8,
@@ -486892,7 +486897,7 @@
       "complete": 47.6,
       "avg": 22.9,
       "match": "Sonic Rumble Party",
-      "fetched_at": 1796011557,
+      "fetched_at": 1796475720,
       "raw": {
         "main": 2.0,
         "extra": 19.1,
@@ -528277,18 +528282,18 @@
       "attempts": 6
     },
     "2830030": {
-      "main": 8.3,
+      "main": 8.2,
       "extra": 10.3,
       "complete": 11.8,
       "avg": 10.1,
       "match": "MotorSlice",
-      "fetched_at": 1796011328,
+      "fetched_at": 1796475416,
       "raw": {
-        "main": 8.3,
+        "main": 8.2,
         "extra": 10.3,
         "complete": 11.8
       },
-      "n_comp": 186
+      "n_comp": 188
     },
     "2830060": {
       "main": null,
@@ -538253,13 +538258,13 @@
       "complete": 5.8,
       "avg": 5.1,
       "match": "Nunholy",
-      "fetched_at": 1796011612,
+      "fetched_at": 1796475775,
       "raw": {
         "main": 3.9,
         "extra": 5.5,
         "complete": 5.8
       },
-      "n_comp": 88
+      "n_comp": 89
     },
     "2854770": {
       "main": null,
@@ -547872,13 +547877,13 @@
       "complete": 155.7,
       "avg": 68.8,
       "match": "WWE 2K25",
-      "fetched_at": 1796011011,
+      "fetched_at": 1796475112,
       "raw": {
         "main": 11.3,
         "extra": 39.3,
         "complete": 155.7
       },
-      "n_comp": 115
+      "n_comp": 116
     },
     "2878990": {
       "main": null,
@@ -553521,7 +553526,7 @@
       "complete": 114.0,
       "avg": 82.4,
       "match": "Of Ash and Steel",
-      "fetched_at": 1796010986,
+      "fetched_at": 1796475088,
       "raw": {
         "main": 50.0,
         "extra": 83.2,
@@ -556933,7 +556938,7 @@
       "complete": 73.4,
       "avg": 31.0,
       "match": "The Spell Brigade",
-      "fetched_at": 1796010745,
+      "fetched_at": 1796474858,
       "raw": {
         "main": 3.6,
         "extra": 15.9,
@@ -568597,7 +568602,7 @@
       "complete": 0.6,
       "avg": 0.5,
       "match": "Clap Clap",
-      "fetched_at": 1796011625,
+      "fetched_at": 1796475789,
       "raw": {
         "main": 0.4,
         "extra": 0.5,
@@ -578536,7 +578541,7 @@
       "complete": 3.9,
       "avg": 2.9,
       "match": "POOLS",
-      "fetched_at": 1796011065,
+      "fetched_at": 1796475165,
       "raw": {
         "main": 2.1,
         "extra": 2.7,
@@ -578874,7 +578879,7 @@
       "complete": 3.4,
       "avg": 2.7,
       "match": "Paperwork",
-      "fetched_at": 1795238268,
+      "fetched_at": 1796474757,
       "raw": {
         "main": null,
         "extra": null,
@@ -602480,16 +602485,17 @@
     "2721890": {
       "main": 2.2,
       "extra": 2.6,
-      "complete": 2.6,
+      "complete": 2.7,
       "avg": 2.5,
       "match": "Öoo",
-      "fetched_at": 1796011067,
+      "fetched_at": 1796475168,
       "raw": {
         "main": 2.2,
         "extra": 2.6,
-        "complete": 2.6
+        "complete": 2.7
       },
-      "n_comp": 320
+      "n_comp": 324,
+      "comp_grew": true
     },
     "2721900": {
       "main": null,
@@ -608666,7 +608672,7 @@
       "complete": 30.7,
       "avg": 25.3,
       "match": "Crime Simulator",
-      "fetched_at": 1796010972,
+      "fetched_at": 1796475076,
       "raw": {
         "main": 20.0,
         "extra": 25.2,
@@ -612474,7 +612480,7 @@
       "complete": 6.8,
       "avg": 6.9,
       "match": "A Difficult Game About Climbing",
-      "fetched_at": 1796011435,
+      "fetched_at": 1796475596,
       "raw": {
         "main": 6.5,
         "extra": 7.5,
@@ -615257,14 +615263,13 @@
       "complete": 2.1,
       "avg": 2.1,
       "match": "Fears to Fathom - Ironbark Lookout",
-      "fetched_at": 1796011148,
+      "fetched_at": 1796475250,
       "raw": {
         "main": 2.0,
         "extra": 2.1,
         "complete": 2.1
       },
-      "n_comp": 294,
-      "comp_grew": true
+      "n_comp": 294
     },
     "2506290": {
       "main": 7.5,
@@ -656862,7 +656867,7 @@
       "complete": 19.7,
       "avg": 12.1,
       "match": "Lost Castle 2",
-      "fetched_at": 1796010777,
+      "fetched_at": 1796474893,
       "raw": {
         "main": 4.0,
         "extra": 12.7,
@@ -670420,7 +670425,7 @@
       "complete": 4.2,
       "avg": 3.4,
       "match": "Contraptions 3",
-      "fetched_at": 1795238204,
+      "fetched_at": 1796474696,
       "raw": {
         "main": null,
         "extra": null,
@@ -674209,17 +674214,17 @@
     },
     "2486820": {
       "main": 4.5,
-      "extra": 17.9,
+      "extra": 18.9,
       "complete": 67.7,
-      "avg": 30.0,
+      "avg": 30.4,
       "match": "Sonic Racing: CrossWorlds",
-      "fetched_at": 1796010741,
+      "fetched_at": 1796474855,
       "raw": {
         "main": 4.5,
-        "extra": 17.9,
+        "extra": 18.9,
         "complete": 67.7
       },
-      "n_comp": 355
+      "n_comp": 356
     },
     "2486880": {
       "main": 0.5,
@@ -678099,15 +678104,15 @@
       "extra": null,
       "complete": null,
       "avg": null,
-      "match": "Tank Team",
-      "fetched_at": 1796010663,
+      "match": null,
+      "fetched_at": 1796474843,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 3,
-      "attempts": 21
+      "attempts": 22
     },
     "2587590": {
       "main": 1.8,
@@ -691891,18 +691896,18 @@
       "attempts": 6
     },
     "2624870": {
-      "main": 9.6,
-      "extra": 11.6,
-      "complete": 18.7,
-      "avg": 13.3,
-      "match": "Life Is Strange: Reunion",
-      "fetched_at": 1796011363,
+      "main": 14.1,
+      "extra": 16.4,
+      "complete": 18.5,
+      "avg": 16.3,
+      "match": "Life Is Strange",
+      "fetched_at": 1796475453,
       "raw": {
-        "main": 9.6,
-        "extra": 11.6,
-        "complete": 18.7
+        "main": 14.1,
+        "extra": 16.4,
+        "complete": 18.5
       },
-      "n_comp": 340,
+      "n_comp": 18940,
       "comp_grew": true
     },
     "2624950": {
@@ -696716,7 +696721,7 @@
       "complete": 63.2,
       "avg": 33.0,
       "match": "God of Weapons",
-      "fetched_at": 1796011582,
+      "fetched_at": 1796475747,
       "raw": {
         "main": 5.3,
         "extra": 30.4,
@@ -705005,7 +705010,7 @@
       "complete": 48.5,
       "avg": 41.6,
       "match": "Code Vein II",
-      "fetched_at": 1796010921,
+      "fetched_at": 1796475023,
       "raw": {
         "main": 31.5,
         "extra": 44.8,
@@ -713170,13 +713175,13 @@
       "complete": 41.7,
       "avg": 31.8,
       "match": "Star Trucker",
-      "fetched_at": 1796011560,
+      "fetched_at": 1796475726,
       "raw": {
         "main": 22.9,
         "extra": 30.8,
         "complete": 41.7
       },
-      "n_comp": 32
+      "n_comp": 33
     },
     "2380090": {
       "main": 4.4,
@@ -725538,7 +725543,7 @@
       "complete": 64.1,
       "avg": 43.6,
       "match": "Luma Island",
-      "fetched_at": 1796010811,
+      "fetched_at": 1796474922,
       "raw": {
         "main": 30.6,
         "extra": 36.1,
@@ -731078,7 +731083,7 @@
       "complete": 13.6,
       "avg": 9.9,
       "match": "Cyber Manhunt 2: New World",
-      "fetched_at": 1796011441,
+      "fetched_at": 1796475602,
       "raw": {
         "main": 5.0,
         "extra": 11.0,
@@ -740228,13 +740233,13 @@
       "complete": 31.2,
       "avg": 24.1,
       "match": "Prince of Persia: The Lost Crown",
-      "fetched_at": 1796011027,
+      "fetched_at": 1796475128,
       "raw": {
         "main": 16.7,
         "extra": 24.5,
         "complete": 31.2
       },
-      "n_comp": 2739,
+      "n_comp": 2748,
       "comp_grew": true
     },
     "2751010": {
@@ -764494,17 +764499,16 @@
     "2223840": {
       "main": 6.2,
       "extra": 7.5,
-      "complete": 26.3,
-      "avg": 13.3,
+      "complete": 26.9,
+      "avg": 13.5,
       "match": "The Casting of Frank Stone",
-      "fetched_at": 1796011323,
+      "fetched_at": 1796475411,
       "raw": {
         "main": 6.2,
         "extra": 7.5,
-        "complete": 26.3
+        "complete": 26.9
       },
-      "n_comp": 530,
-      "comp_grew": true
+      "n_comp": 532
     },
     "2223850": {
       "main": null,
@@ -771539,13 +771543,13 @@
       "complete": 1.1,
       "avg": 1.1,
       "match": "Spilled!",
-      "fetched_at": 1796011609,
+      "fetched_at": 1796475771,
       "raw": {
         "main": 1.0,
         "extra": 1.1,
         "complete": 1.1
       },
-      "n_comp": 556
+      "n_comp": 557
     },
     "2240090": {
       "main": null,
@@ -784558,13 +784562,14 @@
       "complete": 4.1,
       "avg": 4.0,
       "match": "Boxes: Lost Fragments",
-      "fetched_at": 1796011540,
+      "fetched_at": 1796475703,
       "raw": {
         "main": 3.9,
         "extra": 3.9,
         "complete": 4.1
       },
-      "n_comp": 747
+      "n_comp": 751,
+      "comp_grew": true
     },
     "2019830": {
       "main": 0.8,
@@ -794974,7 +794979,7 @@
       "complete": 2.4,
       "avg": 2.1,
       "match": "Error143",
-      "fetched_at": 1796011538,
+      "fetched_at": 1796475701,
       "raw": {
         "main": 1.8,
         "extra": 2.2,
@@ -795684,7 +795689,7 @@
       "complete": 91.1,
       "avg": 42.4,
       "match": "Rogue: Genesia",
-      "fetched_at": 1796010913,
+      "fetched_at": 1796475017,
       "raw": {
         "main": 8.7,
         "extra": 27.3,
@@ -798175,17 +798180,17 @@
     },
     "2073250": {
       "main": 4.8,
-      "extra": 10.2,
-      "complete": 21.6,
-      "avg": 12.2,
+      "extra": 10.5,
+      "complete": 22.9,
+      "avg": 12.7,
       "match": "Rift of the NecroDancer",
-      "fetched_at": 1796011128,
+      "fetched_at": 1796475223,
       "raw": {
         "main": 4.8,
-        "extra": 10.2,
-        "complete": 21.6
+        "extra": 10.5,
+        "complete": 22.9
       },
-      "n_comp": 237
+      "n_comp": 239
     },
     "2073280": {
       "main": null,
@@ -803550,7 +803555,7 @@
       "complete": 1.4,
       "avg": 1.2,
       "match": "Unsolved Case",
-      "fetched_at": 1796011044,
+      "fetched_at": 1796475145,
       "raw": {
         "main": 1.0,
         "extra": 1.1,
@@ -806066,16 +806071,16 @@
     "2089600": {
       "main": 12.7,
       "extra": 13.4,
-      "complete": 13.4,
+      "complete": 13.5,
       "avg": 13.2,
       "match": "Urban Myth Dissolution Center",
-      "fetched_at": 1796011193,
+      "fetched_at": 1796475295,
       "raw": {
         "main": 12.7,
         "extra": 13.4,
-        "complete": 13.4
+        "complete": 13.5
       },
-      "n_comp": 119
+      "n_comp": 120
     },
     "2089620": {
       "main": 5.3,
@@ -810587,7 +810592,7 @@
       "complete": 3.2,
       "avg": 2.7,
       "match": "Escape Memoirs: Mini Stories",
-      "fetched_at": 1796011198,
+      "fetched_at": 1796475301,
       "raw": {
         "main": 2.4,
         "extra": 2.6,
@@ -820840,17 +820845,18 @@
     },
     "1902960": {
       "main": 11.2,
-      "extra": 13.4,
+      "extra": 13.3,
       "complete": 16.6,
       "avg": 13.7,
       "match": "Lost Records: Bloom & Rage",
-      "fetched_at": 1796011131,
+      "fetched_at": 1796475227,
       "raw": {
         "main": 11.2,
-        "extra": 13.4,
+        "extra": 13.3,
         "complete": 16.6
       },
-      "n_comp": 706
+      "n_comp": 710,
+      "comp_grew": true
     },
     "1903040": {
       "main": null,
@@ -821196,13 +821202,13 @@
       "complete": 11.7,
       "avg": 7.6,
       "match": "Killer Frequency",
-      "fetched_at": 1796011186,
+      "fetched_at": 1796475287,
       "raw": {
         "main": 5.2,
         "extra": 5.8,
         "complete": 11.7
       },
-      "n_comp": 726
+      "n_comp": 728
     },
     "1903630": {
       "main": null,
@@ -824683,7 +824689,7 @@
       "complete": 29.0,
       "avg": 14.7,
       "match": "The Bigs 2",
-      "fetched_at": 1795238212,
+      "fetched_at": 1796474703,
       "raw": {
         "main": 6.5,
         "extra": null,
@@ -827609,7 +827615,7 @@
       "complete": 7.6,
       "avg": 5.6,
       "match": "Strongloween: The Escape",
-      "fetched_at": 1795238214,
+      "fetched_at": 1796474705,
       "raw": {
         "main": 3.9,
         "extra": null,
@@ -828978,13 +828984,14 @@
       "complete": 60.8,
       "avg": 38.5,
       "match": "The Outer Worlds: Spacer's Choice Edition",
-      "fetched_at": 1796011570,
+      "fetched_at": 1796475735,
       "raw": {
         "main": 17.6,
         "extra": 37.0,
         "complete": 60.8
       },
-      "n_comp": 954
+      "n_comp": 957,
+      "comp_grew": true
     },
     "1920500": {
       "main": null,
@@ -835110,7 +835117,7 @@
       "complete": 6.6,
       "avg": 4.9,
       "match": "Brick Breaker",
-      "fetched_at": 1795238256,
+      "fetched_at": 1796474745,
       "raw": {
         "main": 3.0,
         "extra": 5.0,
@@ -836922,7 +836929,7 @@
       "complete": 0.8,
       "avg": 0.6,
       "match": "Human Cannonball",
-      "fetched_at": 1795238327,
+      "fetched_at": 1796474814,
       "raw": {
         "main": 0.4,
         "extra": null,
@@ -839252,7 +839259,7 @@
       "complete": 3.8,
       "avg": 3.1,
       "match": "Alchemist",
-      "fetched_at": 1795238258,
+      "fetched_at": 1796474747,
       "raw": {
         "main": null,
         "extra": null,
@@ -839262,7 +839269,7 @@
         "main",
         "extra"
       ],
-      "n_comp": 3
+      "n_comp": 1
     },
     "1942080": {
       "main": 0.6,
@@ -839302,7 +839309,7 @@
       "complete": 0.8,
       "avg": 0.7,
       "match": "The Complex: Found Footage",
-      "fetched_at": 1796010867,
+      "fetched_at": 1796474971,
       "raw": {
         "main": 0.7,
         "extra": 0.7,
@@ -840658,7 +840665,7 @@
       "complete": 9.4,
       "avg": 7.6,
       "match": "Luminous Labyrinth",
-      "fetched_at": 1795238329,
+      "fetched_at": 1796474816,
       "raw": {
         "main": null,
         "extra": null,
@@ -842603,7 +842610,7 @@
       "complete": 14.3,
       "avg": 14.4,
       "match": "Necrosmith",
-      "fetched_at": 1796011550,
+      "fetched_at": 1796475713,
       "raw": {
         "main": 12.7,
         "extra": 16.2,
@@ -842765,7 +842772,7 @@
       "complete": 19.1,
       "avg": 14.2,
       "match": "Recoil",
-      "fetched_at": 1795238261,
+      "fetched_at": 1796474748,
       "raw": {
         "main": 10.0,
         "extra": 13.4,
@@ -843813,7 +843820,7 @@
       "complete": 0.2,
       "avg": 0.2,
       "match": "Arenas of Tanks",
-      "fetched_at": 1795238285,
+      "fetched_at": 1796474774,
       "raw": {
         "main": null,
         "extra": null,
@@ -845135,19 +845142,19 @@
     "1954570": {
       "main": 11.0,
       "extra": 14.7,
-      "complete": 13.6,
-      "avg": 13.1,
+      "complete": 15.2,
+      "avg": 13.6,
       "match": "Deathtrap Dungeon",
-      "fetched_at": 1795238216,
+      "fetched_at": 1796474707,
       "raw": {
         "main": 11.0,
         "extra": null,
-        "complete": 13.6
+        "complete": 15.2
       },
       "est": [
         "extra"
       ],
-      "n_comp": 26
+      "n_comp": 25
     },
     "1954640": {
       "main": null,
@@ -845855,7 +845862,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "The Appraiser",
-      "fetched_at": 1795238287,
+      "fetched_at": 1796474775,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -850535,7 +850542,7 @@
       "complete": 9.8,
       "avg": 7.2,
       "match": "The Bear And The Admiral",
-      "fetched_at": 1795238262,
+      "fetched_at": 1796474750,
       "raw": {
         "main": 5.0,
         "extra": null,
@@ -856334,7 +856341,7 @@
       "complete": 14.6,
       "avg": 10.7,
       "match": "Vindictus: Defying Fate",
-      "fetched_at": 1795238289,
+      "fetched_at": 1796474776,
       "raw": {
         "main": 7.5,
         "extra": null,
@@ -859303,11 +859310,11 @@
     },
     "1782000": {
       "main": 36.0,
-      "extra": 52.2,
-      "complete": 79.4,
+      "extra": 52.3,
+      "complete": 79.5,
       "avg": 55.9,
       "match": "The Mighty Quest for Epic Loot",
-      "fetched_at": 1795238331,
+      "fetched_at": 1796474818,
       "raw": {
         "main": 36.0,
         "extra": null,
@@ -863297,7 +863304,7 @@
       "complete": 0.9,
       "avg": 0.7,
       "match": "Alone",
-      "fetched_at": 1795238291,
+      "fetched_at": 1796474778,
       "raw": {
         "main": null,
         "extra": null,
@@ -863466,7 +863473,7 @@
       "complete": 14.8,
       "avg": 10.0,
       "match": "Ark of Artemis",
-      "fetched_at": 1795238293,
+      "fetched_at": 1796474779,
       "raw": {
         "main": 4.9,
         "extra": 10.4,
@@ -863670,7 +863677,7 @@
       "complete": 2.4,
       "avg": 1.8,
       "match": "Keep the Lights On",
-      "fetched_at": 1795238333,
+      "fetched_at": 1796474820,
       "raw": {
         "main": 1.2,
         "extra": 1.8,
@@ -863927,7 +863934,7 @@
       "complete": 2.9,
       "avg": 2.1,
       "match": "Party Friends",
-      "fetched_at": 1795238295,
+      "fetched_at": 1796474780,
       "raw": {
         "main": 1.5,
         "extra": null,
@@ -865695,7 +865702,7 @@
       "complete": 16.2,
       "avg": 13.6,
       "match": "Sonic Origins",
-      "fetched_at": 1796011102,
+      "fetched_at": 1796475200,
       "raw": {
         "main": 11.0,
         "extra": 13.7,
@@ -866269,13 +866276,14 @@
       "complete": 24.4,
       "avg": 20.9,
       "match": "Laika: Aged Through Blood",
-      "fetched_at": 1796011009,
+      "fetched_at": 1796475111,
       "raw": {
         "main": 17.6,
         "extra": 20.6,
         "complete": 24.4
       },
-      "n_comp": 220
+      "n_comp": 223,
+      "comp_grew": true
     },
     "1796270": {
       "main": null,
@@ -866702,7 +866710,7 @@
       "complete": 1.9,
       "avg": 1.4,
       "match": "7 Days of Rose",
-      "fetched_at": 1795238218,
+      "fetched_at": 1796474708,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -867623,7 +867631,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Jumper",
-      "fetched_at": 1795238264,
+      "fetched_at": 1796474752,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -870862,13 +870870,13 @@
       "complete": 122.5,
       "avg": 63.8,
       "match": "Like a Dragon: Ishin!",
-      "fetched_at": 1796011093,
+      "fetched_at": 1796475192,
       "raw": {
         "main": 23.9,
         "extra": 45.0,
         "complete": 122.5
       },
-      "n_comp": 1389
+      "n_comp": 1391
     },
     "1805490": {
       "main": null,
@@ -873471,7 +873479,7 @@
       "complete": 0.5,
       "avg": 0.4,
       "match": "ColorSpill Ball",
-      "fetched_at": 1795238297,
+      "fetched_at": 1796474781,
       "raw": {
         "main": null,
         "extra": null,
@@ -878100,7 +878108,7 @@
       "complete": 2.2,
       "avg": 1.3,
       "match": "The Two of Us",
-      "fetched_at": 1796011475,
+      "fetched_at": 1796475635,
       "raw": {
         "main": 0.5,
         "extra": 1.3,
@@ -887905,7 +887913,7 @@
       "complete": 10.0,
       "avg": 9.7,
       "match": "Homeworld 3",
-      "fetched_at": 1796010903,
+      "fetched_at": 1796475008,
       "raw": {
         "main": 9.4,
         "extra": 9.8,
@@ -889685,7 +889693,7 @@
       "complete": 8.0,
       "avg": 6.5,
       "match": "Memory Trainer",
-      "fetched_at": 1795238299,
+      "fetched_at": 1796474783,
       "raw": {
         "main": null,
         "extra": null,
@@ -890665,14 +890673,13 @@
       "complete": 1.7,
       "avg": 1.5,
       "match": "Iron Lung",
-      "fetched_at": 1796010839,
+      "fetched_at": 1796474948,
       "raw": {
         "main": 1.2,
         "extra": 1.6,
         "complete": 1.7
       },
-      "n_comp": 1070,
-      "comp_grew": true
+      "n_comp": 1072
     },
     "1846240": {
       "main": null,
@@ -892171,7 +892178,7 @@
       "complete": 1.8,
       "avg": 1.7,
       "match": "SEX with HITLER",
-      "fetched_at": 1796011134,
+      "fetched_at": 1796475230,
       "raw": {
         "main": 1.5,
         "extra": 1.9,
@@ -894649,13 +894656,13 @@
       "complete": 0.6,
       "avg": 0.5,
       "match": "How Fish Is Made",
-      "fetched_at": 1796011432,
+      "fetched_at": 1796475592,
       "raw": {
         "main": 0.3,
         "extra": 0.5,
         "complete": 0.6
       },
-      "n_comp": 439
+      "n_comp": 441
     },
     "1854510": {
       "main": null,
@@ -899687,7 +899694,7 @@
       "complete": 0.4,
       "avg": 0.3,
       "match": "The Petrified King",
-      "fetched_at": 1795238335,
+      "fetched_at": 1796474821,
       "raw": {
         "main": 0.2,
         "extra": null,
@@ -900067,7 +900074,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Lighthouse Stories - Book one: Part one",
-      "fetched_at": 1795238220,
+      "fetched_at": 1796474710,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -901193,7 +901200,7 @@
       "complete": 2.0,
       "avg": 1.4,
       "match": "Untitled Magnet Game",
-      "fetched_at": 1795238265,
+      "fetched_at": 1796474753,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -903431,7 +903438,7 @@
       "complete": 3.7,
       "avg": 2.7,
       "match": "Detective Agency",
-      "fetched_at": 1795238222,
+      "fetched_at": 1796474712,
       "raw": {
         "main": 1.9,
         "extra": null,
@@ -904928,7 +904935,7 @@
       "complete": 1.0,
       "avg": 0.7,
       "match": "Jumping Knight",
-      "fetched_at": 1795238223,
+      "fetched_at": 1796474714,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -907729,19 +907736,18 @@
       "attempts": 6
     },
     "1882730": {
-      "main": 2.5,
+      "main": 2.2,
       "extra": 3.1,
       "complete": 4.1,
-      "avg": 3.2,
+      "avg": 3.1,
       "match": "Detective Agency: Gray Tie 2",
-      "fetched_at": 1795238225,
+      "fetched_at": 1796474715,
       "raw": {
-        "main": null,
+        "main": 2.2,
         "extra": 3.1,
         "complete": null
       },
       "est": [
-        "main",
         "complete"
       ],
       "n_comp": 2
@@ -908047,7 +908053,7 @@
       "complete": 16.2,
       "avg": 12.0,
       "match": "Moonfall",
-      "fetched_at": 1795238301,
+      "fetched_at": 1796474784,
       "raw": {
         "main": null,
         "extra": 11.4,
@@ -908825,7 +908831,7 @@
       "complete": 43.3,
       "avg": 23.1,
       "match": "Abyssus",
-      "fetched_at": 1796011509,
+      "fetched_at": 1796475671,
       "raw": {
         "main": 7.0,
         "extra": 19.1,
@@ -909240,7 +909246,7 @@
       "complete": 39.4,
       "avg": 27.5,
       "match": "Return to Abyss",
-      "fetched_at": 1795238227,
+      "fetched_at": 1796474717,
       "raw": {
         "main": null,
         "extra": 26.0,
@@ -913810,20 +913816,17 @@
     },
     "1731700": {
       "main": 0.6,
-      "extra": 0.8,
-      "complete": 1.2,
+      "extra": 0.9,
+      "complete": 1.3,
       "avg": 0.9,
       "match": "Don't Escape 2: The Outbreak",
-      "fetched_at": 1795238229,
+      "fetched_at": 1796474719,
       "raw": {
         "main": 0.6,
-        "extra": null,
-        "complete": 1.2
+        "extra": 0.9,
+        "complete": 1.3
       },
-      "est": [
-        "extra"
-      ],
-      "n_comp": 24
+      "n_comp": 25
     },
     "1731720": {
       "main": 1.6,
@@ -914095,7 +914098,7 @@
       "complete": 9.3,
       "avg": 7.4,
       "match": "Kaiju Princess",
-      "fetched_at": 1796011076,
+      "fetched_at": 1796475176,
       "raw": {
         "main": 5.7,
         "extra": 7.1,
@@ -914544,7 +914547,7 @@
       "complete": 7.8,
       "avg": 5.7,
       "match": "Vortex",
-      "fetched_at": 1795238231,
+      "fetched_at": 1796474720,
       "raw": {
         "main": 4.0,
         "extra": null,
@@ -914945,10 +914948,10 @@
     "1734350": {
       "main": 8.6,
       "extra": 12.6,
-      "complete": 18.0,
-      "avg": 13.1,
+      "complete": 17.9,
+      "avg": 13.0,
       "match": "Chronomaster",
-      "fetched_at": 1795238267,
+      "fetched_at": 1796474755,
       "raw": {
         "main": 8.6,
         "extra": 12.6,
@@ -915035,7 +915038,7 @@
       "complete": 26.1,
       "avg": 19.1,
       "match": "Kingdom Under Fire",
-      "fetched_at": 1795238302,
+      "fetched_at": 1796474786,
       "raw": {
         "main": 13.4,
         "extra": null,
@@ -916030,7 +916033,7 @@
       "complete": 44.3,
       "avg": 39.4,
       "match": "Treasure of Nadia",
-      "fetched_at": 1796011037,
+      "fetched_at": 1796475139,
       "raw": {
         "main": 32.1,
         "extra": 41.9,
@@ -918120,7 +918123,7 @@
       "complete": 44.2,
       "avg": 17.3,
       "match": "Idol Showdown",
-      "fetched_at": 1796011287,
+      "fetched_at": 1796475378,
       "raw": {
         "main": 1.4,
         "extra": 6.3,
@@ -919335,7 +919338,7 @@
       "complete": 4.1,
       "avg": 3.3,
       "match": "Seance",
-      "fetched_at": 1795238232,
+      "fetched_at": 1796474722,
       "raw": {
         "main": null,
         "extra": null,
@@ -920054,7 +920057,7 @@
       "complete": 1.2,
       "avg": 0.9,
       "match": "Circuit Breaker",
-      "fetched_at": 1795238304,
+      "fetched_at": 1796474788,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -921121,7 +921124,7 @@
       "complete": 0.7,
       "avg": 0.6,
       "match": "One Halloween Night",
-      "fetched_at": 1795238306,
+      "fetched_at": 1796474790,
       "raw": {
         "main": null,
         "extra": null,
@@ -921514,7 +921517,7 @@
       "complete": 11.3,
       "avg": 9.9,
       "match": "FlipWitch - Forbidden Sex Hex",
-      "fetched_at": 1796011251,
+      "fetched_at": 1796475348,
       "raw": {
         "main": 8.5,
         "extra": 9.9,
@@ -922108,7 +922111,7 @@
       "complete": 0.2,
       "avg": 0.1,
       "match": "Sweet Match 3",
-      "fetched_at": 1795238234,
+      "fetched_at": 1796474724,
       "raw": {
         "main": 0.1,
         "extra": null,
@@ -927569,7 +927572,7 @@
       "complete": 0.4,
       "avg": 0.3,
       "match": "Red Lucy",
-      "fetched_at": 1795238270,
+      "fetched_at": 1796474759,
       "raw": {
         "main": null,
         "extra": 0.3,
@@ -928623,7 +928626,7 @@
       "complete": 1.6,
       "avg": 1.3,
       "match": "RollingBall",
-      "fetched_at": 1795238308,
+      "fetched_at": 1796474792,
       "raw": {
         "main": null,
         "extra": null,
@@ -931458,7 +931461,7 @@
       "complete": 0.9,
       "avg": 0.6,
       "match": "Ghost of Tokyo",
-      "fetched_at": 1795238236,
+      "fetched_at": 1796474725,
       "raw": {
         "main": 0.4,
         "extra": null,
@@ -931884,7 +931887,7 @@
       "complete": 2.5,
       "avg": 1.8,
       "match": "The House",
-      "fetched_at": 1795238274,
+      "fetched_at": 1796474761,
       "raw": {
         "main": 1.3,
         "extra": null,
@@ -933791,7 +933794,7 @@
       "complete": 11.9,
       "avg": 8.7,
       "match": "The Curse Of Grimsey Island",
-      "fetched_at": 1795238200,
+      "fetched_at": 1796474691,
       "raw": {
         "main": 6.1,
         "extra": null,
@@ -937066,7 +937069,7 @@
       "complete": 1.2,
       "avg": 0.9,
       "match": "ELECTROBASIS",
-      "fetched_at": 1795238339,
+      "fetched_at": 1796474825,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -937484,7 +937487,7 @@
       "complete": 54.9,
       "avg": 44.9,
       "match": "Just Survive",
-      "fetched_at": 1795238278,
+      "fetched_at": 1796474763,
       "raw": {
         "main": 32.5,
         "extra": null,
@@ -940108,7 +940111,7 @@
       "complete": 3.2,
       "avg": 2.5,
       "match": "Facility 386",
-      "fetched_at": 1795238238,
+      "fetched_at": 1796474727,
       "raw": {
         "main": 2.0,
         "extra": 2.4,
@@ -940846,7 +940849,7 @@
       "complete": 5.9,
       "avg": 4.3,
       "match": "Apocalyptica",
-      "fetched_at": 1795238280,
+      "fetched_at": 1796474765,
       "raw": {
         "main": 3.0,
         "extra": null,
@@ -943025,7 +943028,7 @@
       "complete": 26.9,
       "avg": 13.0,
       "match": "The Watchers",
-      "fetched_at": 1795238341,
+      "fetched_at": 1796474827,
       "raw": {
         "main": 5.2,
         "extra": null,
@@ -944069,7 +944072,7 @@
       "complete": 0.2,
       "avg": 0.2,
       "match": "Squad Killer",
-      "fetched_at": 1795238310,
+      "fetched_at": 1796474794,
       "raw": {
         "main": null,
         "extra": null,
@@ -946665,7 +946668,7 @@
       "complete": 1.1,
       "avg": 0.8,
       "match": "ReactorX",
-      "fetched_at": 1795238202,
+      "fetched_at": 1796474692,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -946700,7 +946703,7 @@
       "complete": 3.9,
       "avg": 3.1,
       "match": "Yoko & Yuki: Dr. Rat's Revenge",
-      "fetched_at": 1795238240,
+      "fetched_at": 1796474729,
       "raw": {
         "main": null,
         "extra": null,
@@ -947736,13 +947739,13 @@
       "complete": 2.9,
       "avg": 2.7,
       "match": "Nocturnal",
-      "fetched_at": 1796011400,
+      "fetched_at": 1796475478,
       "raw": {
         "main": 2.5,
         "extra": 2.7,
         "complete": 2.9
       },
-      "n_comp": 359,
+      "n_comp": 362,
       "comp_grew": true
     },
     "1634090": {
@@ -947897,7 +947900,7 @@
       "complete": 0.6,
       "avg": 0.4,
       "match": "2B's Open Bar",
-      "fetched_at": 1795238343,
+      "fetched_at": 1796474829,
       "raw": {
         "main": 0.3,
         "extra": null,
@@ -948447,7 +948450,7 @@
       "complete": 1.2,
       "avg": 0.9,
       "match": "Homebound",
-      "fetched_at": 1795238344,
+      "fetched_at": 1796474831,
       "raw": {
         "main": null,
         "extra": 0.9,
@@ -948783,7 +948786,7 @@
       "complete": 1.0,
       "avg": 0.7,
       "match": "Horror House",
-      "fetched_at": 1795238203,
+      "fetched_at": 1796474694,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -949005,10 +949008,10 @@
     "1636970": {
       "main": 40.0,
       "extra": 44.1,
-      "complete": 66.9,
+      "complete": 66.8,
       "avg": 50.3,
       "match": "Shining Blade",
-      "fetched_at": 1795238311,
+      "fetched_at": 1796474795,
       "raw": {
         "main": 40.0,
         "extra": 44.1,
@@ -950140,7 +950143,7 @@
       "complete": 1.0,
       "avg": 0.7,
       "match": "Sweet Dreams",
-      "fetched_at": 1795238242,
+      "fetched_at": 1796474730,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -950389,7 +950392,7 @@
       "complete": 0.9,
       "avg": 0.7,
       "match": "Alone",
-      "fetched_at": 1795238346,
+      "fetched_at": 1796474833,
       "raw": {
         "main": null,
         "extra": null,
@@ -952884,7 +952887,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Ninja-kun: Majou no Bouken",
-      "fetched_at": 1795238251,
+      "fetched_at": 1796474740,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -954371,7 +954374,7 @@
       "complete": 26.6,
       "avg": 18.8,
       "match": "Theatre of War",
-      "fetched_at": 1795238347,
+      "fetched_at": 1796474834,
       "raw": {
         "main": 11.1,
         "extra": 18.7,
@@ -957639,7 +957642,7 @@
       "complete": 65.0,
       "avg": 27.6,
       "match": "Hero's Hour",
-      "fetched_at": 1796011365,
+      "fetched_at": 1796475454,
       "raw": {
         "main": 3.1,
         "extra": 14.7,
@@ -959822,7 +959825,7 @@
       "complete": 25.4,
       "avg": 18.3,
       "match": "Warface: Breakout",
-      "fetched_at": 1795238313,
+      "fetched_at": 1796474797,
       "raw": {
         "main": null,
         "extra": null,
@@ -962728,7 +962731,7 @@
       "complete": 7.8,
       "avg": 5.7,
       "match": "Cabela's African Safari",
-      "fetched_at": 1795238243,
+      "fetched_at": 1796474732,
       "raw": {
         "main": 4.0,
         "extra": null,
@@ -963489,7 +963492,7 @@
       "complete": 329.3,
       "avg": 209.1,
       "match": "Honkai Impact 3rd",
-      "fetched_at": 1796010865,
+      "fetched_at": 1796474969,
       "raw": {
         "main": 114.2,
         "extra": 183.9,
@@ -964267,13 +964270,14 @@
       "complete": 27.7,
       "avg": 21.5,
       "match": "MIO: Memories in Orbit",
-      "fetched_at": 1796011620,
+      "fetched_at": 1796475784,
       "raw": {
         "main": 15.4,
         "extra": 21.4,
         "complete": 27.7
       },
-      "n_comp": 248
+      "n_comp": 253,
+      "comp_grew": true
     },
     "1672830": {
       "main": null,
@@ -970332,16 +970336,17 @@
     "1684350": {
       "main": 16.7,
       "extra": 25.9,
-      "complete": 38.9,
-      "avg": 27.2,
+      "complete": 38.5,
+      "avg": 27.0,
       "match": "The Thaumaturge",
-      "fetched_at": 1796011274,
+      "fetched_at": 1796475368,
       "raw": {
         "main": 16.7,
         "extra": 25.9,
-        "complete": 38.9
+        "complete": 38.5
       },
-      "n_comp": 420
+      "n_comp": 423,
+      "comp_grew": true
     },
     "1684400": {
       "main": 3.4,
@@ -970622,7 +970627,7 @@
       "complete": 1.9,
       "avg": 1.7,
       "match": "Reset 1-1",
-      "fetched_at": 1795238282,
+      "fetched_at": 1796474766,
       "raw": {
         "main": 1.4,
         "extra": null,
@@ -974756,7 +974761,7 @@
       "complete": 2.8,
       "avg": 2.2,
       "match": "The Hunter's Journals - Tattered Sails",
-      "fetched_at": 1795238315,
+      "fetched_at": 1796474799,
       "raw": {
         "main": null,
         "extra": 2.1,
@@ -975073,7 +975078,7 @@
       "complete": 0.2,
       "avg": 0.2,
       "match": "Space Intervention",
-      "fetched_at": 1795238206,
+      "fetched_at": 1796474698,
       "raw": {
         "main": null,
         "extra": null,
@@ -976813,7 +976818,7 @@
       "complete": 1.9,
       "avg": 0.9,
       "match": "20,000 Miles Under the Sea",
-      "fetched_at": 1795238317,
+      "fetched_at": 1796474801,
       "raw": {
         "main": null,
         "extra": 0.4,
@@ -981663,7 +981668,7 @@
       "complete": 4.2,
       "avg": 3.7,
       "match": "Liberation Mutagenix",
-      "fetched_at": 1795238245,
+      "fetched_at": 1796474734,
       "raw": {
         "main": 3.0,
         "extra": null,
@@ -983862,7 +983867,7 @@
       "complete": 1.9,
       "avg": 1.4,
       "match": "One Escape",
-      "fetched_at": 1795238208,
+      "fetched_at": 1796474700,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -986386,13 +986391,14 @@
       "complete": 0.3,
       "avg": 0.3,
       "match": "Samorost 1",
-      "fetched_at": 1796011527,
+      "fetched_at": 1796475690,
       "raw": {
         "main": 0.2,
         "extra": 0.3,
         "complete": 0.3
       },
-      "n_comp": 1184
+      "n_comp": 1187,
+      "comp_grew": true
     },
     "1580980": {
       "main": 2.3,
@@ -986782,7 +986788,7 @@
       "complete": 0.3,
       "avg": 0.2,
       "match": "Reconnecting",
-      "fetched_at": 1795238247,
+      "fetched_at": 1796474736,
       "raw": {
         "main": null,
         "extra": null,
@@ -988480,7 +988486,7 @@
       "complete": 1.0,
       "avg": 0.7,
       "match": "Elevated Dread",
-      "fetched_at": 1795238249,
+      "fetched_at": 1796474737,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -988905,7 +988911,7 @@
       "complete": 51.7,
       "avg": 37.6,
       "match": "Drova - Forsaken Kin",
-      "fetched_at": 1796010874,
+      "fetched_at": 1796474979,
       "raw": {
         "main": 23.8,
         "extra": 37.4,
@@ -989944,7 +989950,7 @@
       "complete": 35.3,
       "avg": 23.6,
       "match": "Blood West",
-      "fetched_at": 1796011013,
+      "fetched_at": 1796475114,
       "raw": {
         "main": 13.6,
         "extra": 21.9,
@@ -991979,13 +991985,13 @@
       "complete": 14.2,
       "avg": 10.5,
       "match": "Forgive Me Father",
-      "fetched_at": 1796011179,
+      "fetched_at": 1796475281,
       "raw": {
         "main": 7.3,
         "extra": 9.9,
         "complete": 14.2
       },
-      "n_comp": 563
+      "n_comp": 564
     },
     "1590920": {
       "main": null,
@@ -993496,7 +993502,7 @@
       "complete": 3.7,
       "avg": 2.8,
       "match": "Nekopara - Catboys Paradise",
-      "fetched_at": 1796011498,
+      "fetched_at": 1796475659,
       "raw": {
         "main": 1.8,
         "extra": 2.9,
@@ -1002462,7 +1002468,7 @@
       "complete": 1.6,
       "avg": 1.2,
       "match": "Chair Simulator",
-      "fetched_at": 1796011573,
+      "fetched_at": 1796475738,
       "raw": {
         "main": 0.6,
         "extra": 1.5,
@@ -1005236,7 +1005242,7 @@
       "complete": 50.0,
       "avg": 31.0,
       "match": "Ghost Exorcism INC.",
-      "fetched_at": 1796011504,
+      "fetched_at": 1796475666,
       "raw": {
         "main": 15.0,
         "extra": 28.0,
@@ -1006664,13 +1006670,13 @@
       "complete": 3.7,
       "avg": 3.3,
       "match": "Copycat",
-      "fetched_at": 1796011445,
+      "fetched_at": 1796475605,
       "raw": {
         "main": 3.0,
         "extra": 3.3,
         "complete": 3.7
       },
-      "n_comp": 135
+      "n_comp": 136
     },
     "1622360": {
       "main": 3.1,
@@ -1011448,7 +1011454,7 @@
       "complete": 1.1,
       "avg": 0.8,
       "match": "Bubble People",
-      "fetched_at": 1796011177,
+      "fetched_at": 1796475279,
       "raw": {
         "main": 0.6,
         "extra": 0.8,
@@ -1013198,7 +1013204,7 @@
       "complete": 6.0,
       "avg": 5.3,
       "match": "Find Love or Die Trying",
-      "fetched_at": 1796010826,
+      "fetched_at": 1796474937,
       "raw": {
         "main": 4.4,
         "extra": 5.4,
@@ -1030203,7 +1030209,7 @@
       "complete": 86.7,
       "avg": 46.7,
       "match": "OpenTTD",
-      "fetched_at": 1796010739,
+      "fetched_at": 1796474853,
       "raw": {
         "main": 15.7,
         "extra": 37.8,
@@ -1030574,13 +1030580,13 @@
       "complete": 51.9,
       "avg": 30.2,
       "match": "Disney Speedstorm",
-      "fetched_at": 1796010933,
+      "fetched_at": 1796475036,
       "raw": {
         "main": 7.1,
         "extra": 31.5,
         "complete": 51.9
       },
-      "n_comp": 111
+      "n_comp": 112
     },
     "1537850": {
       "main": 0.1,
@@ -1043387,13 +1043393,13 @@
       "complete": 13.8,
       "avg": 10.1,
       "match": "Internet Cafe Simulator 2",
-      "fetched_at": 1796010795,
+      "fetched_at": 1796474908,
       "raw": {
         "main": 6.7,
         "extra": 9.7,
         "complete": 13.8
       },
-      "n_comp": 90
+      "n_comp": 91
     },
     "1563210": {
       "main": null,
@@ -1045676,13 +1045682,13 @@
       "complete": 18.2,
       "avg": 11.5,
       "match": "The Dark Pictures: The Devil in Me",
-      "fetched_at": 1796011170,
+      "fetched_at": 1796475272,
       "raw": {
         "main": 7.1,
         "extra": 9.1,
         "complete": 18.2
       },
-      "n_comp": 1267
+      "n_comp": 1268
     },
     "1567050": {
       "main": null,
@@ -1047160,13 +1047166,13 @@
       "complete": 9.0,
       "avg": 6.8,
       "match": "FAR: Changing Tides",
-      "fetched_at": 1796011443,
+      "fetched_at": 1796475604,
       "raw": {
         "main": 5.4,
         "extra": 6.1,
         "complete": 9.0
       },
-      "n_comp": 755
+      "n_comp": 757
     },
     "1570020": {
       "main": 11.3,
@@ -1052525,7 +1052531,7 @@
       "complete": 55.1,
       "avg": 39.2,
       "match": "MechWarrior 5: Clans",
-      "fetched_at": 1796011336,
+      "fetched_at": 1796475425,
       "raw": {
         "main": 24.0,
         "extra": 38.6,
@@ -1066289,7 +1066295,7 @@
       "complete": 5.0,
       "avg": 3.3,
       "match": "Initial Drift Online",
-      "fetched_at": 1796011283,
+      "fetched_at": 1796475375,
       "raw": {
         "main": 2.0,
         "extra": 3.0,
@@ -1069350,14 +1069356,14 @@
     "1462570": {
       "main": 12.8,
       "extra": 16.4,
-      "complete": 17.5,
-      "avg": 15.6,
+      "complete": 17.4,
+      "avg": 15.5,
       "match": "Lost in Random",
-      "fetched_at": 1796011606,
+      "fetched_at": 1796475770,
       "raw": {
         "main": 12.8,
         "extra": 16.4,
-        "complete": 17.5
+        "complete": 17.4
       },
       "n_comp": 822
     },
@@ -1078069,7 +1078075,7 @@
       "complete": 1.0,
       "avg": 0.8,
       "match": "Dagon: by H. P. Lovecraft",
-      "fetched_at": 1796010813,
+      "fetched_at": 1796474925,
       "raw": {
         "main": 0.6,
         "extra": 0.7,
@@ -1080833,13 +1080839,13 @@
       "complete": 19.0,
       "avg": 11.8,
       "match": "Intravenous",
-      "fetched_at": 1796011463,
+      "fetched_at": 1796475623,
       "raw": {
         "main": 7.4,
         "extra": 9.0,
         "complete": 19.0
       },
-      "n_comp": 208
+      "n_comp": 209
     },
     "1486660": {
       "main": null,
@@ -1083736,7 +1083742,7 @@
       "complete": 31.5,
       "avg": 17.8,
       "match": "Sker Ritual",
-      "fetched_at": 1796011209,
+      "fetched_at": 1796475311,
       "raw": {
         "main": 8.8,
         "extra": 13.0,
@@ -1085379,7 +1085385,7 @@
       "complete": 28.7,
       "avg": 15.4,
       "match": "Mortal Sin",
-      "fetched_at": 1796011272,
+      "fetched_at": 1796475366,
       "raw": {
         "main": 4.8,
         "extra": 12.8,
@@ -1091324,13 +1091330,14 @@
       "complete": 3.1,
       "avg": 3.0,
       "match": "Machinika Museum",
-      "fetched_at": 1796011119,
+      "fetched_at": 1796475215,
       "raw": {
         "main": 2.8,
         "extra": 3.0,
         "complete": 3.1
       },
-      "n_comp": 383
+      "n_comp": 386,
+      "comp_grew": true
     },
     "1507220": {
       "main": null,
@@ -1109767,7 +1109774,7 @@
       "complete": 7.9,
       "avg": 3.8,
       "match": "Left on Read",
-      "fetched_at": 1796011581,
+      "fetched_at": 1796475745,
       "raw": {
         "main": 0.9,
         "extra": 2.6,
@@ -1109795,7 +1109802,7 @@
       "complete": 25.8,
       "avg": 13.5,
       "match": "Lost Ruins",
-      "fetched_at": 1796011337,
+      "fetched_at": 1796475427,
       "raw": {
         "main": 6.1,
         "extra": 8.6,
@@ -1115646,7 +1115653,7 @@
       "complete": 6.0,
       "avg": 5.2,
       "match": "Hello Neighbor 2",
-      "fetched_at": 1796011392,
+      "fetched_at": 1796475501,
       "raw": {
         "main": 4.3,
         "extra": 5.4,
@@ -1119665,7 +1119672,7 @@
       "complete": 27.3,
       "avg": 18.8,
       "match": "Thief Simulator 2",
-      "fetched_at": 1796010997,
+      "fetched_at": 1796475100,
       "raw": {
         "main": 12.0,
         "extra": 17.1,
@@ -1120688,7 +1120695,7 @@
       "complete": 1.6,
       "avg": 1.4,
       "match": "Furry Love",
-      "fetched_at": 1796010917,
+      "fetched_at": 1796475020,
       "raw": {
         "main": 1.2,
         "extra": 1.4,
@@ -1122112,7 +1122119,7 @@
       "complete": 34.8,
       "avg": 27.9,
       "match": "Potion Permit",
-      "fetched_at": 1796011515,
+      "fetched_at": 1796475677,
       "raw": {
         "main": 21.3,
         "extra": 27.5,
@@ -1123479,13 +1123486,14 @@
       "complete": 11.4,
       "avg": 9.4,
       "match": "The Cosmic Wheel Sisterhood",
-      "fetched_at": 1796011168,
+      "fetched_at": 1796475271,
       "raw": {
         "main": 7.7,
         "extra": 9.1,
         "complete": 11.4
       },
-      "n_comp": 377
+      "n_comp": 380,
+      "comp_grew": true
     },
     "1340490": {
       "main": null,
@@ -1125705,7 +1125713,7 @@
       "complete": 1.1,
       "avg": 0.9,
       "match": "SUCCUBUS: Prologue",
-      "fetched_at": 1796011511,
+      "fetched_at": 1796475673,
       "raw": {
         "main": 0.7,
         "extra": 0.8,
@@ -1130136,7 +1130144,7 @@
       "complete": 643.8,
       "avg": 327.1,
       "match": "Idle Slayer",
-      "fetched_at": 1796010852,
+      "fetched_at": 1796474959,
       "raw": {
         "main": 54.0,
         "extra": 283.6,
@@ -1131654,7 +1131662,7 @@
       "complete": 50.2,
       "avg": 38.7,
       "match": "Sakuna: Of Rice and Ruin",
-      "fetched_at": 1796011372,
+      "fetched_at": 1796475462,
       "raw": {
         "main": 30.7,
         "extra": 35.2,
@@ -1133225,7 +1133233,7 @@
       "complete": 11.6,
       "avg": 8.9,
       "match": "Postal: Brain Damaged",
-      "fetched_at": 1796010842,
+      "fetched_at": 1796474950,
       "raw": {
         "main": 7.2,
         "extra": 8.0,
@@ -1135117,7 +1135125,7 @@
       "complete": 1.2,
       "avg": 0.8,
       "match": "Propagation VR",
-      "fetched_at": 1796011234,
+      "fetched_at": 1796475334,
       "raw": {
         "main": 0.6,
         "extra": 0.7,
@@ -1137006,16 +1137014,16 @@
     "1367590": {
       "main": 9.4,
       "extra": 10.6,
-      "complete": 14.0,
-      "avg": 11.3,
+      "complete": 14.1,
+      "avg": 11.4,
       "match": "Tormented Souls",
-      "fetched_at": 1796010942,
+      "fetched_at": 1796475044,
       "raw": {
         "main": 9.4,
         "extra": 10.6,
-        "complete": 14.0
+        "complete": 14.1
       },
-      "n_comp": 711
+      "n_comp": 713
     },
     "1367620": {
       "main": null,
@@ -1141813,13 +1141821,13 @@
       "complete": 4.3,
       "avg": 3.2,
       "match": "Moncage",
-      "fetched_at": 1796011453,
+      "fetched_at": 1796475612,
       "raw": {
         "main": 2.5,
         "extra": 2.9,
         "complete": 4.3
       },
-      "n_comp": 215
+      "n_comp": 216
     },
     "1195340": {
       "main": 3.8,
@@ -1145716,7 +1145724,7 @@
       "complete": 2.0,
       "avg": 1.6,
       "match": "sex with the devil",
-      "fetched_at": 1796011506,
+      "fetched_at": 1796475667,
       "raw": {
         "main": 1.2,
         "extra": 1.6,
@@ -1147634,7 +1147642,7 @@
       "complete": 37.5,
       "avg": 30.4,
       "match": "MX vs. ATV Legends",
-      "fetched_at": 1796011627,
+      "fetched_at": 1796475791,
       "raw": {
         "main": 19.8,
         "extra": 33.8,
@@ -1148841,7 +1148849,7 @@
       "complete": 1.6,
       "avg": 1.5,
       "match": "Hentai Vs Furries",
-      "fetched_at": 1796011429,
+      "fetched_at": 1796475591,
       "raw": {
         "main": 1.3,
         "extra": 1.5,
@@ -1156539,7 +1156547,7 @@
       "complete": 17.6,
       "avg": 12.6,
       "match": "Necromunda: Hired Gun",
-      "fetched_at": 1796010939,
+      "fetched_at": 1796475041,
       "raw": {
         "main": 8.3,
         "extra": 12.0,
@@ -1157191,7 +1157199,7 @@
       "complete": 30.3,
       "avg": 22.8,
       "match": "Cloud Meadow",
-      "fetched_at": 1796011493,
+      "fetched_at": 1796475654,
       "raw": {
         "main": 17.9,
         "extra": 20.3,
@@ -1157867,14 +1157875,13 @@
       "complete": 13.7,
       "avg": 9.4,
       "match": "Unravel",
-      "fetched_at": 1796011454,
+      "fetched_at": 1796475614,
       "raw": {
         "main": 6.2,
         "extra": 8.2,
         "complete": 13.7
       },
-      "n_comp": 2198,
-      "comp_grew": true
+      "n_comp": 2196
     },
     "1225570": {
       "main": 5.1,
@@ -1164066,18 +1164073,18 @@
       "n_comp": 12679
     },
     "1237980": {
-      "main": 6.4,
-      "extra": 14.9,
-      "complete": 16.1,
-      "avg": 12.5,
+      "main": 7.5,
+      "extra": 26.3,
+      "complete": 80.6,
+      "avg": 38.1,
       "match": "Star Wars: Battlefront",
-      "fetched_at": 1796011317,
+      "fetched_at": 1796475405,
       "raw": {
-        "main": 6.4,
-        "extra": 14.9,
-        "complete": 16.1
+        "main": 7.5,
+        "extra": 26.3,
+        "complete": 80.6
       },
-      "n_comp": 1230
+      "n_comp": 1083
     },
     "1238000": {
       "main": 18.3,
@@ -1164465,7 +1164472,7 @@
       "complete": 25.1,
       "avg": 14.4,
       "match": "Battlefield Hardline",
-      "fetched_at": 1796011597,
+      "fetched_at": 1796475760,
       "raw": {
         "main": 7.3,
         "extra": 10.9,
@@ -1182056,7 +1182063,7 @@
       "complete": 0.7,
       "avg": 0.6,
       "match": "Kidnapped Girl",
-      "fetched_at": 1796011095,
+      "fetched_at": 1796475194,
       "raw": {
         "main": 0.5,
         "extra": 0.5,
@@ -1182249,7 +1182256,7 @@
       "complete": 24.2,
       "avg": 20.1,
       "match": "The Last Faith",
-      "fetched_at": 1796011481,
+      "fetched_at": 1796475641,
       "raw": {
         "main": 16.3,
         "extra": 19.7,
@@ -1185273,13 +1185280,13 @@
       "complete": 50.0,
       "avg": 29.6,
       "match": "Astral Ascent",
-      "fetched_at": 1796010915,
+      "fetched_at": 1796475018,
       "raw": {
         "main": 15.3,
         "extra": 23.5,
         "complete": 50.0
       },
-      "n_comp": 177
+      "n_comp": 178
     },
     "1280940": {
       "main": null,
@@ -1186481,13 +1186488,13 @@
       "complete": 6.1,
       "avg": 5.7,
       "match": "Neighbours back From Hell",
-      "fetched_at": 1796011547,
+      "fetched_at": 1796475710,
       "raw": {
         "main": 5.1,
         "extra": 6.0,
         "complete": 6.1
       },
-      "n_comp": 350
+      "n_comp": 351
     },
     "1283210": {
       "main": null,
@@ -1186509,13 +1186516,13 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Devolverland Expo",
-      "fetched_at": 1796011346,
+      "fetched_at": 1796475436,
       "raw": {
         "main": 0.8,
         "extra": 0.9,
         "complete": 1.4
       },
-      "n_comp": 714
+      "n_comp": 715
     },
     "1283230": {
       "main": 4.6,
@@ -1193253,7 +1193260,7 @@
       "complete": 57.2,
       "avg": 40.2,
       "match": "King's Bounty II",
-      "fetched_at": 1796011456,
+      "fetched_at": 1796475616,
       "raw": {
         "main": 25.6,
         "extra": 37.8,
@@ -1193734,13 +1193741,13 @@
       "complete": 6.8,
       "avg": 6.2,
       "match": "Internet Cafe Simulator",
-      "fetched_at": 1796010863,
+      "fetched_at": 1796474967,
       "raw": {
         "main": 5.7,
         "extra": 6.1,
         "complete": 6.8
       },
-      "n_comp": 191
+      "n_comp": 193
     },
     "1136240": {
       "main": null,
@@ -1193792,13 +1193799,13 @@
       "complete": 35.9,
       "avg": 28.1,
       "match": "Bear and Breakfast",
-      "fetched_at": 1796011562,
+      "fetched_at": 1796475728,
       "raw": {
         "main": 21.9,
         "extra": 26.4,
         "complete": 35.9
       },
-      "n_comp": 221
+      "n_comp": 222
     },
     "1136380": {
       "main": null,
@@ -1198336,18 +1198343,19 @@
       "attempts": 6
     },
     "1144770": {
-      "main": 2.1,
+      "main": 2.2,
       "extra": 3.1,
       "complete": 4.2,
-      "avg": 3.1,
+      "avg": 3.2,
       "match": "Sludge Life",
-      "fetched_at": 1796011407,
+      "fetched_at": 1796475530,
       "raw": {
-        "main": 2.1,
+        "main": 2.2,
         "extra": 3.1,
         "complete": 4.2
       },
-      "n_comp": 740
+      "n_comp": 743,
+      "comp_grew": true
     },
     "1144800": {
       "main": null,
@@ -1200817,7 +1200825,7 @@
       "complete": 37.8,
       "avg": 22.6,
       "match": "The Legend of Bum-Bo",
-      "fetched_at": 1796011247,
+      "fetched_at": 1796475344,
       "raw": {
         "main": 8.8,
         "extra": 21.2,
@@ -1203531,7 +1203539,7 @@
       "complete": 20.7,
       "avg": 15.5,
       "match": "JDM: Japanese Drift Master",
-      "fetched_at": 1796011161,
+      "fetched_at": 1796475264,
       "raw": {
         "main": 10.5,
         "extra": 15.3,
@@ -1217275,13 +1217283,13 @@
       "complete": 17.6,
       "avg": 10.2,
       "match": "FAITH: The Unholy Trinity",
-      "fetched_at": 1796010900,
+      "fetched_at": 1796475004,
       "raw": {
         "main": 5.6,
         "extra": 7.5,
         "complete": 17.6
       },
-      "n_comp": 357
+      "n_comp": 358
     },
     "1179100": {
       "main": 1.3,
@@ -1217362,7 +1217370,7 @@
       "complete": 7.3,
       "avg": 5.1,
       "match": "Kill It With Fire",
-      "fetched_at": 1796011508,
+      "fetched_at": 1796475669,
       "raw": {
         "main": 3.0,
         "extra": 5.1,
@@ -1223372,17 +1223380,17 @@
     },
     "1372810": {
       "main": 16.0,
-      "extra": 30.4,
-      "complete": 57.8,
-      "avg": 34.7,
+      "extra": 26.9,
+      "complete": 45.4,
+      "avg": 29.4,
       "match": "Teamfight Manager",
-      "fetched_at": 1796011270,
+      "fetched_at": 1796475365,
       "raw": {
         "main": 16.0,
-        "extra": 30.4,
-        "complete": 57.8
+        "extra": 26.9,
+        "complete": 45.4
       },
-      "n_comp": 35
+      "n_comp": 36
     },
     "1372830": {
       "main": null,
@@ -1232990,13 +1232998,14 @@
       "complete": 7.2,
       "avg": 6.3,
       "match": "Call of the Sea",
-      "fetched_at": 1796011062,
+      "fetched_at": 1796475162,
       "raw": {
         "main": 5.6,
         "extra": 6.2,
         "complete": 7.2
       },
-      "n_comp": 2237
+      "n_comp": 2240,
+      "comp_grew": true
     },
     "1042530": {
       "main": 7.0,
@@ -1234586,7 +1234595,7 @@
       "complete": 10.4,
       "avg": 8.0,
       "match": "Acting Lessons",
-      "fetched_at": 1796011648,
+      "fetched_at": 1796475812,
       "raw": {
         "main": 6.2,
         "extra": 7.4,
@@ -1244260,13 +1244269,13 @@
       "complete": 18.8,
       "avg": 11.5,
       "match": "Bendy and the Dark Revival",
-      "fetched_at": 1796010763,
+      "fetched_at": 1796474875,
       "raw": {
         "main": 7.1,
         "extra": 8.7,
         "complete": 18.8
       },
-      "n_comp": 358
+      "n_comp": 360
     },
     "1063710": {
       "main": null,
@@ -1249317,13 +1249326,13 @@
       "complete": 3.1,
       "avg": 2.5,
       "match": "BirdGut",
-      "fetched_at": 1796011646,
+      "fetched_at": 1796475810,
       "raw": {
         "main": 2.0,
         "extra": 2.5,
         "complete": 3.1
       },
-      "n_comp": 115
+      "n_comp": 116
     },
     "1072400": {
       "main": 7.5,
@@ -1256963,14 +1256972,13 @@
       "complete": 6.6,
       "avg": 5.6,
       "match": "The Gunk",
-      "fetched_at": 1796011294,
+      "fetched_at": 1796475384,
       "raw": {
         "main": 4.7,
         "extra": 5.6,
         "complete": 6.6
       },
-      "n_comp": 1581,
-      "comp_grew": true
+      "n_comp": 1581
     },
     "1087770": {
       "main": null,
@@ -1262783,13 +1262791,13 @@
       "complete": 7.5,
       "avg": 6.3,
       "match": "Doom Eternal: The Ancient Gods - Part One",
-      "fetched_at": 1796011069,
+      "fetched_at": 1796475170,
       "raw": {
         "main": 4.9,
         "extra": 6.6,
         "complete": 7.5
       },
-      "n_comp": 913
+      "n_comp": 914
     },
     "1098293": {
       "main": 3.9,
@@ -1262797,13 +1262805,13 @@
       "complete": 5.0,
       "avg": 4.4,
       "match": "Doom Eternal: The Ancient Gods - Part Two",
-      "fetched_at": 1796011496,
+      "fetched_at": 1796475658,
       "raw": {
         "main": 3.9,
         "extra": 4.2,
         "complete": 5.0
       },
-      "n_comp": 830
+      "n_comp": 831
     },
     "1098340": {
       "main": 1.2,
@@ -1268288,7 +1268296,7 @@
       "complete": 12.1,
       "avg": 8.9,
       "match": "Word Game",
-      "fetched_at": 1796011072,
+      "fetched_at": 1796475173,
       "raw": {
         "main": 6.9,
         "extra": 7.7,
@@ -1273017,13 +1273025,14 @@
       "complete": 7.7,
       "avg": 6.9,
       "match": "Lake",
-      "fetched_at": 1796011285,
+      "fetched_at": 1796475376,
       "raw": {
         "main": 6.1,
         "extra": 6.9,
         "complete": 7.7
       },
-      "n_comp": 1147
+      "n_comp": 1151,
+      "comp_grew": true
     },
     "1118310": {
       "main": null,
@@ -1275435,7 +1275444,7 @@
       "complete": 35.3,
       "avg": 31.9,
       "match": "GRIME II",
-      "fetched_at": 1796011001,
+      "fetched_at": 1796475103,
       "raw": {
         "main": 27.0,
         "extra": 33.3,
@@ -1282483,7 +1282492,7 @@
       "complete": 3.3,
       "avg": 2.6,
       "match": "Selene - Apoptosis",
-      "fetched_at": 1796011434,
+      "fetched_at": 1796475594,
       "raw": {
         "main": 1.6,
         "extra": 2.8,
@@ -1284408,13 +1284417,13 @@
       "complete": 8.2,
       "avg": 7.0,
       "match": "Observation",
-      "fetched_at": 1796011629,
+      "fetched_at": 1796475793,
       "raw": {
         "main": 5.9,
         "extra": 6.8,
         "complete": 8.2
       },
-      "n_comp": 1149
+      "n_comp": 1151
     },
     "906110": {
       "main": null,
@@ -1289353,7 +1289362,7 @@
       "complete": 500.0,
       "avg": 172.0,
       "match": "Midnight Ghost Hunt",
-      "fetched_at": 1796010969,
+      "fetched_at": 1796475072,
       "raw": {
         "main": 1.1,
         "extra": 15.0,
@@ -1289859,13 +1289868,14 @@
       "complete": 4.4,
       "avg": 3.9,
       "match": "Gato Roboto",
-      "fetched_at": 1796011639,
+      "fetched_at": 1796475803,
       "raw": {
         "main": 3.4,
         "extra": 3.9,
         "complete": 4.4
       },
-      "n_comp": 1544
+      "n_comp": 1547,
+      "comp_grew": true
     },
     "916780": {
       "main": null,
@@ -1293576,13 +1293586,13 @@
       "complete": 43.5,
       "avg": 30.2,
       "match": "Trials of Mana",
-      "fetched_at": 1796011348,
+      "fetched_at": 1796475437,
       "raw": {
         "main": 20.4,
         "extra": 26.8,
         "complete": 43.5
       },
-      "n_comp": 1242
+      "n_comp": 1244
     },
     "925010": {
       "main": null,
@@ -1296637,7 +1296647,7 @@
       "complete": 2.0,
       "avg": 1.3,
       "match": "Himno",
-      "fetched_at": 1796011290,
+      "fetched_at": 1796475381,
       "raw": {
         "main": 0.6,
         "extra": 1.4,
@@ -1303656,7 +1303666,7 @@
       "complete": 231.9,
       "avg": 167.4,
       "match": "Soda Dungeon 2",
-      "fetched_at": 1796011402,
+      "fetched_at": 1796475520,
       "raw": {
         "main": 50.2,
         "extra": 220.2,
@@ -1308608,7 +1308618,7 @@
       "complete": 6.4,
       "avg": 6.2,
       "match": "Creaks",
-      "fetched_at": 1796011239,
+      "fetched_at": 1796475339,
       "raw": {
         "main": 6.1,
         "extra": 6.2,
@@ -1311768,13 +1311778,13 @@
       "complete": 0.8,
       "avg": 0.8,
       "match": "The Haunted Island, a Frog Detective Game",
-      "fetched_at": 1796011468,
+      "fetched_at": 1796475628,
       "raw": {
         "main": 0.8,
         "extra": 0.8,
         "complete": 0.8
       },
-      "n_comp": 2000,
+      "n_comp": 2004,
       "comp_grew": true
     },
     "963020": {
@@ -1318326,14 +1318336,14 @@
     "976590": {
       "main": 25.2,
       "extra": 26.0,
-      "complete": 49.5,
-      "avg": 33.6,
+      "complete": 48.3,
+      "avg": 33.2,
       "match": "Bus Simulator 21",
-      "fetched_at": 1796011004,
+      "fetched_at": 1796475107,
       "raw": {
         "main": 25.2,
         "extra": 26.0,
-        "complete": 49.5
+        "complete": 48.3
       },
       "n_comp": 38
     },
@@ -1319361,7 +1319371,7 @@
       "complete": 63.5,
       "avg": 35.1,
       "match": "Legend of Keepers: Career of a Dungeon Manager",
-      "fetched_at": 1796011520,
+      "fetched_at": 1796475683,
       "raw": {
         "main": 18.1,
         "extra": 23.7,
@@ -1319525,7 +1319535,7 @@
       "complete": 166.7,
       "avg": 91.4,
       "match": "Story of Seasons: Friends of Mineral Town",
-      "fetched_at": 1796011361,
+      "fetched_at": 1796475450,
       "raw": {
         "main": 30.6,
         "extra": 76.8,
@@ -1320886,7 +1320896,7 @@
       "complete": 53.0,
       "avg": 35.1,
       "match": "Gordian Quest",
-      "fetched_at": 1796011194,
+      "fetched_at": 1796475298,
       "raw": {
         "main": 19.7,
         "extra": 32.6,
@@ -1322134,13 +1322144,14 @@
       "complete": 18.2,
       "avg": 14.4,
       "match": "Haven",
-      "fetched_at": 1796011188,
+      "fetched_at": 1796475289,
       "raw": {
         "main": 10.8,
         "extra": 14.2,
         "complete": 18.2
       },
-      "n_comp": 771
+      "n_comp": 775,
+      "comp_grew": true
     },
     "983980": {
       "main": 5.2,
@@ -1323187,7 +1323198,7 @@
       "complete": 13.0,
       "avg": 9.6,
       "match": "Succubus",
-      "fetched_at": 1796011616,
+      "fetched_at": 1796475779,
       "raw": {
         "main": 6.1,
         "extra": 9.7,
@@ -1328738,7 +1328749,7 @@
       "complete": 0.6,
       "avg": 0.6,
       "match": "Seek Girl",
-      "fetched_at": 1796011632,
+      "fetched_at": 1796475796,
       "raw": {
         "main": 0.5,
         "extra": 0.6,
@@ -1329170,7 +1329181,7 @@
       "complete": 38.5,
       "avg": 26.9,
       "match": "Crown Trick",
-      "fetched_at": 1796011533,
+      "fetched_at": 1796475697,
       "raw": {
         "main": 15.9,
         "extra": 26.3,
@@ -1333176,7 +1333187,7 @@
       "complete": 29.7,
       "avg": 25.6,
       "match": "This Is The Police 2",
-      "fetched_at": 1796011029,
+      "fetched_at": 1796475130,
       "raw": {
         "main": 21.1,
         "extra": 25.9,
@@ -1337985,13 +1337996,13 @@
       "complete": 32.9,
       "avg": 20.4,
       "match": "112 Operator",
-      "fetched_at": 1796010971,
+      "fetched_at": 1796475074,
       "raw": {
         "main": 10.0,
         "extra": 18.3,
         "complete": 32.9
       },
-      "n_comp": 285
+      "n_comp": 286
     },
     "793480": {
       "main": null,
@@ -1340545,7 +1340556,7 @@
       "complete": 34.5,
       "avg": 29.1,
       "match": "Othercide",
-      "fetched_at": 1796011566,
+      "fetched_at": 1796475731,
       "raw": {
         "main": 20.0,
         "extra": 32.9,
@@ -1342229,14 +1342240,13 @@
       "complete": 5.8,
       "avg": 4.9,
       "match": "Agent A: A Puzzle in Disguise",
-      "fetched_at": 1796011150,
+      "fetched_at": 1796475252,
       "raw": {
         "main": 4.3,
         "extra": 4.5,
         "complete": 5.8
       },
-      "n_comp": 824,
-      "comp_grew": true
+      "n_comp": 825
     },
     "801490": {
       "main": null,
@@ -1354599,7 +1354609,7 @@
       "complete": 70.1,
       "avg": 42.8,
       "match": "SD Gundam Battle Alliance",
-      "fetched_at": 1796011176,
+      "fetched_at": 1796475278,
       "raw": {
         "main": 20.1,
         "extra": 38.3,
@@ -1357479,7 +1357489,7 @@
       "complete": 93.9,
       "avg": 50.6,
       "match": "Warriors Orochi 4",
-      "fetched_at": 1796011423,
+      "fetched_at": 1796475580,
       "raw": {
         "main": 16.9,
         "extra": 40.9,
@@ -1359414,13 +1359424,14 @@
       "complete": 38.2,
       "avg": 30.1,
       "match": "The Talos Principle II",
-      "fetched_at": 1796010799,
+      "fetched_at": 1796474910,
       "raw": {
         "main": 20.4,
         "extra": 31.8,
         "complete": 38.2
       },
-      "n_comp": 852
+      "n_comp": 856,
+      "comp_grew": true
     },
     "836080": {
       "main": null,
@@ -1373676,7 +1373687,7 @@
       "complete": 13.6,
       "avg": 11.6,
       "match": "Eastshade",
-      "fetched_at": 1796011472,
+      "fetched_at": 1796475632,
       "raw": {
         "main": 8.8,
         "extra": 12.3,
@@ -1384502,7 +1384513,7 @@
       "complete": 90.1,
       "avg": 48.0,
       "match": "Knights of Honor II: Sovereign",
-      "fetched_at": 1796011016,
+      "fetched_at": 1796475117,
       "raw": {
         "main": 16.7,
         "extra": 37.3,
@@ -1387067,7 +1387078,7 @@
       "complete": 18.2,
       "avg": 9.8,
       "match": "Mega Man 11",
-      "fetched_at": 1796011542,
+      "fetched_at": 1796475705,
       "raw": {
         "main": 4.9,
         "extra": 6.3,
@@ -1394337,14 +1394348,14 @@
     "755500": {
       "main": 11.8,
       "extra": 20.4,
-      "complete": 33.1,
+      "complete": 33.2,
       "avg": 21.8,
       "match": "One Piece: World Seeker",
-      "fetched_at": 1796011127,
+      "fetched_at": 1796475222,
       "raw": {
         "main": 11.8,
         "extra": 20.4,
-        "complete": 33.1
+        "complete": 33.2
       },
       "n_comp": 384
     },
@@ -1395466,13 +1395477,13 @@
       "complete": 20.8,
       "avg": 14.2,
       "match": "Sable",
-      "fetched_at": 1796011083,
+      "fetched_at": 1796475183,
       "raw": {
         "main": 7.5,
         "extra": 14.2,
         "complete": 20.8
       },
-      "n_comp": 1044,
+      "n_comp": 1047,
       "comp_grew": true
     },
     "757320": {
@@ -1395481,7 +1395492,7 @@
       "complete": 54.8,
       "avg": 30.8,
       "match": "Atomicrops",
-      "fetched_at": 1796011106,
+      "fetched_at": 1796475202,
       "raw": {
         "main": 5.9,
         "extra": 31.6,
@@ -1396789,7 +1396800,7 @@
       "complete": 158.1,
       "avg": 108.1,
       "match": "RIDE 3",
-      "fetched_at": 1796011308,
+      "fetched_at": 1796475397,
       "raw": {
         "main": 66.8,
         "extra": 99.3,
@@ -1397794,7 +1397805,7 @@
       "complete": 23.5,
       "avg": 17.0,
       "match": "Beholder 2",
-      "fetched_at": 1796010940,
+      "fetched_at": 1796475042,
       "raw": {
         "main": 13.1,
         "extra": 14.3,
@@ -1404090,7 +1404101,7 @@
       "complete": 3.8,
       "avg": 2.9,
       "match": "Exo One",
-      "fetched_at": 1796011588,
+      "fetched_at": 1796475752,
       "raw": {
         "main": 2.3,
         "extra": 2.7,
@@ -1404708,17 +1404719,17 @@
     },
     "774241": {
       "main": 10.1,
-      "extra": 17.1,
+      "extra": 17.0,
       "complete": 39.1,
       "avg": 22.1,
       "match": "Warhammer: Chaosbane",
-      "fetched_at": 1796011087,
+      "fetched_at": 1796475185,
       "raw": {
         "main": 10.1,
-        "extra": 17.1,
+        "extra": 17.0,
         "complete": 39.1
       },
-      "n_comp": 405
+      "n_comp": 407
     },
     "774261": {
       "main": null,
@@ -1416491,7 +1416502,7 @@
       "complete": 13.1,
       "avg": 9.4,
       "match": "Dream Daddy: A Dad Dating Simulator",
-      "fetched_at": 1796011107,
+      "fetched_at": 1796475204,
       "raw": {
         "main": 4.7,
         "extra": 10.4,
@@ -1427664,18 +1427675,18 @@
       "n_comp": 7
     },
     "673130": {
-      "main": 8.3,
+      "main": 8.4,
       "extra": 10.8,
       "complete": 13.1,
-      "avg": 10.7,
+      "avg": 10.8,
       "match": "AMID EVIL",
-      "fetched_at": 1796010961,
+      "fetched_at": 1796475063,
       "raw": {
-        "main": 8.3,
+        "main": 8.4,
         "extra": 10.8,
         "complete": 13.1
       },
-      "n_comp": 652
+      "n_comp": 653
     },
     "673140": {
       "main": null,
@@ -1431976,13 +1431987,13 @@
       "complete": 29.8,
       "avg": 17.6,
       "match": "Swords & Souls: Neverseen",
-      "fetched_at": 1796011085,
+      "fetched_at": 1796475184,
       "raw": {
         "main": 10.1,
         "extra": 13.0,
         "complete": 29.8
       },
-      "n_comp": 227
+      "n_comp": 228
     },
     "679930": {
       "main": 0.7,
@@ -1436624,7 +1436635,7 @@
       "complete": 213.8,
       "avg": 107.2,
       "match": "Pogostuck: Rage With Your Friends",
-      "fetched_at": 1796011082,
+      "fetched_at": 1796475181,
       "raw": {
         "main": 24.9,
         "extra": 82.8,
@@ -1442431,17 +1442442,17 @@
     },
     "699170": {
       "main": 35.8,
-      "extra": 52.8,
+      "extra": 52.9,
       "complete": 77.1,
-      "avg": 55.2,
+      "avg": 55.3,
       "match": "Fell Seal: Arbiter's Mark",
-      "fetched_at": 1796011078,
+      "fetched_at": 1796475178,
       "raw": {
         "main": 35.8,
-        "extra": 52.8,
+        "extra": 52.9,
         "complete": 77.1
       },
-      "n_comp": 267
+      "n_comp": 268
     },
     "699180": {
       "main": 0.9,
@@ -1449752,7 +1449763,7 @@
       "complete": 50.8,
       "avg": 36.0,
       "match": "Ancestors: The Humankind Odyssey",
-      "fetched_at": 1796010831,
+      "fetched_at": 1796474942,
       "raw": {
         "main": 19.2,
         "extra": 38.0,
@@ -1450239,13 +1450250,13 @@
       "complete": 7.7,
       "avg": 7.4,
       "match": "Angels of Death",
-      "fetched_at": 1796011548,
+      "fetched_at": 1796475711,
       "raw": {
         "main": 7.2,
         "extra": 7.4,
         "complete": 7.7
       },
-      "n_comp": 241
+      "n_comp": 242
     },
     "537130": {
       "main": null,
@@ -1450808,7 +1450819,7 @@
       "complete": 108.3,
       "avg": 81.7,
       "match": "The Legend of Heroes: Trails of Cold Steel",
-      "fetched_at": 1796011276,
+      "fetched_at": 1796475370,
       "raw": {
         "main": 58.7,
         "extra": 78.1,
@@ -1457035,13 +1457046,13 @@
       "complete": 30.0,
       "avg": 21.9,
       "match": "art of rally",
-      "fetched_at": 1796011018,
+      "fetched_at": 1796475119,
       "raw": {
         "main": 16.2,
         "extra": 19.5,
         "complete": 30.0
       },
-      "n_comp": 422
+      "n_comp": 423
     },
     "550340": {
       "main": 3.4,
@@ -1458507,7 +1458518,7 @@
       "complete": 90.5,
       "avg": 60.1,
       "match": "ATOM RPG",
-      "fetched_at": 1796010850,
+      "fetched_at": 1796474957,
       "raw": {
         "main": 30.1,
         "extra": 59.6,
@@ -1459899,7 +1459910,7 @@
       "complete": 3.6,
       "avg": 2.5,
       "match": "The First Tree",
-      "fetched_at": 1796011293,
+      "fetched_at": 1796475382,
       "raw": {
         "main": 1.8,
         "extra": 2.0,
@@ -1459970,13 +1459981,14 @@
       "complete": 4.2,
       "avg": 3.8,
       "match": "Detention",
-      "fetched_at": 1796010824,
+      "fetched_at": 1796474935,
       "raw": {
         "main": 3.3,
         "extra": 3.9,
         "complete": 4.2
       },
-      "n_comp": 1090
+      "n_comp": 1093,
+      "comp_grew": true
     },
     "555230": {
       "main": null,
@@ -1461706,13 +1461718,13 @@
       "complete": 3.1,
       "avg": 3.0,
       "match": "Stories Untold",
-      "fetched_at": 1796011458,
+      "fetched_at": 1796475618,
       "raw": {
         "main": 2.8,
         "extra": 3.0,
         "complete": 3.1
       },
-      "n_comp": 1560
+      "n_comp": 1562
     },
     "558440": {
       "main": null,
@@ -1463782,7 +1463794,7 @@
       "complete": 25.0,
       "avg": 16.1,
       "match": "Ion Fury",
-      "fetched_at": 1796010999,
+      "fetched_at": 1796475102,
       "raw": {
         "main": 10.1,
         "extra": 13.3,
@@ -1464344,7 +1464356,7 @@
       "complete": 11.1,
       "avg": 7.0,
       "match": "Lost Ember",
-      "fetched_at": 1796011643,
+      "fetched_at": 1796475807,
       "raw": {
         "main": 4.1,
         "extra": 5.9,
@@ -1464671,7 +1464683,7 @@
       "complete": 139.6,
       "avg": 72.4,
       "match": "Soda Dungeon",
-      "fetched_at": 1796011100,
+      "fetched_at": 1796475198,
       "raw": {
         "main": 4.6,
         "extra": 72.9,
@@ -1467742,7 +1467754,7 @@
       "complete": 93.0,
       "avg": 63.4,
       "match": "GuJian",
-      "fetched_at": 1796011391,
+      "fetched_at": 1796475500,
       "raw": {
         "main": 38.0,
         "extra": 59.1,
@@ -1470375,7 +1470387,7 @@
       "complete": 1.2,
       "avg": 1.1,
       "match": "Zup! 3",
-      "fetched_at": 1796011414,
+      "fetched_at": 1796475563,
       "raw": {
         "main": 0.9,
         "extra": 1.2,
@@ -1472043,7 +1472055,7 @@
       "complete": 332.6,
       "avg": 120.8,
       "match": "Killer Instinct",
-      "fetched_at": 1796011339,
+      "fetched_at": 1796475429,
       "raw": {
         "main": 2.5,
         "extra": 27.4,
@@ -1473647,7 +1473659,7 @@
       "complete": 10.2,
       "avg": 4.2,
       "match": "Sword With Sauce: Alpha",
-      "fetched_at": 1796011049,
+      "fetched_at": 1796475149,
       "raw": {
         "main": 0.8,
         "extra": 1.6,
@@ -1481317,13 +1481329,14 @@
       "complete": 18.9,
       "avg": 13.0,
       "match": "Yuppie Psycho",
-      "fetched_at": 1796010884,
+      "fetched_at": 1796474989,
       "raw": {
         "main": 8.6,
         "extra": 11.5,
         "complete": 18.9
       },
-      "n_comp": 550
+      "n_comp": 554,
+      "comp_grew": true
     },
     "597770": {
       "main": null,
@@ -1483009,18 +1483022,18 @@
       "attempts": 6
     },
     "601050": {
-      "main": 17.0,
+      "main": 17.1,
       "extra": 31.6,
       "complete": 90.2,
       "avg": 46.3,
       "match": "Attack on Titan 2",
-      "fetched_at": 1796010952,
+      "fetched_at": 1796475055,
       "raw": {
-        "main": 17.0,
+        "main": 17.1,
         "extra": 31.6,
         "complete": 90.2
       },
-      "n_comp": 431
+      "n_comp": 432
     },
     "601080": {
       "main": null,
@@ -1484968,7 +1484981,7 @@
       "complete": 86.2,
       "avg": 43.0,
       "match": "Empire of Sin",
-      "fetched_at": 1796011111,
+      "fetched_at": 1796475207,
       "raw": {
         "main": 15.1,
         "extra": 27.8,
@@ -1485841,7 +1485854,7 @@
       "complete": 47.5,
       "avg": 33.3,
       "match": "Startup Company",
-      "fetched_at": 1796011129,
+      "fetched_at": 1796475225,
       "raw": {
         "main": 22.2,
         "extra": 30.3,
@@ -1486054,13 +1486067,13 @@
       "complete": 84.3,
       "avg": 47.5,
       "match": "Wargroove",
-      "fetched_at": 1796011590,
+      "fetched_at": 1796475754,
       "raw": {
         "main": 20.0,
         "extra": 38.1,
         "complete": 84.3
       },
-      "n_comp": 537
+      "n_comp": 539
     },
     "607080": {
       "main": 15.1,
@@ -1490685,14 +1490698,13 @@
       "complete": 7.0,
       "avg": 4.1,
       "match": "SUPERHOT VR",
-      "fetched_at": 1796010872,
+      "fetched_at": 1796474977,
       "raw": {
         "main": 2.0,
         "extra": 3.4,
         "complete": 7.0
       },
-      "n_comp": 1905,
-      "comp_grew": true
+      "n_comp": 1907
     },
     "617850": {
       "main": null,
@@ -1490858,13 +1490870,13 @@
       "complete": 0.7,
       "avg": 0.7,
       "match": "Barro",
-      "fetched_at": 1796011474,
+      "fetched_at": 1796475633,
       "raw": {
         "main": 0.6,
         "extra": 0.7,
         "complete": 0.7
       },
-      "n_comp": 401
+      "n_comp": 402
     },
     "618190": {
       "main": null,
@@ -1495612,7 +1495624,7 @@
       "complete": 12.0,
       "avg": 9.8,
       "match": "Thunder Tier One",
-      "fetched_at": 1796011289,
+      "fetched_at": 1796475380,
       "raw": {
         "main": 7.3,
         "extra": 10.1,
@@ -1497890,13 +1497902,13 @@
       "complete": 20.0,
       "avg": 9.7,
       "match": "Skyhill",
-      "fetched_at": 1796011374,
+      "fetched_at": 1796475465,
       "raw": {
         "main": 3.2,
         "extra": 6.0,
         "complete": 20.0
       },
-      "n_comp": 226
+      "n_comp": 228
     },
     "382160": {
       "main": 3.8,
@@ -1498093,7 +1498105,7 @@
       "complete": 27.0,
       "avg": 12.7,
       "match": "Relic Hunters Zero",
-      "fetched_at": 1796011006,
+      "fetched_at": 1796475109,
       "raw": {
         "main": 2.9,
         "extra": 8.1,
@@ -1498107,13 +1498119,13 @@
       "complete": 29.9,
       "avg": 17.3,
       "match": "Hot Lava",
-      "fetched_at": 1796011156,
+      "fetched_at": 1796475259,
       "raw": {
         "main": 6.7,
         "extra": 15.3,
         "complete": 29.9
       },
-      "n_comp": 188
+      "n_comp": 189
     },
     "382880": {
       "main": null,
@@ -1498249,18 +1498261,18 @@
       "n_comp": 2015
     },
     "383180": {
-      "main": 9.7,
-      "extra": 17.2,
-      "complete": 27.3,
-      "avg": 18.1,
-      "match": "Dead Island: Riptide - Definitive Edition",
-      "fetched_at": 1796010797,
+      "main": 18.5,
+      "extra": 28.0,
+      "complete": 48.8,
+      "avg": 31.8,
+      "match": "Dead Island",
+      "fetched_at": 1796474906,
       "raw": {
-        "main": 9.7,
-        "extra": 17.2,
-        "complete": 27.3
+        "main": 18.5,
+        "extra": 28.0,
+        "complete": 48.8
       },
-      "n_comp": 978,
+      "n_comp": 4761,
       "comp_grew": true
     },
     "383230": {
@@ -1500822,13 +1500834,13 @@
       "complete": 0.3,
       "avg": 0.3,
       "match": "The Static Speaks My Name",
-      "fetched_at": 1796011325,
+      "fetched_at": 1796475412,
       "raw": {
         "main": 0.2,
         "extra": 0.3,
         "complete": 0.3
       },
-      "n_comp": 647
+      "n_comp": 645
     },
     "387870": {
       "main": null,
@@ -1507272,7 +1507284,7 @@
       "complete": 15.1,
       "avg": 11.6,
       "match": "Wuppo",
-      "fetched_at": 1796011232,
+      "fetched_at": 1796475332,
       "raw": {
         "main": 8.1,
         "extra": 11.5,
@@ -1509117,13 +1509129,13 @@
       "complete": 17.0,
       "avg": 12.9,
       "match": "Hob",
-      "fetched_at": 1796011437,
+      "fetched_at": 1796475598,
       "raw": {
         "main": 10.3,
         "extra": 11.4,
         "complete": 17.0
       },
-      "n_comp": 890
+      "n_comp": 891
     },
     "404690": {
       "main": 1.5,
@@ -1510137,16 +1510149,17 @@
     "406970": {
       "main": 3.0,
       "extra": 3.3,
-      "complete": 4.5,
+      "complete": 4.4,
       "avg": 3.6,
       "match": "The Uncertain: Last Quiet Day",
-      "fetched_at": 1796011255,
+      "fetched_at": 1796475351,
       "raw": {
         "main": 3.0,
         "extra": 3.3,
-        "complete": 4.5
+        "complete": 4.4
       },
-      "n_comp": 624
+      "n_comp": 630,
+      "comp_grew": true
     },
     "407000": {
       "main": null,
@@ -1510229,7 +1510242,7 @@
       "complete": 30.4,
       "avg": 28.4,
       "match": "Tank Mechanic Simulator",
-      "fetched_at": 1796010892,
+      "fetched_at": 1796474998,
       "raw": {
         "main": 25.1,
         "extra": 29.7,
@@ -1513789,7 +1513802,7 @@
       "complete": 308.3,
       "avg": 149.4,
       "match": "Motorsport Manager",
-      "fetched_at": 1796010773,
+      "fetched_at": 1796474886,
       "raw": {
         "main": 31.7,
         "extra": 108.1,
@@ -1514955,7 +1514968,7 @@
       "complete": 18.9,
       "avg": 15.2,
       "match": "Ghost of a Tale",
-      "fetched_at": 1796011592,
+      "fetched_at": 1796475755,
       "raw": {
         "main": 11.4,
         "extra": 15.3,
@@ -1516119,7 +1516132,7 @@
       "complete": 32.0,
       "avg": 20.7,
       "match": "Firefighting Simulator - The Squad",
-      "fetched_at": 1796011571,
+      "fetched_at": 1796475736,
       "raw": {
         "main": 12.2,
         "extra": 17.9,
@@ -1516365,7 +1516378,7 @@
       "complete": 14.1,
       "avg": 7.0,
       "match": "Plantera",
-      "fetched_at": 1796011244,
+      "fetched_at": 1796475342,
       "raw": {
         "main": 2.2,
         "extra": 4.6,
@@ -1516406,13 +1516419,13 @@
       "complete": 5.1,
       "avg": 4.9,
       "match": "Samorost 3",
-      "fetched_at": 1796011467,
+      "fetched_at": 1796475627,
       "raw": {
         "main": 4.6,
         "extra": 5.1,
         "complete": 5.1
       },
-      "n_comp": 662
+      "n_comp": 663
     },
     "421140": {
       "main": null,
@@ -1522114,14 +1522127,13 @@
       "complete": 13.8,
       "avg": 11.6,
       "match": "Duke Nukem 3D: 20th Anniversary World Tour",
-      "fetched_at": 1796011020,
+      "fetched_at": 1796475121,
       "raw": {
         "main": 7.5,
         "extra": 13.6,
         "complete": 13.8
       },
-      "n_comp": 561,
-      "comp_grew": true
+      "n_comp": 561
     },
     "434070": {
       "main": null,
@@ -1528912,7 +1528924,7 @@
       "complete": 3.5,
       "avg": 3.0,
       "match": "Job Simulator",
-      "fetched_at": 1796011490,
+      "fetched_at": 1796475649,
       "raw": {
         "main": 2.5,
         "extra": 3.0,
@@ -1530506,7 +1530518,7 @@
       "complete": 68.1,
       "avg": 43.0,
       "match": "Arma: Cold War Assault",
-      "fetched_at": 1796011042,
+      "fetched_at": 1796475144,
       "raw": {
         "main": 23.5,
         "extra": 37.4,
@@ -1530520,13 +1530532,13 @@
       "complete": 17.7,
       "avg": 14.2,
       "match": "The Bureau: XCOM Declassified",
-      "fetched_at": 1796010821,
+      "fetched_at": 1796474932,
       "raw": {
         "main": 10.6,
         "extra": 14.4,
         "complete": 17.7
       },
-      "n_comp": 1776
+      "n_comp": 1775
     },
     "65980": {
       "main": 16.9,
@@ -1530666,7 +1530678,7 @@
       "complete": 22.9,
       "avg": 17.5,
       "match": "Worms: Ultimate Mayhem",
-      "fetched_at": 1796011121,
+      "fetched_at": 1796475217,
       "raw": {
         "main": 7.2,
         "extra": 22.4,
@@ -1531329,13 +1531341,13 @@
       "complete": 6.7,
       "avg": 3.3,
       "match": "Nidhogg",
-      "fetched_at": 1796010946,
+      "fetched_at": 1796475048,
       "raw": {
         "main": 0.8,
         "extra": 2.5,
         "complete": 6.7
       },
-      "n_comp": 1118
+      "n_comp": 1119
     },
     "94590": {
       "main": 3.2,
@@ -1531647,7 +1531659,7 @@
       "complete": 81.5,
       "avg": 46.5,
       "match": "Dungeons of Dredmor",
-      "fetched_at": 1796011517,
+      "fetched_at": 1796475679,
       "raw": {
         "main": 18.9,
         "extra": 39.1,
@@ -1532646,13 +1532658,13 @@
       "complete": 13.2,
       "avg": 10.5,
       "match": "Owlboy",
-      "fetched_at": 1796011159,
+      "fetched_at": 1796475262,
       "raw": {
         "main": 8.2,
         "extra": 10.1,
         "complete": 13.2
       },
-      "n_comp": 1933
+      "n_comp": 1935
     },
     "116100": {
       "main": 2.6,
@@ -1534492,7 +1534504,7 @@
       "complete": 21.5,
       "avg": 15.7,
       "match": "Rayman Origins",
-      "fetched_at": 1796011164,
+      "fetched_at": 1796475267,
       "raw": {
         "main": 11.0,
         "extra": 14.5,
@@ -1535063,7 +1535075,7 @@
       "complete": 12.9,
       "avg": 6.2,
       "match": "Cortex Command",
-      "fetched_at": 1796011200,
+      "fetched_at": 1796475303,
       "raw": {
         "main": 1.7,
         "extra": 4.1,
@@ -1535663,17 +1535675,17 @@
     },
     "212630": {
       "main": 10.5,
-      "extra": 13.2,
+      "extra": 13.3,
       "complete": 17.0,
       "avg": 13.6,
       "match": "Tom Clancy's Ghost Recon: Future Soldier",
-      "fetched_at": 1796011206,
+      "fetched_at": 1796475308,
       "raw": {
         "main": 10.5,
-        "extra": 13.2,
+        "extra": 13.3,
         "complete": 17.0
       },
-      "n_comp": 958
+      "n_comp": 959
     },
     "212700": {
       "main": 4.5,
@@ -1535715,7 +1535727,7 @@
       "complete": 11.4,
       "avg": 6.0,
       "match": "Super Crate Box",
-      "fetched_at": 1796011057,
+      "fetched_at": 1796475157,
       "raw": {
         "main": 1.2,
         "extra": 5.3,
@@ -1536009,13 +1536021,13 @@
       "complete": 14.5,
       "avg": 9.8,
       "match": "Guacamelee!",
-      "fetched_at": 1796011213,
+      "fetched_at": 1796475315,
       "raw": {
         "main": 6.2,
         "extra": 8.8,
         "complete": 14.5
       },
-      "n_comp": 3232,
+      "n_comp": 3238,
       "comp_grew": true
     },
     "214790": {
@@ -1536171,7 +1536183,7 @@
       "complete": 20.0,
       "avg": 12.0,
       "match": "Primal Carnage",
-      "fetched_at": 1796011302,
+      "fetched_at": 1796475392,
       "raw": {
         "main": 6.0,
         "extra": 10.0,
@@ -1536370,7 +1536382,7 @@
       "complete": 1122.0,
       "avg": 843.1,
       "match": "MapleStory",
-      "fetched_at": 1796010765,
+      "fetched_at": 1796474876,
       "raw": {
         "main": 689.2,
         "extra": 718.1,
@@ -1536955,16 +1536967,16 @@
     "219780": {
       "main": 29.5,
       "extra": 41.8,
-      "complete": 61.1,
-      "avg": 44.1,
+      "complete": 61.3,
+      "avg": 44.2,
       "match": "Divinity II: Developer's Cut",
-      "fetched_at": 1796011568,
+      "fetched_at": 1796475733,
       "raw": {
         "main": 29.5,
         "extra": 41.8,
-        "complete": 61.1
+        "complete": 61.3
       },
-      "n_comp": 488
+      "n_comp": 489
     },
     "219830": {
       "main": 2.8,
@@ -1537380,13 +1537392,13 @@
       "complete": 76.2,
       "avg": 30.1,
       "match": "The King of Fighters 2002 Unlimited Match",
-      "fetched_at": 1796011586,
+      "fetched_at": 1796475750,
       "raw": {
         "main": 1.7,
         "extra": 12.5,
         "complete": 76.2
       },
-      "n_comp": 235
+      "n_comp": 236
     },
     "222480": {
       "main": 8.3,
@@ -1537511,7 +1537523,7 @@
       "complete": 67.9,
       "avg": 32.1,
       "match": "Reus",
-      "fetched_at": 1796011217,
+      "fetched_at": 1796475318,
       "raw": {
         "main": 7.6,
         "extra": 20.8,
@@ -1537812,13 +1537824,14 @@
       "complete": 4.2,
       "avg": 3.7,
       "match": "Contrast",
-      "fetched_at": 1796011376,
+      "fetched_at": 1796475466,
       "raw": {
         "main": 3.2,
         "extra": 3.7,
         "complete": 4.2
       },
-      "n_comp": 1941
+      "n_comp": 1944,
+      "comp_grew": true
     },
     "224480": {
       "main": 2.4,
@@ -1538765,13 +1538778,13 @@
       "complete": 2.3,
       "avg": 1.8,
       "match": "DLC Quest",
-      "fetched_at": 1796011116,
+      "fetched_at": 1796475212,
       "raw": {
         "main": 1.2,
         "extra": 1.9,
         "complete": 2.3
       },
-      "n_comp": 3030
+      "n_comp": 3032
     },
     "230070": {
       "main": 12.9,
@@ -1539446,13 +1539459,14 @@
       "complete": 6.5,
       "avg": 4.6,
       "match": "Evoland",
-      "fetched_at": 1796011219,
+      "fetched_at": 1796475320,
       "raw": {
         "main": 3.1,
         "extra": 4.2,
         "complete": 6.5
       },
-      "n_comp": 3261
+      "n_comp": 3265,
+      "comp_grew": true
     },
     "233510": {
       "main": 2.6,
@@ -1539973,7 +1539987,7 @@
       "complete": 280.5,
       "avg": 102.9,
       "match": "Audiosurf 2",
-      "fetched_at": 1796011196,
+      "fetched_at": 1796475300,
       "raw": {
         "main": 10.0,
         "extra": 18.2,
@@ -1540230,7 +1540244,7 @@
       "complete": 758.0,
       "avg": 387.9,
       "match": "Elsword",
-      "fetched_at": 1796010876,
+      "fetched_at": 1796474981,
       "raw": {
         "main": 106.0,
         "extra": 299.7,
@@ -1540677,7 +1540691,7 @@
       "complete": 31.3,
       "avg": 18.0,
       "match": "Hammerwatch",
-      "fetched_at": 1796011039,
+      "fetched_at": 1796475140,
       "raw": {
         "main": 8.7,
         "extra": 14.0,
@@ -1540767,13 +1540781,13 @@
       "complete": 33.3,
       "avg": 22.7,
       "match": "Castlevania: Lords of Shadow 2",
-      "fetched_at": 1796011064,
+      "fetched_at": 1796475164,
       "raw": {
         "main": 14.7,
         "extra": 20.1,
         "complete": 33.3
       },
-      "n_comp": 1216
+      "n_comp": 1217
     },
     "239350": {
       "main": 20.5,
@@ -1541236,13 +1541250,13 @@
       "complete": 31.6,
       "avg": 19.3,
       "match": "Rayman Legends",
-      "fetched_at": 1796010819,
+      "fetched_at": 1796474930,
       "raw": {
         "main": 10.0,
         "extra": 16.2,
         "complete": 31.6
       },
-      "n_comp": 4869,
+      "n_comp": 4872,
       "comp_grew": true
     },
     "242570": {
@@ -1541641,7 +1541655,7 @@
       "complete": 85.8,
       "avg": 37.2,
       "match": "Invisible, Inc.",
-      "fetched_at": 1796011306,
+      "fetched_at": 1796475395,
       "raw": {
         "main": 7.2,
         "extra": 18.7,
@@ -1542441,7 +1542455,7 @@
       "complete": 37.0,
       "avg": 27.6,
       "match": "Cook, Serve, Delicious!",
-      "fetched_at": 1796011359,
+      "fetched_at": 1796475447,
       "raw": {
         "main": 19.1,
         "extra": 26.6,
@@ -1542880,7 +1542894,7 @@
       "complete": 62.4,
       "avg": 35.5,
       "match": "Neo Scavenger",
-      "fetched_at": 1796011525,
+      "fetched_at": 1796475688,
       "raw": {
         "main": 10.7,
         "extra": 33.4,
@@ -1542954,13 +1542968,13 @@
       "complete": 53.5,
       "avg": 39.9,
       "match": "Risen 3: Titan Lords",
-      "fetched_at": 1796011060,
+      "fetched_at": 1796475160,
       "raw": {
         "main": 25.2,
         "extra": 40.9,
         "complete": 53.5
       },
-      "n_comp": 666
+      "n_comp": 667
     },
     "249360": {
       "main": 7.8,
@@ -1543400,13 +1543414,14 @@
       "complete": 3.6,
       "avg": 3.0,
       "match": "Among the Sleep",
-      "fetched_at": 1796010931,
+      "fetched_at": 1796475034,
       "raw": {
         "main": 2.4,
         "extra": 3.1,
         "complete": 3.6
       },
-      "n_comp": 1775
+      "n_comp": 1779,
+      "comp_grew": true
     },
     "250680": {
       "main": 19.0,
@@ -1544377,14 +1544392,13 @@
       "complete": 12.1,
       "avg": 8.3,
       "match": "Race the Sun",
-      "fetched_at": 1796011080,
+      "fetched_at": 1796475179,
       "raw": {
         "main": 4.9,
         "extra": 7.8,
         "complete": 12.1
       },
-      "n_comp": 616,
-      "comp_grew": true
+      "n_comp": 616
     },
     "253110": {
       "main": 8.0,
@@ -1544392,7 +1544406,7 @@
       "complete": 11.7,
       "avg": 9.7,
       "match": "The Cat Lady",
-      "fetched_at": 1796011104,
+      "fetched_at": 1796475201,
       "raw": {
         "main": 8.0,
         "extra": 9.3,
@@ -1544733,13 +1544747,13 @@
       "complete": 15.7,
       "avg": 12.1,
       "match": "Enclave",
-      "fetched_at": 1796011014,
+      "fetched_at": 1796475116,
       "raw": {
         "main": 8.5,
         "extra": 12.2,
         "complete": 15.7
       },
-      "n_comp": 408
+      "n_comp": 409
     },
     "254060": {
       "main": 18.5,
@@ -1545256,7 +1545270,7 @@
       "complete": 11.8,
       "avg": 8.4,
       "match": "Enemy Front",
-      "fetched_at": 1796011377,
+      "fetched_at": 1796475468,
       "raw": {
         "main": 5.7,
         "extra": 7.7,
@@ -1546689,7 +1546703,7 @@
       "complete": 20.2,
       "avg": 12.8,
       "match": "Lethal League",
-      "fetched_at": 1796011184,
+      "fetched_at": 1796475286,
       "raw": {
         "main": 7.4,
         "extra": 10.8,
@@ -1547761,13 +1547775,13 @@
       "complete": 17.7,
       "avg": 13.0,
       "match": "Turbo Dismount",
-      "fetched_at": 1796011267,
+      "fetched_at": 1796475361,
       "raw": {
         "main": 7.2,
         "extra": 14.1,
         "complete": 17.7
       },
-      "n_comp": 174
+      "n_comp": 175
     },
     "263800": {
       "main": 0.5,
@@ -1548031,13 +1548045,13 @@
       "complete": 8.2,
       "avg": 6.4,
       "match": "Narcissu 1st & 2nd",
-      "fetched_at": 1796011554,
+      "fetched_at": 1796475717,
       "raw": {
         "main": 4.8,
         "extra": 6.2,
         "complete": 8.2
       },
-      "n_comp": 292
+      "n_comp": 293
     },
     "264400": {
       "main": 3.1,
@@ -1548221,13 +1548235,13 @@
       "complete": 6.9,
       "avg": 4.3,
       "match": "Viscera Cleanup Detail: Santa's Rampage",
-      "fetched_at": 1796011242,
+      "fetched_at": 1796475341,
       "raw": {
         "main": 2.1,
         "extra": 3.9,
         "complete": 6.9
       },
-      "n_comp": 873
+      "n_comp": 872
     },
     "265240": {
       "main": 7.8,
@@ -1548939,7 +1548953,7 @@
       "complete": 17.5,
       "avg": 12.2,
       "match": "The LEGO Movie Videogame",
-      "fetched_at": 1796011229,
+      "fetched_at": 1796475329,
       "raw": {
         "main": 7.6,
         "extra": 11.4,
@@ -1549263,7 +1549277,7 @@
       "complete": 40.8,
       "avg": 30.9,
       "match": "Satellite Reign",
-      "fetched_at": 1796011522,
+      "fetched_at": 1796475684,
       "raw": {
         "main": 21.1,
         "extra": 30.8,
@@ -1549688,7 +1549702,7 @@
       "complete": 9.1,
       "avg": 6.1,
       "match": "DreadOut",
-      "fetched_at": 1796011352,
+      "fetched_at": 1796475440,
       "raw": {
         "main": 4.1,
         "extra": 5.2,
@@ -1551130,7 +1551144,7 @@
       "complete": 31.4,
       "avg": 19.0,
       "match": "Brigador: Up-Armored Edition",
-      "fetched_at": 1796011330,
+      "fetched_at": 1796475418,
       "raw": {
         "main": 8.8,
         "extra": 16.7,
@@ -1554688,13 +1554702,13 @@
       "complete": 4.7,
       "avg": 2.9,
       "match": "You Have to Win the Game",
-      "fetched_at": 1796011341,
+      "fetched_at": 1796475430,
       "raw": {
         "main": 1.6,
         "extra": 2.4,
         "complete": 4.7
       },
-      "n_comp": 577
+      "n_comp": 576
     },
     "286120": {
       "main": 11.3,
@@ -1555243,7 +1555257,7 @@
       "complete": 18.6,
       "avg": 16.5,
       "match": "The Council",
-      "fetched_at": 1796011395,
+      "fetched_at": 1796475503,
       "raw": {
         "main": 14.2,
         "extra": 16.6,
@@ -1556344,7 +1556358,7 @@
       "complete": 92.9,
       "avg": 75.6,
       "match": "Construction Simulator 2015",
-      "fetched_at": 1796010992,
+      "fetched_at": 1796475095,
       "raw": {
         "main": 58.3,
         "extra": 75.5,
@@ -1558725,13 +1558739,14 @@
       "complete": 4.3,
       "avg": 3.7,
       "match": "Never Alone",
-      "fetched_at": 1796010909,
+      "fetched_at": 1796475013,
       "raw": {
         "main": 3.1,
         "extra": 3.7,
         "complete": 4.3
       },
-      "n_comp": 2912
+      "n_comp": 2916,
+      "comp_grew": true
     },
     "295870": {
       "main": null,
@@ -1559320,14 +1559335,13 @@
       "complete": 7.4,
       "avg": 4.8,
       "match": "Titan Souls",
-      "fetched_at": 1796010783,
+      "fetched_at": 1796474894,
       "raw": {
         "main": 3.1,
         "extra": 4.0,
         "complete": 7.4
       },
-      "n_comp": 2055,
-      "comp_grew": true
+      "n_comp": 2055
     },
     "297190": {
       "main": null,
@@ -1559742,7 +1559756,7 @@
       "complete": 2.6,
       "avg": 2.3,
       "match": "Only If",
-      "fetched_at": 1796011221,
+      "fetched_at": 1796475321,
       "raw": {
         "main": 1.9,
         "extra": 2.5,
@@ -1559925,13 +1559939,13 @@
       "complete": 44.4,
       "avg": 35.4,
       "match": "The Escapists",
-      "fetched_at": 1796010752,
+      "fetched_at": 1796474864,
       "raw": {
         "main": 19.4,
         "extra": 42.5,
         "complete": 44.4
       },
-      "n_comp": 556
+      "n_comp": 557
     },
     "298790": {
       "main": 2.5,
@@ -1560316,13 +1560330,13 @@
       "complete": 2.0,
       "avg": 1.6,
       "match": "Woodle Tree",
-      "fetched_at": 1796011535,
+      "fetched_at": 1796475699,
       "raw": {
         "main": 1.1,
         "extra": 1.6,
         "complete": 2.0
       },
-      "n_comp": 419
+      "n_comp": 420
     },
     "299480": {
       "main": 2.8,
@@ -1560745,13 +1560759,14 @@
       "complete": 41.5,
       "avg": 30.5,
       "match": "Shadowrun: Dragonfall - Director's Cut",
-      "fetched_at": 1796011032,
+      "fetched_at": 1796475133,
       "raw": {
         "main": 20.6,
         "extra": 29.4,
         "complete": 41.5
       },
-      "n_comp": 1539
+      "n_comp": 1542,
+      "comp_grew": true
     },
     "300570": {
       "main": 36.1,
@@ -1564298,7 +1564313,7 @@
       "complete": 0.6,
       "avg": 0.5,
       "match": "The Way of Life - Free Edition",
-      "fetched_at": 1796011166,
+      "fetched_at": 1796475269,
       "raw": {
         "main": 0.4,
         "extra": 0.6,
@@ -1564900,13 +1564915,14 @@
       "complete": 22.9,
       "avg": 15.5,
       "match": "LEGO Pirates of the Caribbean: The Video Game",
-      "fetched_at": 1796011398,
+      "fetched_at": 1796475510,
       "raw": {
         "main": 8.6,
         "extra": 14.9,
         "complete": 22.9
       },
-      "n_comp": 1635
+      "n_comp": 1639,
+      "comp_grew": true
     },
     "311800": {
       "main": 8.0,
@@ -1565823,7 +1565839,7 @@
       "complete": 241.2,
       "avg": 87.4,
       "match": "Mountain",
-      "fetched_at": 1796010748,
+      "fetched_at": 1796474862,
       "raw": {
         "main": 10.1,
         "extra": 10.8,
@@ -1568690,7 +1568706,7 @@
       "complete": 24.8,
       "avg": 11.3,
       "match": "Moon Hunters",
-      "fetched_at": 1796011618,
+      "fetched_at": 1796475781,
       "raw": {
         "main": 1.7,
         "extra": 7.3,
@@ -1568776,7 +1568792,7 @@
       "complete": 66.8,
       "avg": 42.6,
       "match": "We Happy Few",
-      "fetched_at": 1796010784,
+      "fetched_at": 1796474896,
       "raw": {
         "main": 21.1,
         "extra": 40.0,
@@ -1568790,7 +1568806,7 @@
       "complete": 50.1,
       "avg": 32.5,
       "match": "Car Mechanic Simulator 2015",
-      "fetched_at": 1796010768,
+      "fetched_at": 1796474879,
       "raw": {
         "main": 15.0,
         "extra": 32.4,
@@ -1569618,13 +1569634,14 @@
       "complete": 20.9,
       "avg": 16.7,
       "match": "SteamWorld Heist",
-      "fetched_at": 1796011133,
+      "fetched_at": 1796475228,
       "raw": {
         "main": 12.6,
         "extra": 16.6,
         "complete": 20.9
       },
-      "n_comp": 1674
+      "n_comp": 1677,
+      "comp_grew": true
     },
     "322210": {
       "main": 3.7,
@@ -1570100,13 +1570117,13 @@
       "complete": 7.8,
       "avg": 4.9,
       "match": "Grow Home",
-      "fetched_at": 1796011416,
+      "fetched_at": 1796475568,
       "raw": {
         "main": 2.6,
         "extra": 4.4,
         "complete": 7.8
       },
-      "n_comp": 2229
+      "n_comp": 2230
     },
     "323380": {
       "main": 3.7,
@@ -1570539,7 +1570556,7 @@
       "complete": 178.0,
       "avg": 87.6,
       "match": "Ricochet",
-      "fetched_at": 1796011114,
+      "fetched_at": 1796475210,
       "raw": {
         "main": 37.7,
         "extra": 47.2,
@@ -1570604,18 +1570621,18 @@
       "n_comp": 1222
     },
     "360": {
-      "main": 2.3,
-      "extra": 2.5,
+      "main": 2.5,
+      "extra": 2.6,
       "complete": 3.3,
-      "avg": 2.7,
+      "avg": 2.8,
       "match": "Half-Life Deathmatch: Source",
-      "fetched_at": 1796011465,
+      "fetched_at": 1796475625,
       "raw": {
-        "main": 2.3,
-        "extra": 2.5,
+        "main": 2.5,
+        "extra": 2.6,
         "complete": 3.3
       },
-      "n_comp": 879
+      "n_comp": 878
     },
     "440": {
       "main": 285.1,
@@ -1570917,7 +1570934,7 @@
       "complete": 65.3,
       "avg": 39.4,
       "match": "Two Worlds: Epic Edition",
-      "fetched_at": 1796011268,
+      "fetched_at": 1796475363,
       "raw": {
         "main": 20.0,
         "extra": 33.0,
@@ -1571002,7 +1571019,7 @@
       "complete": 4.1,
       "avg": 3.3,
       "match": "The Ship",
-      "fetched_at": 1796011223,
+      "fetched_at": 1796475324,
       "raw": {
         "main": 2.6,
         "extra": 3.1,
@@ -1571180,7 +1571197,7 @@
       "complete": 42.0,
       "avg": 33.7,
       "match": "RollerCoaster Tycoon 3: Platinum!",
-      "fetched_at": 1796011602,
+      "fetched_at": 1796475766,
       "raw": {
         "main": 20.1,
         "extra": 38.9,
@@ -1572489,13 +1572506,14 @@
       "complete": 11.2,
       "avg": 9.2,
       "match": "FlatOut",
-      "fetched_at": 1796011030,
+      "fetched_at": 1796475131,
       "raw": {
         "main": 7.0,
         "extra": 9.4,
         "complete": 11.2
       },
-      "n_comp": 667
+      "n_comp": 670,
+      "comp_grew": true
     },
     "6250": {
       "main": 29.4,
@@ -1572743,7 +1572761,7 @@
       "complete": 30.7,
       "avg": 18.9,
       "match": "Just Cause",
-      "fetched_at": 1796011575,
+      "fetched_at": 1796475740,
       "raw": {
         "main": 8.3,
         "extra": 17.8,
@@ -1572799,13 +1572817,14 @@
       "complete": 14.9,
       "avg": 10.4,
       "match": "Tomb Raider: Legend",
-      "fetched_at": 1796011211,
+      "fetched_at": 1796475313,
       "raw": {
         "main": 7.2,
         "extra": 9.1,
         "complete": 14.9
       },
-      "n_comp": 2720
+      "n_comp": 2723,
+      "comp_grew": true
     },
     "7010": {
       "main": 5.6,
@@ -1573818,7 +1573837,7 @@
       "complete": 10.4,
       "avg": 7.3,
       "match": "Postal III",
-      "fetched_at": 1796011153,
+      "fetched_at": 1796475255,
       "raw": {
         "main": 5.3,
         "extra": 6.1,
@@ -1574856,13 +1574875,13 @@
       "complete": 19.8,
       "avg": 15.7,
       "match": "Tom Clancy's Splinter Cell: Chaos Theory",
-      "fetched_at": 1796011344,
+      "fetched_at": 1796475434,
       "raw": {
         "main": 12.9,
         "extra": 14.3,
         "complete": 19.8
       },
-      "n_comp": 1789
+      "n_comp": 1790
     },
     "13580": {
       "main": 11.2,
@@ -1574884,13 +1574903,13 @@
       "complete": 10.3,
       "avg": 9.6,
       "match": "Prince of Persia: The Sands of Time",
-      "fetched_at": 1796011635,
+      "fetched_at": 1796475800,
       "raw": {
         "main": 8.7,
         "extra": 9.7,
         "complete": 10.3
       },
-      "n_comp": 4337,
+      "n_comp": 4341,
       "comp_grew": true
     },
     "13620": {
@@ -1574968,13 +1574987,13 @@
       "complete": 29.0,
       "avg": 16.4,
       "match": "Tom Clancy's Rainbow Six: Vegas 2",
-      "fetched_at": 1796011183,
+      "fetched_at": 1796475284,
       "raw": {
         "main": 8.1,
         "extra": 12.1,
         "complete": 29.0
       },
-      "n_comp": 1264
+      "n_comp": 1266
     },
     "15160": {
       "main": 9.9,
@@ -1575208,7 +1575227,7 @@
       "complete": 50.1,
       "avg": 29.1,
       "match": "Warhammer 40,000: Dawn of War II",
-      "fetched_at": 1796010781,
+      "fetched_at": 1796474891,
       "raw": {
         "main": 15.1,
         "extra": 22.1,
@@ -1575480,13 +1575499,13 @@
       "complete": 10.8,
       "avg": 8.9,
       "match": "F.E.A.R. 2: Project Origin",
-      "fetched_at": 1796010877,
+      "fetched_at": 1796474984,
       "raw": {
         "main": 7.1,
         "extra": 8.7,
         "complete": 10.8
       },
-      "n_comp": 3664,
+      "n_comp": 3667,
       "comp_grew": true
     },
     "16500": {
@@ -1576568,13 +1576587,13 @@
       "complete": 14.1,
       "avg": 9.4,
       "match": "World of Goo",
-      "fetched_at": 1796011023,
+      "fetched_at": 1796475124,
       "raw": {
         "main": 6.0,
         "extra": 8.1,
         "complete": 14.1
       },
-      "n_comp": 2703
+      "n_comp": 2705
     },
     "22100": {
       "main": 41.7,
@@ -1577189,7 +1577208,7 @@
       "complete": 7.2,
       "avg": 5.2,
       "match": "Overgrowth",
-      "fetched_at": 1796010894,
+      "fetched_at": 1796475000,
       "raw": {
         "main": 3.1,
         "extra": 5.2,
@@ -1577327,7 +1577346,7 @@
       "complete": 243.9,
       "avg": 108.9,
       "match": "Hearts of Iron III",
-      "fetched_at": 1796011048,
+      "fetched_at": 1796475148,
       "raw": {
         "main": 12.8,
         "extra": 69.9,
@@ -1578153,13 +1578172,14 @@
       "complete": 7.6,
       "avg": 7.2,
       "match": "The Secret of Monkey Island",
-      "fetched_at": 1796011137,
+      "fetched_at": 1796475233,
       "raw": {
         "main": 6.7,
         "extra": 7.4,
         "complete": 7.6
       },
-      "n_comp": 3526
+      "n_comp": 3530,
+      "comp_grew": true
     },
     "32370": {
       "main": 28.7,
@@ -1580254,13 +1580274,13 @@
       "complete": 109.7,
       "avg": 74.0,
       "match": "Gothic 3",
-      "fetched_at": 1796010815,
+      "fetched_at": 1796474927,
       "raw": {
         "main": 44.8,
         "extra": 67.5,
         "complete": 109.7
       },
-      "n_comp": 799
+      "n_comp": 801
     },
     "39510": {
       "main": 35.2,
@@ -1580792,13 +1580812,13 @@
       "complete": 50.2,
       "avg": 28.8,
       "match": "Torchlight",
-      "fetched_at": 1796010974,
+      "fetched_at": 1796475077,
       "raw": {
         "main": 14.2,
         "extra": 22.0,
         "complete": 50.2
       },
-      "n_comp": 3506
+      "n_comp": 3508
     },
     "41600": {
       "main": 11.7,
@@ -1581045,7 +1581065,7 @@
       "complete": 11.1,
       "avg": 8.9,
       "match": "Singularity",
-      "fetched_at": 1796011261,
+      "fetched_at": 1796475355,
       "raw": {
         "main": 7.0,
         "extra": 8.7,
@@ -1582261,13 +1582281,13 @@
       "complete": 9.6,
       "avg": 6.9,
       "match": "Medal of Honor",
-      "fetched_at": 1796010837,
+      "fetched_at": 1796474946,
       "raw": {
         "main": 5.0,
         "extra": 6.2,
         "complete": 9.6
       },
-      "n_comp": 2921,
+      "n_comp": 2924,
       "comp_grew": true
     },
     "47890": {
@@ -1582854,14 +1582874,13 @@
       "complete": 9.5,
       "avg": 6.4,
       "match": "Homefront",
-      "fetched_at": 1796010788,
+      "fetched_at": 1796474898,
       "raw": {
         "main": 4.2,
         "extra": 5.5,
         "complete": 9.5
       },
-      "n_comp": 3302,
-      "comp_grew": true
+      "n_comp": 3302
     },
     "55110": {
       "main": 8.0,
@@ -1583034,13 +1583053,14 @@
       "complete": 22.2,
       "avg": 14.6,
       "match": "Duke Nukem Forever",
-      "fetched_at": 1796010832,
+      "fetched_at": 1796474943,
       "raw": {
         "main": 9.2,
         "extra": 12.5,
         "complete": 22.2
       },
-      "n_comp": 2186
+      "n_comp": 2189,
+      "comp_grew": true
     },
     "58200": {
       "main": 4.0,
@@ -1584512,13 +1584532,13 @@
       "complete": 1.4,
       "avg": 1.4,
       "match": "A Bird Story",
-      "fetched_at": 1796010846,
+      "fetched_at": 1796474953,
       "raw": {
         "main": 1.3,
         "extra": 1.4,
         "complete": 1.4
       },
-      "n_comp": 3102,
+      "n_comp": 3108,
       "comp_grew": true
     },
     "327440": {
@@ -1584686,7 +1584706,7 @@
       "complete": 11.2,
       "avg": 6.5,
       "match": "I Am Bread",
-      "fetched_at": 1796011225,
+      "fetched_at": 1796475325,
       "raw": {
         "main": 2.9,
         "extra": 5.5,
@@ -1585508,7 +1585528,7 @@
       "complete": 19.3,
       "avg": 11.8,
       "match": "Sonic Lost World",
-      "fetched_at": 1796011449,
+      "fetched_at": 1796475609,
       "raw": {
         "main": 7.2,
         "extra": 8.8,
@@ -1586590,13 +1586610,14 @@
       "complete": 17.2,
       "avg": 13.8,
       "match": "Axiom Verge",
-      "fetched_at": 1796011025,
+      "fetched_at": 1796475126,
       "raw": {
         "main": 10.7,
         "extra": 13.4,
         "complete": 17.2
       },
-      "n_comp": 2542
+      "n_comp": 2545,
+      "comp_grew": true
     },
     "332250": {
       "main": 3.1,
@@ -1592370,7 +1592391,7 @@
       "complete": 500.0,
       "avg": 191.8,
       "match": "Airships: Conquer the Skies",
-      "fetched_at": 1796011036,
+      "fetched_at": 1796475137,
       "raw": {
         "main": 16.9,
         "extra": 58.5,
@@ -1593690,13 +1593711,13 @@
       "complete": 60.1,
       "avg": 30.9,
       "match": "Victor Vran",
-      "fetched_at": 1796011055,
+      "fetched_at": 1796475155,
       "raw": {
         "main": 10.3,
         "extra": 22.2,
         "complete": 60.1
       },
-      "n_comp": 700
+      "n_comp": 701
     },
     "345200": {
       "main": 3.5,
@@ -1597518,7 +1597539,7 @@
       "complete": 10.0,
       "avg": 7.3,
       "match": "The Descendant",
-      "fetched_at": 1796010977,
+      "fetched_at": 1796475080,
       "raw": {
         "main": 5.6,
         "extra": 6.2,
@@ -1600201,19 +1600222,18 @@
       }
     },
     "356650": {
-      "main": 14.1,
+      "main": 14.2,
       "extra": 20.3,
       "complete": 40.2,
       "avg": 24.9,
       "match": "Death's Gambit: Afterlife",
-      "fetched_at": 1796011447,
+      "fetched_at": 1796475607,
       "raw": {
-        "main": 14.1,
+        "main": 14.2,
         "extra": 20.3,
         "complete": 40.2
       },
-      "n_comp": 299,
-      "comp_grew": true
+      "n_comp": 299
     },
     "356670": {
       "main": 3.8,
@@ -1601757,13 +1601777,13 @@
       "complete": 6.2,
       "avg": 5.9,
       "match": "Tangle Tower",
-      "fetched_at": 1796011125,
+      "fetched_at": 1796475220,
       "raw": {
         "main": 5.5,
         "extra": 6.1,
         "complete": 6.2
       },
-      "n_comp": 725
+      "n_comp": 727
     },
     "359560": {
       "main": 0.9,
@@ -1602345,16 +1602365,17 @@
     "360830": {
       "main": 15.4,
       "extra": 20.5,
-      "complete": 24.7,
+      "complete": 24.8,
       "avg": 20.2,
       "match": "Yooka-Laylee",
-      "fetched_at": 1796011524,
+      "fetched_at": 1796475686,
       "raw": {
         "main": 15.4,
         "extra": 20.5,
-        "complete": 24.7
+        "complete": 24.8
       },
-      "n_comp": 1419
+      "n_comp": 1422,
+      "comp_grew": true
     },
     "360840": {
       "main": 2.0,
@@ -1602618,7 +1602639,7 @@
       "complete": 13.3,
       "avg": 7.9,
       "match": "Mother Russia Bleeds",
-      "fetched_at": 1796011529,
+      "fetched_at": 1796475693,
       "raw": {
         "main": 4.2,
         "extra": 6.1,
@@ -1603619,18 +1603640,18 @@
       "attempts": 6
     },
     "363440": {
-      "main": 16.8,
+      "main": 16.9,
       "extra": 20.6,
       "complete": 36.6,
       "avg": 24.7,
       "match": "Mega Man Legacy Collection",
-      "fetched_at": 1796011558,
+      "fetched_at": 1796475722,
       "raw": {
-        "main": 16.8,
+        "main": 16.9,
         "extra": 20.6,
         "complete": 36.6
       },
-      "n_comp": 699
+      "n_comp": 701
     },
     "363460": {
       "main": 0.5,
@@ -1603830,7 +1603851,7 @@
       "complete": 53.0,
       "avg": 33.8,
       "match": "Battlefleet Gothic: Armada",
-      "fetched_at": 1796011191,
+      "fetched_at": 1796475293,
       "raw": {
         "main": 21.4,
         "extra": 27.0,
@@ -1603905,7 +1603926,7 @@
       "complete": 69.7,
       "avg": 41.5,
       "match": "Dead Age",
-      "fetched_at": 1796011413,
+      "fetched_at": 1796475547,
       "raw": {
         "main": 19.4,
         "extra": 35.5,
@@ -1606608,7 +1606629,7 @@
       "complete": 6.4,
       "avg": 5.3,
       "match": "The Darkside Detective",
-      "fetched_at": 1796011623,
+      "fetched_at": 1796475787,
       "raw": {
         "main": 3.7,
         "extra": 5.7,
@@ -1607045,7 +1607066,7 @@
       "complete": 36.0,
       "avg": 20.5,
       "match": "Book of Demons",
-      "fetched_at": 1796010889,
+      "fetched_at": 1796474995,
       "raw": {
         "main": 10.0,
         "extra": 15.5,
@@ -1610209,7 +1610230,7 @@
       "complete": 96.4,
       "avg": 54.4,
       "match": "Hand of Fate 2",
-      "fetched_at": 1796011304,
+      "fetched_at": 1796475393,
       "raw": {
         "main": 22.2,
         "extra": 44.5,
@@ -1612718,7 +1612739,7 @@
       "complete": 0.8,
       "avg": 0.7,
       "match": "Mandagon",
-      "fetched_at": 1796011334,
+      "fetched_at": 1796475424,
       "raw": {
         "main": 0.7,
         "extra": 0.7,
@@ -1613064,13 +1613085,13 @@
       "complete": 15.8,
       "avg": 11.4,
       "match": "Beat Cop",
-      "fetched_at": 1796011158,
+      "fetched_at": 1796475260,
       "raw": {
         "main": 8.0,
         "extra": 10.4,
         "complete": 15.8
       },
-      "n_comp": 515
+      "n_comp": 517
     },
     "461970": {
       "main": 0.5,
@@ -1615094,7 +1615115,7 @@
       "complete": 1.4,
       "avg": 1.2,
       "match": "Price",
-      "fetched_at": 1796011652,
+      "fetched_at": 1796475816,
       "raw": {
         "main": 0.9,
         "extra": 1.2,
@@ -1615644,13 +1615665,13 @@
       "complete": 64.0,
       "avg": 45.6,
       "match": "Planescape: Torment",
-      "fetched_at": 1796011385,
+      "fetched_at": 1796475475,
       "raw": {
         "main": 31.2,
         "extra": 41.6,
         "complete": 64.0
       },
-      "n_comp": 1133
+      "n_comp": 1134
     },
     "466350": {
       "main": 1.4,
@@ -1619588,7 +1619609,7 @@
       "complete": 3.0,
       "avg": 2.1,
       "match": "Hide and Shriek",
-      "fetched_at": 1796011555,
+      "fetched_at": 1796475719,
       "raw": {
         "main": 1.0,
         "extra": 2.2,
@@ -1621075,7 +1621096,7 @@
       "complete": 153.0,
       "avg": 59.4,
       "match": "Syrian Warfare",
-      "fetched_at": 1796011451,
+      "fetched_at": 1796475610,
       "raw": {
         "main": 11.2,
         "extra": 14.0,
@@ -1621242,7 +1621263,7 @@
       "complete": 108.2,
       "avg": 57.6,
       "match": "Meadow",
-      "fetched_at": 1796011237,
+      "fetched_at": 1796475337,
       "raw": {
         "main": 13.8,
         "extra": 50.9,
@@ -1624619,13 +1624640,13 @@
       "complete": 10.4,
       "avg": 7.7,
       "match": "RiME",
-      "fetched_at": 1796011637,
+      "fetched_at": 1796475802,
       "raw": {
         "main": 5.7,
         "extra": 6.9,
         "complete": 10.4
       },
-      "n_comp": 2245
+      "n_comp": 2247
     },
     "493220": {
       "main": null,
@@ -1630176,14 +1630197,14 @@
     "502800": {
       "main": 15.5,
       "extra": 31.2,
-      "complete": 41.2,
-      "avg": 29.3,
+      "complete": 41.5,
+      "avg": 29.4,
       "match": "Senran Kagura: Estival Versus",
-      "fetched_at": 1796011479,
+      "fetched_at": 1796475639,
       "raw": {
         "main": 15.5,
         "extra": 31.2,
-        "complete": 41.2
+        "complete": 41.5
       },
       "n_comp": 328
     },
@@ -1632118,7 +1632139,7 @@
       "complete": 4.2,
       "avg": 3.1,
       "match": "Mr.President!",
-      "fetched_at": 1796011460,
+      "fetched_at": 1796475620,
       "raw": {
         "main": 2.2,
         "extra": 2.9,
@@ -1633825,13 +1633846,13 @@
       "complete": 11.5,
       "avg": 7.6,
       "match": "The Hex",
-      "fetched_at": 1796011470,
+      "fetched_at": 1796475630,
       "raw": {
         "main": 5.2,
         "extra": 6.2,
         "complete": 11.5
       },
-      "n_comp": 941
+      "n_comp": 943
     },
     "510430": {
       "main": null,
@@ -1636850,13 +1636871,14 @@
       "complete": 11.5,
       "avg": 9.0,
       "match": "Observer",
-      "fetched_at": 1796011248,
+      "fetched_at": 1796475346,
       "raw": {
         "main": 6.9,
         "extra": 8.7,
         "complete": 11.5
       },
-      "n_comp": 1200
+      "n_comp": 1203,
+      "comp_grew": true
     },
     "514920": {
       "main": 1.1,
@@ -1639291,13 +1639313,13 @@
       "complete": 2.6,
       "avg": 1.8,
       "match": "Dear Esther",
-      "fetched_at": 1796010959,
+      "fetched_at": 1796475061,
       "raw": {
         "main": 1.3,
         "extra": 1.6,
         "complete": 2.6
       },
-      "n_comp": 5716,
+      "n_comp": 5723,
       "comp_grew": true
     },
     "520750": {
@@ -1641027,13 +1641049,13 @@
       "complete": 4.1,
       "avg": 3.1,
       "match": "Emily is Away Too",
-      "fetched_at": 1796011136,
+      "fetched_at": 1796475232,
       "raw": {
         "main": 2.4,
         "extra": 2.9,
         "complete": 4.1
       },
-      "n_comp": 1343
+      "n_comp": 1344
     },
     "523870": {
       "main": null,
@@ -1641790,13 +1641812,13 @@
       "complete": 5.2,
       "avg": 4.4,
       "match": "Guns, Gore & Cannoli 2",
-      "fetched_at": 1796011461,
+      "fetched_at": 1796475621,
       "raw": {
         "main": 3.8,
         "extra": 4.2,
         "complete": 5.2
       },
-      "n_comp": 289
+      "n_comp": 290
     },
     "525540": {
       "main": null,
@@ -1643233,7 +1643255,7 @@
       "complete": 46.8,
       "avg": 35.9,
       "match": "SYNTHETIK: Legion Rising",
-      "fetched_at": 1796010805,
+      "fetched_at": 1796474916,
       "raw": {
         "main": 26.4,
         "extra": 34.4,
@@ -1645901,7 +1645923,7 @@
       "complete": 8.2,
       "avg": 5.0,
       "match": "MONMUSU",
-      "fetched_at": 1796011593,
+      "fetched_at": 1796475758,
       "raw": {
         "main": 2.5,
         "extra": 4.2,
@@ -1646945,7 +1646967,7 @@
       "complete": 13.6,
       "avg": 9.7,
       "match": "while True: learn()",
-      "fetched_at": 1796010929,
+      "fetched_at": 1796475032,
       "raw": {
         "main": 6.7,
         "extra": 8.9,
@@ -1647358,7 +1647380,7 @@
       "complete": 42.2,
       "avg": 24.4,
       "match": "Heroes of Hammerwatch II",
-      "fetched_at": 1796011022,
+      "fetched_at": 1796475122,
       "raw": {
         "main": 10.2,
         "extra": 20.7,
@@ -1649296,13 +1649318,13 @@
       "complete": 11.9,
       "avg": 10.5,
       "match": "The Painscreek Killings",
-      "fetched_at": 1796011151,
+      "fetched_at": 1796475253,
       "raw": {
         "main": 8.9,
         "extra": 10.8,
         "complete": 11.9
       },
-      "n_comp": 390
+      "n_comp": 391
     },
     "624320": {
       "main": 9.4,
@@ -1654742,13 +1654764,13 @@
       "complete": 31.7,
       "avg": 18.1,
       "match": "Void Bastards",
-      "fetched_at": 1796011518,
+      "fetched_at": 1796475681,
       "raw": {
         "main": 8.6,
         "extra": 14.0,
         "complete": 31.7
       },
-      "n_comp": 575
+      "n_comp": 574
     },
     "858010": {
       "main": null,
@@ -1655121,13 +1655143,13 @@
       "complete": 13.5,
       "avg": 8.3,
       "match": "Gravity Circuit",
-      "fetched_at": 1796010996,
+      "fetched_at": 1796475097,
       "raw": {
         "main": 5.0,
         "extra": 6.4,
         "complete": 13.5
       },
-      "n_comp": 467,
+      "n_comp": 470,
       "comp_grew": true
     },
     "858730": {
@@ -1658704,13 +1658726,14 @@
       "complete": 9.0,
       "avg": 7.6,
       "match": "We Were Here Together",
-      "fetched_at": 1796010738,
+      "fetched_at": 1796474851,
       "raw": {
         "main": 6.5,
         "extra": 7.4,
         "complete": 9.0
       },
-      "n_comp": 1950
+      "n_comp": 1955,
+      "comp_grew": true
     },
     "865370": {
       "main": null,
@@ -1663843,7 +1663866,7 @@
       "complete": 12.6,
       "avg": 5.8,
       "match": "The Battle of Polytopia",
-      "fetched_at": 1796011214,
+      "fetched_at": 1796475317,
       "raw": {
         "main": 1.3,
         "extra": 3.4,
@@ -1666226,7 +1666249,7 @@
       "complete": 0.9,
       "avg": 0.6,
       "match": "Hentai Girl",
-      "fetched_at": 1796010775,
+      "fetched_at": 1796474888,
       "raw": {
         "main": 0.3,
         "extra": 0.5,
@@ -1673944,13 +1673967,13 @@
       "complete": 13.6,
       "avg": 9.4,
       "match": "Project Warlock",
-      "fetched_at": 1796011123,
+      "fetched_at": 1796475218,
       "raw": {
         "main": 6.5,
         "extra": 8.1,
         "complete": 13.6
       },
-      "n_comp": 611
+      "n_comp": 612
     },
     "893690": {
       "main": 3.8,
@@ -1687633,13 +1687656,14 @@
       "complete": 73.2,
       "avg": 54.5,
       "match": "Final Fantasy VIII",
-      "fetched_at": 1796011488,
+      "fetched_at": 1796475648,
       "raw": {
         "main": 38.1,
         "extra": 52.2,
         "complete": 73.2
       },
-      "n_comp": 4974
+      "n_comp": 4982,
+      "comp_grew": true
     },
     "1026760": {
       "main": null,
@@ -1691683,7 +1691707,7 @@
       "complete": 49.6,
       "avg": 35.3,
       "match": "Subverse",
-      "fetched_at": 1796010753,
+      "fetched_at": 1796474866,
       "raw": {
         "main": 23.2,
         "extra": 33.1,
@@ -1693227,13 +1693251,13 @@
       "complete": 9.3,
       "avg": 7.3,
       "match": "Shadow Warrior 3",
-      "fetched_at": 1796011427,
+      "fetched_at": 1796475588,
       "raw": {
         "main": 5.6,
         "extra": 7.1,
         "complete": 9.3
       },
-      "n_comp": 852
+      "n_comp": 853
     },
     "1036900": {
       "main": null,
@@ -1693976,7 +1694000,7 @@
       "complete": 24.2,
       "avg": 15.8,
       "match": "Dirt 5",
-      "fetched_at": 1796010985,
+      "fetched_at": 1796475086,
       "raw": {
         "main": 8.5,
         "extra": 14.7,
@@ -1702713,7 +1702737,7 @@
       "complete": 9.1,
       "avg": 5.1,
       "match": "Nickelodeon All-Star Brawl",
-      "fetched_at": 1796011387,
+      "fetched_at": 1796475480,
       "raw": {
         "main": 1.1,
         "extra": 5.1,
@@ -1722897,7 +1722921,7 @@
       "complete": 572.7,
       "avg": 222.8,
       "match": "Granblue Fantasy Versus: Rising",
-      "fetched_at": 1796010981,
+      "fetched_at": 1796475084,
       "raw": {
         "main": 12.2,
         "extra": 83.5,
@@ -1722985,14 +1723009,13 @@
       "complete": 49.0,
       "avg": 25.3,
       "match": "John Carpenter's Toxic Commando",
-      "fetched_at": 1796010976,
+      "fetched_at": 1796475079,
       "raw": {
         "main": 9.1,
         "extra": 17.8,
         "complete": 49.0
       },
-      "n_comp": 37,
-      "comp_grew": true
+      "n_comp": 37
     },
     "2157860": {
       "main": null,
@@ -1725340,7 +1725363,7 @@
       "complete": 41.6,
       "avg": 20.1,
       "match": "Yet Another Zombie Survivors",
-      "fetched_at": 1796010761,
+      "fetched_at": 1796474873,
       "raw": {
         "main": 5.8,
         "extra": 13.0,
@@ -1727984,7 +1728007,7 @@
       "complete": 32.7,
       "avg": 18.6,
       "match": "Sniper Elite: Resistance",
-      "fetched_at": 1796011357,
+      "fetched_at": 1796475446,
       "raw": {
         "main": 9.1,
         "extra": 14.0,
@@ -1736124,7 +1736147,7 @@
       "complete": 6.9,
       "avg": 6.0,
       "match": "Peeping Dorm Manager",
-      "fetched_at": 1796011073,
+      "fetched_at": 1796475175,
       "raw": {
         "main": 5.1,
         "extra": 6.1,
@@ -1743277,7 +1743300,7 @@
       "complete": 1.2,
       "avg": 1.0,
       "match": "In Sink: A Co-Op Escape Prologue",
-      "fetched_at": 1796011278,
+      "fetched_at": 1796475371,
       "raw": {
         "main": 0.8,
         "extra": 1.1,
@@ -1780788,13 +1780811,13 @@
       "complete": 0.8,
       "avg": 0.5,
       "match": "Rental",
-      "fetched_at": 1796011491,
+      "fetched_at": 1796475651,
       "raw": {
         "main": 0.3,
         "extra": 0.4,
         "complete": 0.8
       },
-      "n_comp": 249
+      "n_comp": 250
     },
     "2796590": {
       "main": null,
@@ -1798442,7 +1798465,7 @@
       "complete": 80.5,
       "avg": 48.1,
       "match": "Neverness to Everness",
-      "fetched_at": 1796010994,
+      "fetched_at": 1796475099,
       "raw": {
         "main": 21.7,
         "extra": 42.0,
@@ -1799248,13 +1799271,13 @@
       "complete": 12.2,
       "avg": 11.0,
       "match": "Cat Mail Co.",
-      "fetched_at": 1796010966,
+      "fetched_at": 1796475069,
       "raw": {
         "main": 9.7,
         "extra": 11.2,
         "complete": 12.2
       },
-      "n_comp": 111,
+      "n_comp": 115,
       "comp_grew": true
     },
     "4530260": {
@@ -1803001,13 +1803024,13 @@
       "complete": 10.3,
       "avg": 8.2,
       "match": "Whisper of the House",
-      "fetched_at": 1796011318,
+      "fetched_at": 1796475407,
       "raw": {
         "main": 5.4,
         "extra": 8.8,
         "complete": 10.3
       },
-      "n_comp": 112
+      "n_comp": 113
     },
     "2697940": {
       "main": 12.8,
@@ -1806503,16 +1806526,16 @@
     "3981100": {
       "main": 1.9,
       "extra": 2.6,
-      "complete": 7.2,
-      "avg": 3.9,
+      "complete": 7.4,
+      "avg": 4.0,
       "match": "Leaf it Alone",
-      "fetched_at": 1796011034,
+      "fetched_at": 1796475135,
       "raw": {
         "main": 1.9,
         "extra": 2.6,
-        "complete": 7.2
+        "complete": 7.4
       },
-      "n_comp": 369,
+      "n_comp": 375,
       "comp_grew": true
     },
     "4015010": {
@@ -1811670,7 +1811693,7 @@
       "complete": 36.1,
       "avg": 18.0,
       "match": "Disfigure",
-      "fetched_at": 1796010958,
+      "fetched_at": 1796475060,
       "raw": {
         "main": 3.5,
         "extra": 14.4,
@@ -1817399,18 +1817422,18 @@
       "attempts": 6
     },
     "4570720": {
-      "main": 28.2,
+      "main": 29.0,
       "extra": 56.8,
-      "complete": 112.0,
-      "avg": 65.7,
+      "complete": 109.6,
+      "avg": 65.1,
       "match": "DragonSword: Awakening",
-      "fetched_at": 1796010806,
+      "fetched_at": 1796474918,
       "raw": {
-        "main": 28.2,
+        "main": 29.0,
         "extra": 56.8,
-        "complete": 112.0
+        "complete": 109.6
       },
-      "n_comp": 21
+      "n_comp": 23
     },
     "4583830": {
       "main": null,
@@ -1821082,7 +1821105,7 @@
       "complete": 7.0,
       "avg": 5.9,
       "match": "Fallen Aces",
-      "fetched_at": 1796010991,
+      "fetched_at": 1796475093,
       "raw": {
         "main": 4.9,
         "extra": 5.9,
@@ -1823031,18 +1823054,18 @@
       "attempts": 6
     },
     "2684630": {
-      "main": 6.7,
+      "main": 6.9,
       "extra": 10.8,
       "complete": 12.4,
       "avg": 10.0,
       "match": "Endacopia",
-      "fetched_at": 1796010962,
+      "fetched_at": 1796475065,
       "raw": {
-        "main": 6.7,
+        "main": 6.9,
         "extra": 10.8,
         "complete": 12.4
       },
-      "n_comp": 72
+      "n_comp": 74
     },
     "2892200": {
       "main": null,
@@ -1824421,7 +1824444,7 @@
       "complete": 37.5,
       "avg": 17.1,
       "match": "Scarlet Hollow",
-      "fetched_at": 1796011559,
+      "fetched_at": 1796475724,
       "raw": {
         "main": 4.2,
         "extra": 9.7,
@@ -1824838,13 +1824861,13 @@
       "complete": 3.9,
       "avg": 3.5,
       "match": "BRAZILIAN DRUG DEALER 3: I OPENED A PORTAL TO HELL IN THE FAVELA TRYING TO REVIVE MIT AIA I NEED TO CLOSE IT",
-      "fetched_at": 1796010906,
+      "fetched_at": 1796475009,
       "raw": {
         "main": 2.8,
         "extra": 3.8,
         "complete": 3.9
       },
-      "n_comp": 129
+      "n_comp": 130
     },
     "3248110": {
       "main": null,
@@ -1826568,7 +1826591,7 @@
       "complete": 35.3,
       "avg": 24.8,
       "match": "Noun Town",
-      "fetched_at": 1795238254,
+      "fetched_at": 1796474743,
       "raw": {
         "main": 16.0,
         "extra": null,
@@ -1827687,7 +1827710,7 @@
       "complete": 6.8,
       "avg": 3.5,
       "match": "Machine Party",
-      "fetched_at": 1796011513,
+      "fetched_at": 1796475675,
       "raw": {
         "main": 1.0,
         "extra": 2.6,
@@ -1836885,14 +1836908,13 @@
       "complete": 35.8,
       "avg": 17.2,
       "match": "Marvel Tōkon: Fighting Souls",
-      "fetched_at": 1796010988,
+      "fetched_at": 1796475090,
       "raw": {
         "main": 5.2,
         "extra": 10.5,
         "complete": 35.8
       },
-      "n_comp": 85,
-      "comp_grew": true
+      "n_comp": 86
     },
     "3797990": {
       "main": null,
@@ -1844532,13 +1844554,13 @@
       "complete": 5.3,
       "avg": 4.5,
       "match": "Servant of the Lake",
-      "fetched_at": 1796010964,
+      "fetched_at": 1796475067,
       "raw": {
         "main": 3.8,
         "extra": 4.5,
         "complete": 5.3
       },
-      "n_comp": 86
+      "n_comp": 87
     },
     "3711610": {
       "main": null,
@@ -1845299,7 +1845321,7 @@
       "complete": 26.6,
       "avg": 16.2,
       "match": "Sandustry",
-      "fetched_at": 1796011578,
+      "fetched_at": 1796475743,
       "raw": {
         "main": 8.2,
         "extra": 13.8,
@@ -1847125,7 +1847147,7 @@
       "complete": 14.2,
       "avg": 10.5,
       "match": "Stick it to the Stickman",
-      "fetched_at": 1796010891,
+      "fetched_at": 1796474996,
       "raw": {
         "main": 5.5,
         "extra": 11.8,
@@ -1851684,13 +1851706,13 @@
       "complete": 4.8,
       "avg": 4.7,
       "match": "Lost in Play",
-      "fetched_at": 1796010902,
+      "fetched_at": 1796475006,
       "raw": {
         "main": 4.6,
         "extra": 4.6,
         "complete": 4.8
       },
-      "n_comp": 464
+      "n_comp": 466
     },
     "2825860": {
       "main": 9.2,
@@ -1852104,13 +1852126,13 @@
       "complete": 9.9,
       "avg": 6.1,
       "match": "Mullet Madjack",
-      "fetched_at": 1796010887,
+      "fetched_at": 1796474992,
       "raw": {
         "main": 3.3,
         "extra": 5.1,
         "complete": 9.9
       },
-      "n_comp": 683
+      "n_comp": 685
     },
     "2918700": {
       "main": null,
@@ -1852778,7 +1852800,7 @@
       "complete": 1.0,
       "avg": 0.9,
       "match": "REFLEXIA Prototype ver.",
-      "fetched_at": 1796010967,
+      "fetched_at": 1796475070,
       "raw": {
         "main": 0.7,
         "extra": 0.9,
@@ -1865955,10 +1865977,10 @@
     "5031800": {
       "main": 23.6,
       "extra": 34.3,
-      "complete": 52.2,
+      "complete": 52.1,
       "avg": 36.7,
       "match": "Minesweeper: Collector",
-      "fetched_at": 1795238326,
+      "fetched_at": 1796474813,
       "raw": {
         "main": 23.6,
         "extra": null,
@@ -1882814,7 +1882836,7 @@
       "complete": 13.7,
       "avg": 6.4,
       "match": "Halloween",
-      "fetched_at": 1796010757,
+      "fetched_at": 1796474870,
       "raw": {
         "main": 1.8,
         "extra": 3.8,
@@ -1887179,7 +1887201,7 @@
       "complete": 3.9,
       "avg": 2.9,
       "match": "Escape From Nazi Labs",
-      "fetched_at": 1795238319,
+      "fetched_at": 1796474802,
       "raw": {
         "main": 2.0,
         "extra": null,
@@ -1895963,7 +1895985,7 @@
       "complete": 22.4,
       "avg": 13.8,
       "match": "Goat Simulator 3",
-      "fetched_at": 1796010754,
+      "fetched_at": 1796474868,
       "raw": {
         "main": 7.5,
         "extra": 11.4,
@@ -1901235,7 +1901257,7 @@
       "complete": 65.7,
       "avg": 53.0,
       "match": "Graveyard Keeper 2",
-      "fetched_at": 1796010858,
+      "fetched_at": 1796474963,
       "raw": {
         "main": 41.6,
         "extra": 51.8,
@@ -1903347,13 +1903369,13 @@
       "complete": 78.8,
       "avg": 35.6,
       "match": "Devil May Cry 5",
-      "fetched_at": 1796010734,
+      "fetched_at": 1796474848,
       "raw": {
         "main": 11.1,
         "extra": 16.9,
         "complete": 78.8
       },
-      "n_comp": 8678,
+      "n_comp": 8682,
       "comp_grew": true
     },
     "2626560": {
@@ -1905305,7 +1905327,7 @@
       "complete": 4.3,
       "avg": 3.1,
       "match": "Escape From Zombietown",
-      "fetched_at": 1795238210,
+      "fetched_at": 1796474701,
       "raw": {
         "main": 2.2,
         "extra": null,
@@ -1920489,7 +1920511,7 @@
       "complete": 1.2,
       "avg": 0.9,
       "match": "Venture",
-      "fetched_at": 1795238323,
+      "fetched_at": 1796474809,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -1920595,7 +1920617,7 @@
       "complete": 0.2,
       "avg": 0.1,
       "match": "Tesserae",
-      "fetched_at": 1795238324,
+      "fetched_at": 1796474811,
       "raw": {
         "main": 0.1,
         "extra": null,
@@ -1949562,7 +1949584,7 @@
       "complete": 2.0,
       "avg": 1.4,
       "match": "Chess",
-      "fetched_at": 1795238284,
+      "fetched_at": 1796474768,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -1949572,7 +1949594,7 @@
         "extra",
         "complete"
       ],
-      "n_comp": 0
+      "n_comp": 2
     },
     "5359760": {
       "main": null,
@@ -1950713,7 +1950735,7 @@
       "complete": 1.0,
       "avg": 0.8,
       "match": "Puzzle Art: Snakes",
-      "fetched_at": 1795238349,
+      "fetched_at": 1796474836,
       "raw": {
         "main": null,
         "extra": null,
@@ -1954262,15 +1954284,15 @@
       "extra": null,
       "complete": null,
       "avg": null,
-      "match": "PAO PAO",
-      "fetched_at": 1796010660,
+      "match": null,
+      "fetched_at": 1796474841,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 10
+      "attempts": 11
     },
     "3056620": {
       "main": null,
@@ -1960232,13 +1960254,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1796010661,
+      "fetched_at": 1796474842,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 10
+      "attempts": 11
     },
     "4444500": {
       "main": null,
@@ -1962817,19 +1962839,18 @@
       "attempts": 6
     },
     "4348910": {
-      "main": 24.0,
+      "main": 24.1,
       "extra": 33.8,
-      "complete": 56.0,
+      "complete": 55.9,
       "avg": 37.9,
       "match": "Probably Stolen - Cyberpunk Shopkeeper Sim",
-      "fetched_at": 1796010736,
+      "fetched_at": 1796474850,
       "raw": {
-        "main": 24.0,
+        "main": 24.1,
         "extra": 33.8,
-        "complete": 56.0
+        "complete": 55.9
       },
-      "n_comp": 35,
-      "comp_grew": true
+      "n_comp": 36
     },
     "4374670": {
       "main": null,
@@ -1964064,18 +1964085,18 @@
       "attempts": 6
     },
     "4115450": {
-      "main": 31.6,
-      "extra": 43.5,
-      "complete": 47.4,
-      "avg": 40.8,
+      "main": 30.7,
+      "extra": 43.0,
+      "complete": 47.5,
+      "avg": 40.4,
       "match": "Phantom Blade Zero",
-      "fetched_at": 1796010733,
+      "fetched_at": 1796474847,
       "raw": {
-        "main": 31.6,
-        "extra": 43.5,
-        "complete": 47.4
+        "main": 30.7,
+        "extra": 43.0,
+        "complete": 47.5
       },
-      "n_comp": 285,
+      "n_comp": 332,
       "comp_grew": true
     },
     "4216570": {
@@ -1993843,7 +1993864,7 @@
       "complete": 0.7,
       "avg": 0.7,
       "match": "The Motel",
-      "fetched_at": 1795238320,
+      "fetched_at": 1796474806,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -2012700,15 +2012721,15 @@
       "extra": null,
       "complete": null,
       "avg": null,
-      "match": "Rebirth 2: I Rise Alone",
-      "fetched_at": 1796010656,
+      "match": null,
+      "fetched_at": 1796474837,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 9
+      "attempts": 10
     },
     "3957770": {
       "main": null,
@@ -2023455,13 +2023476,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1796010657,
+      "fetched_at": 1796474838,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 8
+      "attempts": 9
     },
     "3218350": {
       "main": null,
@@ -2032703,13 +2032724,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1795368005,
+      "fetched_at": 1796474845,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 6
+      "attempts": 7
     },
     "4672980": {
       "main": null,
@@ -2034425,7 +2034446,7 @@
       "complete": 9.8,
       "avg": 7.2,
       "match": "4D Minesweeper",
-      "fetched_at": 1795232088,
+      "fetched_at": 1796474772,
       "raw": {
         "main": 5.0,
         "extra": null,
