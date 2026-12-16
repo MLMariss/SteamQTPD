@@ -46,9 +46,10 @@ OUT = "presets.json"
 # SteamSpy strings, not lowercased ones. Used ONLY as isAdult()'s fallback for a game PICS has
 # never covered — the shelves no longer exclude these tags by name (see the HOUSE RULE below).
 #
-# The precedence matters and is easy to get wrong. index.html's isAdult() treats the PICS flag
-# as authoritative for any game PICS has covered — the tags are a fallback for games it has
-# not, NOT an additional test. ORing the two here instead over-excluded by hundreds of games
+# The precedence matters and is easy to get wrong. index.html's isAdult() reads the store's own
+# flag (`store_adult`, the same descriptors 3/4) first, then treats the PICS flag as
+# authoritative for any game PICS has covered — the tags are a fallback for games it has
+# not, NOT an additional test. ORing the tags in here instead over-excluded by hundreds of games
 # per shelf and made every generated count disagree with the page.
 ADULT_TAGS = {"Nudity", "Sexual Content", "Mature", "NSFW", "Hentai"}
 
@@ -283,8 +284,10 @@ def build():
             rel=g.get("release_ts"),
             # Same number the page's hoursFor() returns: length.json [hours, n_up, genre].
             hours=(ln[0] if ln else None),
-            # PICS-covered -> its flag decides, alone. Uncovered -> the raw tag fallback.
-            adult=(bool(pi.get("adult")) if pi else bool(ADULT_TAGS & set(raw_tags))),
+            # The storefront's flag stored by the scraper (store_adult) first, as isAdult() reads
+            # it; then PICS-covered -> its flag decides, alone. Uncovered -> the raw tag fallback.
+            adult=(bool(g.get("store_adult"))
+                   or (bool(pi.get("adult")) if pi else bool(ADULT_TAGS & set(raw_tags)))),
             # The Flags cluster, as index.html's PICS merge derives each one. A game PICS has not
             # covered reads every flag as absent — the page does the same (undefined -> falsy).
             ai=pi.get("ai") or 0,

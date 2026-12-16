@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end tests for three scraper.py behaviours, running main() over a temp dir with Steam
+"""End-to-end tests for four scraper.py behaviours, running main() over a temp dir with Steam
 stubbed (no network; gitsync commits nothing outside Actions):
 
   * a stored record with no reviews that Steam now calls "coming soon" (a shell stored before
@@ -8,7 +8,9 @@ stubbed (no network; gitsync commits nothing outside Actions):
   * a game upcoming_refresh.py reports out mid-run is scraped at the next checkpoint, not at
     the next run (17 games spent ~7h of launch day off the site on 26 Oct 2026);
   * a run that stops on its time budget dispatches the next one; a run that runs out of work
-    does not, so an empty queue can never spin."""
+    does not, so an empty queue can never spin;
+  * PICS review drift is measured from the PICS % seen at our last scrape (catalog.json
+    `pics_seen`), not against our own %, which is a different measure."""
 import json, os, pathlib, sys, tempfile, time, types
 
 if "requests" not in sys.modules:
@@ -46,7 +48,8 @@ def record(aid, reviews=10):
             "last_update_ts": None}
 
 
-def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=None, chain="1"):
+def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=None, chain="1",
+        pics_seen=None):
     """main() over a fresh temp dir. `answers` maps appid -> build_record's reply; after the
     first call upcoming.json gains `released: upcoming_after`; after `stop_after` calls the
     run hits its time budget. Returns (games, catalog, appids asked in order, gh calls)."""
@@ -56,7 +59,8 @@ def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=
         setattr(S, name, d / pathlib.Path(getattr(S, name)).name)
     S.GAMES_FILE.write_text(json.dumps({"games": list(processed.values())}))
     S.CATALOG_FILE.write_text(json.dumps({"pending": {str(k): v for k, v in pending.items()},
-                                          "last_sync": NOW - D, "skipped": []}))
+                                          "last_sync": NOW - D, "skipped": [],
+                                          "pics_seen": pics_seen or {}}))
     S.UPCOMING_FILE.write_text(json.dumps({"released": [], "games": []}))
     S.fetch_app_universe = lambda: ({a: 0 for a in master}, True)
     asked, gh = [], []
@@ -115,6 +119,28 @@ check("a run that stopped on its budget dispatches the next one",
       gh and gh[0][:3] == ["gh", "workflow", "run"] and "scrape.yml" in gh[0])
 _, _, _, gh2 = run(answers, processed={200: real}, pending={}, master=[200, 700], stop_after=1, chain="0")
 check("SCRAPE_CHAIN=0 switches it off", gh2 == [])
+_, _, _, gh3 = run(answers, processed={200: real}, pending={}, master=[200, 700], stop_after=1, chain="")
+check("an unset SCRAPE_CHAIN (empty in the env) chains", len(gh3) == 1)
+
+print("\n== PICS drift baseline ==")
+# 200 is past the floor (scraped); 800 and 900 were scraped yesterday. PICS puts 800 far from
+# our 80% but exactly where it was at that scrape; 900's PICS % moved 5 points since.
+fresh = NOW - D
+S.PICS_REV_DELTA, keep_rev = 3, S.load_pics_rev
+S.load_pics_rev = lambda: {200: 70, 800: 95, 900: 90}
+try:
+    games, catalog, asked, gh = run(
+        {**answers, 800: record(800), 900: record(900)},
+        processed={200: real, 800: dict(record(800), scraped_at=fresh),
+                   900: dict(record(900), scraped_at=fresh)},
+        pending={}, master=[200, 800, 900], pics_seen={"800": 95, "900": 85})
+finally:
+    S.load_pics_rev = keep_rev
+check("PICS unmoved since our scrape -> not re-scraped, however far from our %", 800 not in asked)
+check("PICS moved 3+ points since our scrape -> re-scraped", 900 in asked)
+check("a scrape stores this run's PICS % as the new baseline",
+      catalog["pics_seen"].get("200") == 70 and catalog["pics_seen"].get("900") == 90)
+check("an untouched game keeps its baseline", catalog["pics_seen"].get("800") == 95)
 
 print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED: ' + '; '.join(fails)}")
 sys.exit(1 if fails else 0)

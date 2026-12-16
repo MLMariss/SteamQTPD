@@ -6,7 +6,7 @@ front page) gave no usable answer, and rating_from_reviews() returned the same (
 "failed" as for "no reviews". Every refresh stored that zero over the real count: 42,611
 games, War Thunder's 792,828 reviews among them. The fetch now uses GetAppReviews, whose
 old-style parameter spellings Steam silently ignores. Pure logic only: Steam is stubbed, no
-network, no git."""
+network, no git. Also covers the adult flag build_record stores from appdetails."""
 import json, pathlib, sys, tempfile, types
 
 # Stub `requests` so the module imports without the dependency present.
@@ -34,13 +34,15 @@ def check(name, cond):
         fails.append(name)
 
 
-def steam(reviews, news, appid=236390):
+def steam(reviews, news, appid=236390, descriptors=None):
     """A fake get(): appdetails answers, GetAppReviews / news give what the test says.
     Every review request's input_json is recorded in SENT."""
     details = {str(appid): {"success": True, "data": {
         "type": "game", "name": "War Thunder", "is_free": True,
         "release_date": {"date": "Aug 15, 2013", "coming_soon": False},
         "genres": [{"description": "Action"}]}}}
+    if descriptors is not None:
+        details[str(appid)]["data"]["content_descriptors"] = {"ids": descriptors, "notes": None}
     def get(url, *, params=None, timeout=30, expect_json=False):
         if "appdetails" in url:
             return details
@@ -113,6 +115,12 @@ S.get = steam(None, None)
 rec = S.build_record(236390, prev=None)
 check("a new game during the outage stores (None, 0)", (rec["rating_pct"], rec["review_count"]) == (None, 0))
 check("...and no last update",         rec["last_update_ts"] is None)
+
+print("\n== build_record: the storefront's adult flag (descriptors 3/4) ==")
+for ids, want in (([1, 5], False), ([3, 5], True), ([4], True), (None, False)):
+    S.get = steam(REAL, NEWS, descriptors=ids)
+    rec = S.build_record(236390, prev=None)
+    check(f"descriptors {ids} -> store_adult {want}", rec.get("store_adult", False) is want)
 
 print("\n== apply_review_restore: only zeros written by the wipe come back ==")
 WIPE = 1792710300

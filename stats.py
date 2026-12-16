@@ -144,9 +144,12 @@ def _int(v):
 # --------------------------------------------------------------------------- #
 # Classifiers
 # --------------------------------------------------------------------------- #
-def is_adult(pics_rec, tags):
-    """isAdult() in index.html, for a released game: PICS's adult flag where PICS has covered
-    the game (a record with categories, tags or a release state), else the tag heuristic."""
+def is_adult(pics_rec, tags, store_adult=False):
+    """isAdult() in index.html, for a released game: the storefront's flag the scraper stored
+    (games.json `store_adult`) first; then PICS's adult flag where PICS has covered the game (a
+    record with categories, tags or a release state), else the tag heuristic."""
+    if store_adult:
+        return True
     if pics_rec and (pics_rec.get("cats") or pics_rec.get("tags") or pics_rec.get("state") is not None):
         return bool(pics_rec.get("adult"))
     return any(t in ADULT_TAGS for t in tags or [])
@@ -363,6 +366,7 @@ def build(now, games, pics, tags, prices, ea_dates, length, demos, state, tag_ra
     ea_left = {_int(a): v for a, v in ea_dates.items() if isinstance(v, dict) and v.get("s") and v.get("v")}
     ea_out = {}
     ea_ages = []
+    store_adult = {g["appid"] for g in games if g.get("store_adult")}
 
     for g in games:
         a = g["appid"]
@@ -376,7 +380,7 @@ def build(now, games, pics, tags, prices, ea_dates, length, demos, state, tag_ra
         if m < 0:                                       # before the weekly file starts
             continue
         tg = tags.get(str(a)) or g.get("tags") or []
-        adult = is_adult(p, tg)
+        adult = is_adult(p, tg, a in store_adult)
         covered = bool(p and (p.get("cats") or p.get("tags") or p.get("state") is not None))
         A["rel"][m] += 1
         day = t // DAY - d0
@@ -483,7 +487,7 @@ def build(now, games, pics, tags, prices, ea_dates, length, demos, state, tag_ra
     for lst in top.values():
         for r in lst:
             p = pics.get(str(r[0]))
-            if is_adult(p, tags.get(str(r[0])) or []):
+            if is_adult(p, tags.get(str(r[0])) or [], r[0] in store_adult):
                 raise SystemExit(f"stats: adult game {r[0]} in a biggest-releases list")
 
     def ranked(counts, k):

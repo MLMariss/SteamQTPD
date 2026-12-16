@@ -11,7 +11,11 @@ runner; each case below pins one promise the code makes about it, whatever Steam
   * a changed game the run did not reach is carried, not dropped, when the number advances;
   * a feed that does not answer never advances the number;
   * with no number at all, the newest per-app change number seen bootstraps one.
+
+Also: a refused anonymous logon is retried, and each refusal is printed with Steam's answer.
 """
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -156,6 +160,37 @@ r = P.merge_recent({1: int(NOW - 10 * DAY), 2: int(NOW - DAY)}, {3}, NOW)
 check("merge_recent: stamps new, keeps recent, drops older than RECENT_DAYS",
       set(r) == {2, 3} and r[3] == int(NOW), r)
 shutil.rmtree(tmp)
+
+print("\n== anonymous login: retried, and says why ==")
+
+
+class Refusing:
+    """Refuses the first `n` logons the way the library does: returns an EResult, stays off."""
+    def __init__(self, n):
+        self.n, self.calls, self.disconnects, self.logged_on = n, 0, 0, False
+
+    def anonymous_login(self):
+        self.calls += 1
+        if self.calls > self.n:
+            self.logged_on = True
+            return "<EResult.OK: 1>"
+        return "<EResult.TryAnotherCM: 48>"
+
+    def disconnect(self):
+        self.disconnects += 1
+
+
+P.LOGIN_WAIT_S = 0
+c, err = Refusing(2), io.StringIO()
+with contextlib.redirect_stderr(err):
+    ok = P.anonymous_login(c)
+check("refused twice, logged on at the third attempt", ok and c.calls == 3)
+check("each refusal printed with Steam's answer", err.getvalue().count("TryAnotherCM") == 2, err.getvalue())
+check("a fresh connection before each retry", c.disconnects == 2)
+c, err = Refusing(99), io.StringIO()
+with contextlib.redirect_stderr(err):
+    ok = P.anonymous_login(c)
+check(f"refused every time -> gives up after {P.LOGIN_ATTEMPTS}", not ok and c.calls == P.LOGIN_ATTEMPTS)
 
 print("\n== bootstrap: no state yet, Steam says force_full ==")
 d, out = setup()
