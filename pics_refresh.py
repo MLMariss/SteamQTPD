@@ -322,6 +322,32 @@ def ensure_logged_on(client) -> bool:
     return bool(client.logged_on)
 
 
+LOGIN_ATTEMPTS = 4
+LOGIN_WAIT_S = 15        # before retry n: n * this
+
+
+def anonymous_login(client, attempts=LOGIN_ATTEMPTS):
+    """Log on anonymously, retrying from a fresh connection, and print what Steam answered
+    each time (`anonymous_login()` returns an EResult). Until Dec 2026 one refused logon
+    failed the run and the reason was dropped: three runs in 7h said only "anonymous login
+    failed". Returns True once logged on."""
+    for i in range(1, attempts + 1):
+        try:
+            result = client.anonymous_login()
+        except Exception as e:
+            result = f"{type(e).__name__}: {e}"
+        if client.logged_on:
+            return True
+        print(f"  anonymous login attempt {i}/{attempts}: {result!r}", file=sys.stderr)
+        try:
+            client.disconnect()
+        except Exception:
+            pass
+        if i < attempts:
+            time.sleep(LOGIN_WAIT_S * i)
+    return False
+
+
 def fetch_chunk(client, chunk, timeout):
     """`get_product_info` wrapped in a hard `gevent.Timeout` a few seconds beyond
     the library's own timeout. The library timeout does not fire when the CM
@@ -390,9 +416,8 @@ def main():
         return
 
     client = SteamClient()
-    client.anonymous_login()
-    if not client.logged_on:
-        print("anonymous login failed", file=sys.stderr)
+    if not anonymous_login(client):
+        print(f"anonymous login failed ({LOGIN_ATTEMPTS} attempts)", file=sys.stderr)
         sys.exit(1)
     print("logged in anonymously")
 

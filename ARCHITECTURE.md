@@ -1087,7 +1087,8 @@ The only job that discovers new games. Each run:
    `actions: write` + `GH_TOKEN` in `scrape.yml`); the `steam-scrape` group queues it behind
    the run's last seconds. A run that runs out of work does not, so an empty queue can't spin.
    Off switch without a code change: the repository variable `SCRAPE_CHAIN` = `0`. The cron
-   stays as the backstop that restarts a broken chain.
+   stays as the backstop that restarts a broken chain. Until Dec 2026 an *unset* variable also
+   meant off (a `null`-vs-`'0'` comparison in `scrape.yml`), so no run chained before then (§16).
 
 ### Refresh triggers (what makes a stored game due)
 
@@ -1103,7 +1104,7 @@ prior 30 days had a **median scrape age of 13 days**. Four triggers now feed one
 |---|---|---|
 | 1 | `last_modified` moved past `scraped_at` | store/depot edits (the original signal) |
 | 2 | **`REVIEW_TIERS`** — per-game cooldown widening with age since release | review score/count drift on everything under a year old |
-| 3 | **`PICS_REV_DELTA`** — `pics.json`'s `rev` % disagrees with stored `rating_pct` by ≥3 pt | provably-stale scores on games of *any* age |
+| 3 | **`PICS_REV_DELTA`** — `pics.json`'s `rev` % moved ≥3 pt since our last scrape (baseline: `catalog.json` `pics_seen`) | review movement on games of *any* age. Until Dec 2026 it compared `rev` with our `rating_pct`, a different measure, and re-queued the same ~19.5k games every run (§16) |
 | 4 | **`REVIEW_FLOOR_DAYS`** (60) — nothing re-scraped the game for that long | review **counts** on games past the ladder, which no other trigger reaches (Oct 2026) |
 
 Ahead of all three (Oct 2026): every stored game in `catalog["recheck"]` or marked `unknown` —
@@ -2389,9 +2390,10 @@ existing link and shelf is unchanged). What a row is, and the rules around it:
   under any QTPD sort in All.
 - **Adult.** The landing default (*Exclude*) applies unchanged — Upcoming is a broad list the user
   did not name. `isAdult()` gained one input: `store_adult`, the store's own descriptors (3/4)
-  that `upcoming_refresh.py` saves per upcoming row, because most have no PICS record yet. **Residual:**
-  an upcoming game with neither PICS nor store descriptors is judged on its genres alone — i.e.
-  not flagged — the same gap a just-released game has until PICS reaches it.
+  that `upcoming_refresh.py` saves per upcoming row, because most have no PICS record yet. Since
+  Dec 2026 `scraper.py` stores the same flag on released games (from appdetails), so a game just
+  released is covered before PICS reaches it too. **Residual:** an upcoming game with neither PICS
+  nor store descriptors is judged on its genres alone — i.e. not flagged.
 - **Tag counts and the "/ N games" total follow the toggle** (`computeFullCounts()` counts the
   toggle's catalogue and sets `state.scopeCount`), so the Released view's numbers don't jump when
   a search pulls upcoming rows in.
@@ -3665,8 +3667,8 @@ Each job's knobs live at the top of its own script:
 - **`REVIEW_LIVE_MAX_AGE_DAYS` (30)** (scraper) — games this recently released are re-checked
   for due-ness at every checkpoint, not just at run start, so cooldowns shorter than the 6h
   cron grid are real rather than nominal (§6). Raising it widens the mid-run re-scan set.
-- **`PICS_REV_DELTA` (3)** (scraper) — percentage-point disagreement between `pics.json`'s
-  `rev` and stored `rating_pct` that queues a corrective re-scrape (§6). `0` disables.
+- **`PICS_REV_DELTA` (3)** (scraper) — percentage points `pics.json`'s `rev` must move from the
+  value seen at our last scrape (`catalog.json` `pics_seen`) to queue a re-scrape (§6). `0` disables.
 - **`REVIEW_FLOOR_DAYS` (60)** (scraper; mirrored in `coverage.py`) — the longest any stored
   game goes without a re-scrape; ranked behind all other refresh work (§6). `0` disables.
 - **`FORCE_RESERVE_FRAC` (0.5) / `NEW_RESERVE_FRAC` (0.25)** (scraper) — guaranteed minimum
@@ -3901,6 +3903,34 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **Scrape backlog, chain switch, PICS login, adult flag on new releases (16 Dec 2026).** An
+  audit after two PICS runs failed with `anonymous login failed` (15–16 Dec):
+  - **PICS drift was a loop.** The trigger compared `pics.json`'s review % with our stored
+    `rating_pct`, but they are different measures (ours counts every review, all languages and
+    purchase types): 95% of games still differed by 3+ points straight after a fresh scrape
+    (Hearts of Iron IV 89% vs 74%), so ~19.5k games were queued at rank 3 on every run. 66% of
+    the games scraped in the week to 15 Dec were year-old titles re-scraped only for that, ~4
+    times each, while 78k games sat past the 60-day floor (70k unscraped since the first July
+    sweep) and 11.4k store-page changes waited. The baseline is now the PICS % seen at our last
+    scrape (`catalog.json` `pics_seen`, seeded with the current % for every stored game), so the
+    trigger fires only when PICS's own number moves. §6; `test_ladders.py`,
+    `test_scraper_handoff.py`.
+  - **The scraper chain never ran.** `scrape.yml` passed `vars.SCRAPE_CHAIN != '0' && '1' || '0'`;
+    an unset variable is `null`, and Actions compares `null` with `'0'` as the number 0, so unset
+    meant *off*: every run since the chain merged (26 Oct) logged `SCRAPE_CHAIN: 0`. The variable
+    is now passed raw and `scraper.py` chains unless it is exactly `0`. §6.
+  - **PICS login** is tried 4 times (15/30/45 s apart) and prints Steam's answer for each refusal;
+    it used to fail on the first and drop the reason. `test_pics_changes.py`.
+  - **Adult flag on new releases.** A game reached `games.json` hours before PICS covered it, and
+    until then `isAdult()` had only its tags: five games Steam flags as adult passed `adult=hide`
+    (the review floor kept them off shelves). `scraper.py` now stores `store_adult` (descriptors
+    3/4, from the appdetails call it already makes), which `isAdult()` reads first; `presets.py`
+    and `stats.py` mirror it. `test_review_guard.py`, `test_stats.py`.
+  - **Not fixed here, measured:** GitHub delivers about 1 in 7 of this repo's scheduled runs
+    (~30 a day in December against ~220 configured, down from ~92 a day in August); daily crons
+    start 13–15 h late and hourly ones run about twice a day. The dispatch chains are what keep
+    cadence (§6 item 5).
 
 - **Pages deploy retries once (22 Nov 2026).** 9 of 100 deploys (20–22 Nov) failed in under a
   minute: `upload-pages-artifact` finished, and under a second later `deploy-pages` listed the

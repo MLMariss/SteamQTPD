@@ -35,6 +35,8 @@ check("PICS-covered, flag unset, adult tag: not adult (the flag is the only lock
 check("PICS-covered, flag set: adult", St.is_adult({"cats": [2], "adult": True}, []) is True)
 check("not covered by PICS: the tag heuristic decides", St.is_adult(None, ["Hentai"]) is True
       and St.is_adult({"name": "x"}, ["Action"]) is False)
+check("the storefront flag the scraper stored (store_adult) is adult, PICS or not",
+      St.is_adult(None, ["Action"], True) is True and St.is_adult({"cats": [2], "adult": False}, [], True) is True)
 
 print("\n== sale episodes ==")
 R = day(2026, 7, 1)

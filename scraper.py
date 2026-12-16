@@ -134,12 +134,17 @@ REVIEW_LIVE_MAX_AGE_DAYS = float(os.environ.get("REVIEW_LIVE_MAX_AGE_DAYS", "30"
 
 # Fix 2 — PICS drift: pics.json already carries `rev: [score_1_9, pct]` harvested
 # daily over the WHOLE catalog via the CM protocol, entirely off the storefront
-# budget. When PICS's percentage disagrees with our stored rating_pct by more than
-# this many points, our number is provably stale — queue a re-scrape regardless of
-# age. Free signal, small volume (~1.7k games on the first pass at 3pt, a few
-# hundred/day after), and it reaches old games no tier ever would. Covers the ~64%
-# of the catalog that has `rev`; PICS carries no review COUNT, so this complements
-# the tiers rather than replacing them. Set to 0 to disable.
+# budget. When PICS's percentage has MOVED by at least this many points since our last
+# scrape, the reviews moved and our number is stale — queue a re-scrape regardless of
+# age. It reaches old games no tier ever would. Covers the ~64% of the catalog that has
+# `rev`; PICS carries no review COUNT, so this complements the tiers rather than
+# replacing them. Set to 0 to disable.
+# Dec 2026: it used to compare PICS's % with our stored rating_pct directly. The two are
+# different measures (ours counts every review: all languages, every purchase type), so
+# 95% of games still differed by 3+ points straight after a fresh scrape — Hearts of Iron
+# IV 89% vs 74% — and were queued again every run: ~17k old games re-scraped ~4 times a
+# week while the 60-day floor got nothing. The PICS % seen at each scrape is now kept in
+# catalog.json `pics_seen`, and the trigger compares PICS with itself.
 PICS_REV_DELTA = int(os.environ.get("PICS_REV_DELTA", "3"))
 
 # Fix 3 — REVIEW_FLOOR_DAYS (Oct 2026): past the last tier a game was re-scraped only when
@@ -157,6 +162,13 @@ REVIEW_FLOOR_DAYS = float(os.environ.get("REVIEW_FLOOR_DAYS", "60"))
 
 # TOP_TAGS / SteamSpy tags moved to tags_refresh.py (it was the slowest per-game call).
 COUNTRY = "us"                  # cc=us => USD prices
+
+# The storefront's adult flag: content descriptors 3 (Adult Only Sexual) / 4 (Frequent Nudity or
+# Sexual Content) — the definition pics_summarize.py and upcoming_refresh.py use. Stored on the
+# record as `store_adult` (only when true), which isAdult() in index.html reads first. Dec 2026:
+# a game is stored here hours before PICS covers it, and until then the page had only its tags
+# to go on — five games Steam flags as adult passed adult=hide that way.
+ADULT_DESCRIPTORS = {3, 4}
 
 STEAM_DELAY = 1.5               # DEPRECATED: replaced by STOREFRONT_MIN_INTERVAL /
                                 # storefront_pace() below. Kept only as documentation of
@@ -757,7 +769,7 @@ def chain_next_run():
     ran out of work does not, so an empty queue can never spin. Needs `actions: write` and
     GH_TOKEN in scrape.yml; set the repository variable SCRAPE_CHAIN to 0 to stop chaining
     (the cron carries on). Best effort: a failed dispatch leaves the cron."""
-    if not IN_ACTIONS or os.environ.get("SCRAPE_CHAIN", "0") != "1":
+    if not IN_ACTIONS or os.environ.get("SCRAPE_CHAIN", "").strip() == "0":
         return
     try:
         r = subprocess.run(["gh", "workflow", "run", "scrape.yml", "--ref", "main"],
@@ -874,6 +886,10 @@ def build_record(appid, prev=None):
         "release_date": release_date, "release_ts": release_ts, "tags": tags,
         "last_update_ts": last_update_ts,
     }
+    descriptors = {int(x) for x in ((d.get("content_descriptors") or {}).get("ids") or [])
+                   if str(x).isdigit()}
+    if descriptors & ADULT_DESCRIPTORS:
+        rec["store_adult"] = True
     tag = "refresh" if prev is not None else "new"
     kept = " (reviews kept)" if prev and (rating_pct, review_count) != fetched_reviews else ""
     log(f"  {tag:7} {title[:38]:38} rating={rating_pct} price={price_final}/{price_initial}{kept}")
@@ -965,11 +981,15 @@ def load_catalog():
                 c["pending"] = {}
             # tba_probed drove the retired TBA sweep; dropped so the next save removes it.
             c.pop("tba_probed", None)
+            # pics_seen = {appid: PICS review % when we last scraped it} — the PICS drift
+            # trigger's baseline (PICS_REV_DELTA).
+            seen = c.get("pics_seen")
+            c["pics_seen"] = {int(k): int(v) for k, v in seen.items()} if isinstance(seen, dict) else {}
             return c
         except (ValueError, TypeError):
             pass
     return {"last_sync": 0, "skipped": [], "priority": [], "pending": {},
-            "seeds_ledger": {}, "force_refresh": [], "recheck": {}}
+            "seeds_ledger": {}, "force_refresh": [], "recheck": {}, "pics_seen": {}}
 
 
 # This run's line for the monitoring page (monitor.py copies the list into monitor.json).
@@ -993,6 +1013,7 @@ def save_catalog(c):
     out = dict(c)
     out["pending"] = {str(k): v for k, v in (c.get("pending") or {}).items()}
     out["recheck"] = {str(k): v for k, v in (c.get("recheck") or {}).items()}
+    out["pics_seen"] = {str(k): v for k, v in (c.get("pics_seen") or {}).items()}
     CATALOG_FILE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
@@ -1047,7 +1068,7 @@ def load_pics_rev():
 # --------------------------------------------------------------------------- #
 # Work selection
 # --------------------------------------------------------------------------- #
-def select_work(master, has_lm, processed, catalog, released=None):
+def select_work(master, has_lm, processed, catalog, released=None, pics_rev=None):
     """Return (new_ids, refresh_ids). NEW work, in priority order:
       1. RIPE pending games -- previously seen as unreleased, whose release date has
          now arrived (release_ts <= now), plus any upcoming_refresh.py saw Steam report as
@@ -1063,7 +1084,8 @@ def select_work(master, has_lm, processed, catalog, released=None):
     triggers, in the order they were added:
       * last_modified moved past scraped_at (the original signal — store/depot only),
       * the game's age-since-release tier cooldown elapsed (REVIEW_TIERS),
-      * PICS's review percentage disagrees with our stored one (PICS_REV_DELTA),
+      * PICS's review percentage moved since we last scraped the game (PICS_REV_DELTA;
+        baseline in catalog["pics_seen"], seeded here for games that have none),
       * nothing re-scraped it for REVIEW_FLOOR_DAYS (the floor; last in the queue).
     Ahead of all three, the forced queue and any record still carrying free-promo
     residue (promo_residue) are re-scraped first, then every stored game Steam stopped
@@ -1140,14 +1162,24 @@ def select_work(master, has_lm, processed, catalog, released=None):
 
     # Review-drift signal from the daily PICS pass — free, no storefront cost.
     # (Returns {} when PICS_REV_DELTA is 0 or pics.json isn't readable.)
-    pics_rev = load_pics_rev()
+    if pics_rev is None:
+        pics_rev = load_pics_rev()
+    # Its baseline: the PICS % when we last scraped each game. A stored game with none yet
+    # (first run with the baseline, or PICS had no % then) starts from today's, untriggered.
+    # Baselines of games no longer stored are dropped.
+    seen = {a: v for a, v in (catalog.get("pics_seen") or {}).items() if str(a) in processed}
+    for k in processed:
+        aid = int(k)
+        if aid not in seen and pics_rev.get(aid) is not None:
+            seen[aid] = pics_rev[aid]
+    catalog["pics_seen"] = seen
 
     # Refresh queue ordering (lower rank = scraped earlier within this run). Review
     # freshness on young games is the whole point of the tiers, so they outrank a
     # store-page edit on an old game; the slow backfill tiers queue behind it, which
     # keeps the one-time first-pass catch-up from starving genuine last_modified work:
     #   0,1,2  tiers 0-3d / 3-10d / 10-30d  (reviews move fastest here)
-    #   3      PICS says our stored rating_pct is provably wrong
+    #   3      PICS's review % moved since our last scrape (reviews moved)
     #   4      last_modified moved (a real store-page change)  <- the old sole trigger
     #   5..8   tiers 30-60d / 60-90d / 90-180d / 180-365d      (slow backfill)
     #   9      REVIEW_FLOOR_DAYS passed with no other trigger  (spare capacity only)
@@ -1193,9 +1225,9 @@ def select_work(master, has_lm, processed, catalog, released=None):
 
         # Only worth checking when it could actually improve the rank (or queue at all).
         if PICS_REV_DELTA > 0 and (rank is None or rank > RANK_PICS):
-            stored_pct = rec.get("rating_pct")
+            base = seen.get(aid)
             pct = pics_rev.get(aid)
-            if stored_pct is not None and pct is not None and abs(pct - stored_pct) >= PICS_REV_DELTA:
+            if base is not None and pct is not None and abs(pct - base) >= PICS_REV_DELTA:
                 n_pics += 1
                 rank = RANK_PICS if rank is None else min(rank, RANK_PICS)
 
@@ -1233,7 +1265,9 @@ def main():
         log("Could not fetch the app universe; aborting this run.")
         return 1
 
-    new_ids, refresh_ids = select_work(master, has_lm, processed, catalog, released)
+    pics_rev = load_pics_rev()
+    new_ids, refresh_ids = select_work(master, has_lm, processed, catalog, released, pics_rev)
+    pics_seen = catalog["pics_seen"]     # the drift baseline; re-set below at every scrape
     log(f"Universe {len(master)} | stored {len(processed)} | skipped "
         f"{len(catalog['skipped'])} | pending {len(catalog.get('pending') or {})} | "
         f"recheck {len(catalog.get('recheck') or {})} | "
@@ -1412,6 +1446,10 @@ def main():
         if isinstance(res, dict):
             res["scraped_at"] = int(time.time())
             processed[str(aid)] = res
+            if pics_rev.get(aid) is not None:
+                pics_seen[aid] = pics_rev[aid]   # PICS drift is measured from here on
+            else:
+                pics_seen.pop(aid, None)
             pending.pop(aid, None)          # graduated from waiting room (if it was there)
             recheck.pop(aid, None)          # resolved -> clear any soft-skip strikes
             force_set.discard(aid)          # forced re-scrape satisfied (if it was queued)

@@ -332,6 +332,27 @@ _, refresh = S.select_work(master, True, processed, catalog)
 check("REVIEW_FLOOR_DAYS=0 turns it off", 1 not in refresh and 5 not in refresh and 3 in refresh)
 S.REVIEW_FLOOR_DAYS = keep
 
+print("\n== scraper: PICS review drift is measured from the PICS % at our last scrape ==")
+S.PICS_REV_DELTA = 3
+recent = now - 2 * DAY                     # inside the floor, past every tier: no other trigger
+processed = {
+    "11": {"appid": 11, "release_ts": now - 800 * DAY, "scraped_at": recent, "rating_pct": 89},
+    "12": {"appid": 12, "release_ts": now - 800 * DAY, "scraped_at": recent, "rating_pct": 80},
+    "13": {"appid": 13, "release_ts": now - 800 * DAY, "scraped_at": recent, "rating_pct": 50},
+}
+master = {11: 0, 12: 0, 13: 0}
+catalog = {"skipped": [], "pending": {}, "priority": [], "force_refresh": [], "recheck": {},
+           "pics_seen": {11: 74, 12: 80, 99: 60}}
+pics = {11: 74, 12: 84, 13: 90}
+_, refresh = S.select_work(master, True, processed, catalog, pics_rev=pics)
+check("PICS far from our % but unmoved since our scrape -> not queued (the Dec 2026 loop)",
+      11 not in refresh)
+check("PICS moved 3+ points since our scrape -> queued", 12 in refresh)
+check("no baseline yet -> not queued", 13 not in refresh)
+check("...and the baseline starts from today's PICS %", catalog["pics_seen"].get(13) == 90)
+check("a game no longer stored loses its baseline", 99 not in catalog["pics_seen"])
+S.PICS_REV_DELTA = 0
+
 print("\n" + ("ALL TESTS PASSED" if not fails
               else f"{len(fails)} FAILURE(S): " + "; ".join(fails)))
 sys.exit(1 if fails else 0)
