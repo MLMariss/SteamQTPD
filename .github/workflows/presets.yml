@@ -32,9 +32,12 @@ jobs:
   presets:
     runs-on: ubuntu-latest
     # Skip on a cancelled/failed scrape so the shelves are never measured against a
-    # half-written games.json. Manual dispatch always runs.
+    # half-written games.json. Manual dispatch and a shelf change pushed to main always run.
+    # (Without the `push` line the push trigger above fired but this job was skipped on
+    # every shelf change from 2026-11-02 to 2026-12-16.)
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
       github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 20
     steps:

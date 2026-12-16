@@ -3904,6 +3904,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Shelf changes really publish themselves now (16 Dec 2026).** The 2 Nov push trigger on
+  `presets.yml` fired, but the job's `if:` admitted only a manual run or a successful scrape, so
+  every push run was skipped (2 Nov, 9 Nov, 16 Dec): a shelf change still waited for the next
+  scrape. The `if:` now admits `push` too. §11 *Preset shelves*.
+
 - **Scrape backlog, chain switch, PICS login, adult flag on new releases (16 Dec 2026).** An
   audit after two PICS runs failed with `anonymous login failed` (15–16 Dec):
   - **PICS drift was a loop.** The trigger compared `pics.json`'s review % with our stored
