@@ -1905,7 +1905,9 @@ to drop first. See §3.1.
 ## 9.6 PICS metadata layer (AI disclosure, tags, Deck, reviews, family-share)
 
 A **three**-layer pipeline harvesting the Steam PICS `common` app-info block via an
-anonymous CM session (`ValvePython/steam`). Full design + decision record in
+anonymous CM session (`ValvePython/steam`), over WebSocket since 2026-12-17: Steam refuses
+anonymous logons over the library's raw TCP since 2026-12-15, so `new_client()` in
+`pics_refresh.py` swaps in a WebSocket transport. Full design + decision record in
 `PICS_METADATA_PIPELINE.md`. All three layers run as chained steps of the one
 daily `pics.yml` job.
 

@@ -21,9 +21,10 @@ It holds trivially — one process, no concurrency. The spec's older two-phase
 it would only be needed if fetching ever goes parallel.
 
 Env / deps (see spec §8):
-  pip install steam gevent gevent-eventemitter "protobuf<3.21"
+  pip install steam gevent gevent-eventemitter "protobuf<3.21" websocket-client
   # or set PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
-Requires open network egress to Steam CM + api.steampowered.com.
+Requires open network egress to Steam CM + api.steampowered.com. The CM session runs over
+WebSocket, not the library's raw TCP (see new_client).
 
 Usage:
   python pics_refresh.py --appids appids.txt
@@ -322,6 +323,79 @@ def ensure_logged_on(client) -> bool:
     return bool(client.logged_on)
 
 
+def new_client():
+    """A SteamClient whose CM session runs over WebSocket instead of the library's raw TCP.
+
+    Since 2026-12-15 every anonymous logon over TCP is refused (`ServiceUnavailable` /
+    `TryAnotherCM`, every attempt, every run), and Steam's current directory
+    (GetCMListForConnect) lists WebSocket CMs only, no TCP ones. ValvePython/steam 1.4.4 speaks
+    TCP only, so this swaps in a WebSocket transport: one binary frame per CM message, no VT01
+    header, and no channel-encryption handshake (TLS does that job, so no ChannelEncryptRequest
+    ever arrives and the channel counts as secured once the socket is up). Servers come from
+    the directory, and the post-logon ClientCMList is ignored: it lists TCP addresses, which
+    would replace these and break the reconnect in ensure_logged_on.
+    """
+    import websocket  # websocket-client
+    from steam import webapi
+    from steam.client import SteamClient
+    from steam.core.connection import Connection
+    from steam.enums.emsg import EMsg
+
+    class WebSocketConnection(Connection):
+        def _new_socket(self):
+            self.ws = None
+
+        def _connect(self, server_addr):
+            host, port = server_addr
+            try:
+                self.ws = websocket.create_connection(f"wss://{host}:{port}/cmsocket/", timeout=15)
+            except websocket.WebSocketException as e:
+                raise OSError(e)   # Connection.connect() treats OSError as "try the next CM"
+            self.ws.settimeout(None)
+            self.socket = self.ws.sock   # Connection.disconnect() closes it; local_address reads it
+
+        def _writer_loop(self):
+            while True:
+                message = self.send_queue.get()
+                try:
+                    self.ws.send_binary(message)
+                except Exception:
+                    self.disconnect()
+                    return
+
+        def _reader_loop(self):
+            while True:
+                try:
+                    message = self.ws.recv()   # b"" on a close frame
+                except Exception:
+                    message = None
+                if not message:
+                    self.disconnect()
+                    return
+                self.recv_queue.put(message)
+
+    resp = webapi.get("ISteamDirectory", "GetCMListForConnect", 1, params={"cellid": 0})
+    servers = []
+    for s in resp["response"]["serverlist"]:
+        if s["type"] == "websockets":
+            host, port = s["endpoint"].rsplit(":", 1)
+            servers.append((host, int(port)))
+    if not servers:
+        raise RuntimeError("Steam's CM directory lists no WebSocket servers")
+
+    client = SteamClient()
+    client.connection = WebSocketConnection()
+    client.cm_servers.clear()
+    client.cm_servers.merge_list(servers)
+    client.remove_listener(EMsg.ClientCMList, client._handle_cm_list)
+
+    def channel_secured(*_):
+        client.channel_secured = True
+        client.emit(client.EVENT_CHANNEL_SECURED)
+    client.on(client.EVENT_CONNECTED, channel_secured)
+    return client
+
+
 LOGIN_ATTEMPTS = 4
 LOGIN_WAIT_S = 15        # before retry n: n * this
 
@@ -385,7 +459,6 @@ def main():
 
     # protobuf shim (spec §8) — set before importing steam if not already set
     os.environ.setdefault("PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION", "python")
-    from steam.client import SteamClient  # noqa: E402
 
     catalog_ids = load_appids(args)
     if not catalog_ids:
@@ -415,7 +488,7 @@ def main():
         print("nothing stale to fetch; done.")
         return
 
-    client = SteamClient()
+    client = new_client()
     if not anonymous_login(client):
         print(f"anonymous login failed ({LOGIN_ATTEMPTS} attempts)", file=sys.stderr)
         sys.exit(1)
@@ -592,4 +665,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # websocket-client does blocking stdlib socket I/O; patched, it yields to gevent, so the
+    # CM reader keeps running and fetch_chunk's gevent.Timeout can still fire. Here, not at
+    # import: nothing above has imported socket/ssl yet, and the test stubs gevent.
+    from gevent import monkey
+    monkey.patch_all()
     main()
