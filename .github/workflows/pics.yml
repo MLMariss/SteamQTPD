@@ -55,7 +55,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install steam gevent gevent-eventemitter "protobuf<3.21"
+          pip install steam gevent gevent-eventemitter "protobuf<3.21" websocket-client
 
       # -------- Stage 1: fetch raw PICS common blocks (Layer 1) --------
       # --changes (Nov 2026): ask Steam's PICS change feed which apps changed since the last

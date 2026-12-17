@@ -99,6 +99,8 @@ sys.modules["steam.client"] = steam_client
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pics_refresh as P  # noqa: E402
 
+P.new_client = FakeClient   # the real one wires a WebSocket transport into steam.client
+
 fails = []
 
 

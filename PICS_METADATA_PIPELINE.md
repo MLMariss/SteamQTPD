@@ -460,6 +460,10 @@ These are stable enough to commit as static JSON and refresh rarely.
 - Requires `protobuf<3.21` **or** env var
   `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python` (protobuf-version
   incompatibility otherwise crashes on import).
+- `websocket-client` — the CM session runs over WebSocket (`new_client()` in
+  `pics_refresh.py`). The library speaks raw TCP only, and since 2026-12-15 Steam refuses
+  every anonymous TCP logon (`ServiceUnavailable` / `TryAnotherCM`); its CM directory
+  (`GetCMListForConnect`) now lists WebSocket servers only.
 - Anonymous login: `client.anonymous_login()` — no credentials.
 - Batch fetch: `client.get_product_info(apps=[...], timeout=…)` — batches
   hundreds per call.
