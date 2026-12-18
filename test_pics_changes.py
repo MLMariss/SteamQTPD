@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Regression tests for pics_refresh.py's change-driven refresh (--changes, Nov 2026).
+"""Regression tests for pics_refresh.py's change-driven refresh (--changes).
 
 No network: a fake SteamClient stands in for the CM session, so the whole of main() runs —
-plan, change feed, fetch loop, shard writes, state file — against a temp directory. Steam's
-CM servers are unreachable from a dev sandbox, so the feed's real behaviour is only seen on a
-runner; each case below pins one promise the code makes about it, whatever Steam answers:
+plan, change-number sweep, fetch loop, shard writes, state file — against a temp directory.
+Each case pins one promise the code makes, whatever Steam answers:
 
-  * changed games are fetched whatever their age, after never-seen games, before the backstop;
-  * Steam saying "too far back" (force_full_*) costs one run of backstop-only, never data;
-  * a changed game the run did not reach is carried, not dropped, when the number advances;
-  * a feed that does not answer never advances the number;
-  * with no number at all, the newest per-app change number seen bootstraps one.
+  * a stored game whose PICS change number moved past our copy's `_cn` is fetched whatever its
+    age, after never-seen games, before the backstop; every fetched record keeps its `_cn`;
+  * a changed game the run does not reach is flagged again by the next sweep (no carry);
+  * a sweep chunk that fails leaves its games to the backstop and the run goes on;
+  * records without `_cn` (fetched before Dec 2026) and non-catalogue games are not swept;
+  * `recent` lists what the sweep found changed; a v1 state file loads and is rewritten as v2.
 
 Also: a refused anonymous logon is retried, and each refusal is printed with Steam's answer.
 """
@@ -43,29 +43,18 @@ gev.Timeout = _Timeout
 sys.modules["gevent"] = gev
 
 
-class Change:
-    def __init__(self, appid, cn):
-        self.appid, self.change_number, self.needs_token = appid, cn, False
-
-
-class Resp:
-    def __init__(self, current, apps=(), full=False):
-        self.current_change_number = current
-        self.force_full_update = full
-        self.force_full_app_update = False
-        self.app_changes = [Change(a, current) for a in apps]
-
-
 class FakeClient:
-    """Scripted CM session. FEED is what get_changes_since returns (None = no reply);
-    FAIL is a set of appids whose chunk raises on every attempt."""
-    FEED = None
+    """Scripted CM session. CN is each app's current change number (default 500 + appid);
+    FAIL: appids whose full fetch raises every time; SWEEP_FAIL: appids whose meta-data-only
+    chunk raises every time."""
+    CN = {}
     FAIL = set()
+    SWEEP_FAIL = set()
     log = None
 
     def __init__(self):
         self.logged_on = False
-        FakeClient.log = {"logins": 0, "since": [], "fetched": []}
+        FakeClient.log = {"logins": 0, "swept": [], "fetched": []}
 
     def anonymous_login(self):
         self.logged_on = True
@@ -77,16 +66,18 @@ class FakeClient:
     def logout(self):
         pass
 
-    def get_changes_since(self, cn, app_changes=True, package_changes=False):
-        FakeClient.log["since"].append(cn)
-        return FakeClient.FEED
-
-    def get_product_info(self, apps, timeout=60):
+    def get_product_info(self, apps, meta_data_only=False, timeout=60):
+        cn = lambda a: FakeClient.CN.get(a, 500 + a)
+        if meta_data_only:
+            FakeClient.log["swept"].append(list(apps))
+            if FakeClient.SWEEP_FAIL & set(apps):
+                raise RuntimeError("sweep chunk failed")
+            return {"apps": {a: {"_change_number": cn(a)} for a in apps}}
         if FakeClient.FAIL & set(apps):
             raise RuntimeError("chunk failed")
         FakeClient.log["fetched"].extend(apps)
         return {"apps": {a: {"common": {"name": f"App {a}", "type": "game"},
-                             "_change_number": 500 + a} for a in apps}}
+                             "_change_number": cn(a)} for a in apps}}
 
 
 steam = types.ModuleType("steam")
@@ -112,7 +103,8 @@ def check(name, cond, extra=""):
 
 DAY = 86400
 NOW = time.time()
-# Catalog: 10 and 20 stored and fresh, 30 stored and stale, 40 never fetched.
+# Catalog: 10 and 20 stored, fresh and with a change number (510, 520); 30 stored, stale and
+# from before `_cn` existed; 40 never fetched. 50 is stored with a `_cn` but not in the catalog.
 CATALOG = [10, 20, 30, 40]
 
 
@@ -121,8 +113,11 @@ def setup():
     out = os.path.join(d, "pics_raw")
     os.makedirs(out)
     by_shard = {}
-    for aid, age in ((10, 1), (20, 2), (30, 20)):
-        by_shard.setdefault(P.shard_of(aid), {})[str(aid)] = {"name": f"old {aid}", "_ts": int(NOW - age * DAY)}
+    for aid, age, cn in ((10, 1, 510), (20, 2, 520), (30, 20, None), (50, 1, 550)):
+        rec = {"name": f"old {aid}", "_ts": int(NOW - age * DAY)}
+        if cn:
+            rec["_cn"] = cn
+        by_shard.setdefault(P.shard_of(aid), {})[str(aid)] = rec
     for sh, apps in by_shard.items():
         P.write_shard(out, sh, apps)
     with open(os.path.join(d, "games.json"), "w") as f:
@@ -130,8 +125,8 @@ def setup():
     return d, out
 
 
-def run(d, out, *extra, feed=None, fail=()):
-    FakeClient.FEED, FakeClient.FAIL = feed, set(fail)
+def run(d, out, *extra, cn=None, fail=(), sweep_fail=()):
+    FakeClient.CN, FakeClient.FAIL, FakeClient.SWEEP_FAIL = dict(cn or {}), set(fail), set(sweep_fail)
     sys.argv = ["pics_refresh.py", "--catalog", os.path.join(d, "games.json"), "--out", out,
                 "--stale-days", "14", "--chunk", "1", *extra]
     P.main()
@@ -143,10 +138,16 @@ def state(d):
         return json.load(f)
 
 
+def record(out, aid):
+    with open(os.path.join(out, f"shard_{P.shard_of(aid):02d}.json")) as f:
+        return json.load(f)["apps"][str(aid)]
+
+
+def swept(log):
+    return sorted(a for chunk in log["swept"] for a in chunk)
+
+
 print("\n== pure helpers ==")
-check("read_changes: no reply -> no number", P.read_changes(None) == (None, None))
-check("read_changes: force_full -> number, no set", P.read_changes(Resp(900, [1], full=True)) == (900, None))
-check("read_changes: listed apps", P.read_changes(Resp(900, [1, 2])) == (900, {1, 2}))
 u, c, s = P.plan_worklist([1, 2, 3, 4], known={1, 2, 3}, fresh={1, 2}, changed={2, 99}, only_new=False)
 check("plan: unseen, then changed (even when fresh), then stale; strangers ignored",
       (u, c, s) == ([4], [2], [3]), (u, c, s))
@@ -154,10 +155,17 @@ check("plan: --only-new keeps changed, drops the backstop",
       P.plan_worklist([1, 2, 3, 4], {1, 2, 3}, {1, 2}, {2}, True) == ([4], [2], []))
 tmp = tempfile.mkdtemp()
 sp = os.path.join(tmp, "s.json")
-check("save_state writes a new file", P.save_state(sp, {"change_number": 5, "carry": [3, 3]}))
-check("save_state: same content -> no write (no empty commits)", not P.save_state(sp, {"change_number": 5, "carry": [3]}))
-check("load_state round trip, carry deduped", P.load_state(sp) == {"change_number": 5, "carry": [3], "recent": {}})
-check("load_state: missing file -> fresh start", P.load_state(os.path.join(tmp, "nope.json")) == {"change_number": 0, "carry": [], "recent": {}})
+check("save_state writes a new file", P.save_state(sp, {"recent": {3: 7}}))
+check("save_state: same content -> no write (no empty commits)", not P.save_state(sp, {"recent": {3: 7}}))
+check("load_state round trip", P.load_state(sp) == {"recent": {3: 7}})
+check("load_state: missing file -> empty", P.load_state(os.path.join(tmp, "nope.json")) == {"recent": {}})
+with open(sp, "w") as f:
+    json.dump({"_format": "pics_state_v1", "change_number": 5, "carry": [3], "recent": {"3": 7}}, f)
+check("a v1 file loads (recent kept, the rest ignored)", P.load_state(sp) == {"recent": {3: 7}})
+check("a v1 file is rewritten as v2 even with the same recent", P.save_state(sp, {"recent": {3: 7}}))
+with open(sp) as f:
+    doc = json.load(f)
+check("v2 holds recent only", set(doc) == {"_format", "recent", "updated_at"} and doc["_format"] == "pics_state_v2", doc)
 r = P.merge_recent({1: int(NOW - 10 * DAY), 2: int(NOW - DAY)}, {3}, NOW)
 check("merge_recent: stamps new, keeps recent, drops older than RECENT_DAYS",
       set(r) == {2, 3} and r[3] == int(NOW), r)
@@ -194,51 +202,59 @@ with contextlib.redirect_stderr(err):
     ok = P.anonymous_login(c)
 check(f"refused every time -> gives up after {P.LOGIN_ATTEMPTS}", not ok and c.calls == P.LOGIN_ATTEMPTS)
 
-print("\n== bootstrap: no state yet, Steam says force_full ==")
+print("\n== first sweep: nothing moved ==")
 d, out = setup()
 sp = os.path.join(d, "pics_state.json")
-log = run(d, out, "--changes", sp, feed=Resp(1000, full=True))
-check("asked for changes since 0", log["since"] == [0], log["since"])
+log = run(d, out, "--changes", sp)
+check("swept the catalogue games that have a _cn (not 30: no _cn; not 50: not in the catalog)",
+      swept(log) == [10, 20], swept(log))
 check("backstop only: never-fetched 40, then stale 30", log["fetched"] == [40, 30], log["fetched"])
-check("state takes Steam's current number", state(d)["change_number"] == 1000, state(d))
+check("fetched records keep their change number", record(out, 30).get("_cn") == 530
+      and record(out, 40).get("_cn") == 540, (record(out, 30), record(out, 40)))
+check("nothing changed -> recent empty, v2 file", state(d)["recent"] == {}
+      and state(d)["_format"] == "pics_state_v2", state(d))
 
-print("\n== normal run: a FRESH stored game changed ==")
-log = run(d, out, "--changes", sp, feed=Resp(1010, apps=[20, 777]))
-check("asked since the saved number", log["since"] == [1000], log["since"])
+print("\n== a FRESH stored game changed ==")
+log = run(d, out, "--changes", sp, cn={20: 600})
+check("now sweeps 30 and 40 too", swept(log) == [10, 20, 30, 40], swept(log))
 check("changed game 20 fetched though only 2 days old; nothing else due",
       log["fetched"] == [20], log["fetched"])
-check("state advanced, nothing carried", state(d)["change_number"] == 1010 and state(d)["carry"] == [], state(d))
-check("recent lists the changed catalogue game, not the stranger 777",
-      list(state(d)["recent"]) == ["20"], state(d).get("recent"))
-with open(os.path.join(out, f"shard_{P.shard_of(20):02d}.json")) as f:
-    rec = json.load(f)["apps"]["20"]
-check("game 20's row was rewritten", rec.get("name") == "App 20" and rec["_ts"] >= int(NOW), rec)
+check("recent lists it", list(state(d)["recent"]) == ["20"], state(d)["recent"])
+rec = record(out, 20)
+check("game 20's row rewritten at the new number", rec.get("name") == "App 20"
+      and rec["_ts"] >= int(NOW) and rec.get("_cn") == 600, rec)
+log = run(d, out, "--changes", sp, cn={20: 600})
+check("same number next run -> not fetched again", log["fetched"] == [], log["fetched"])
 
-print("\n== a changed game's chunk fails: carried, number still advances ==")
-log = run(d, out, "--changes", sp, feed=Resp(1020, apps=[10]), fail=[10])
-check("state at 1020 with 10 carried", state(d) ["change_number"] == 1020 and state(d)["carry"] == [10], state(d))
-log = run(d, out, "--changes", sp, feed=Resp(1030, apps=[]))
-check("next run fetches the carried game with an empty feed", log["fetched"] == [10], log["fetched"])
-check("carry cleared once fetched", state(d)["carry"] == [] and state(d)["change_number"] == 1030, state(d))
-check("a carried game is not re-stamped in recent", state(d)["recent"]["10"] <= state(d)["recent"]["20"] + 5, state(d)["recent"])
+print("\n== a changed game's fetch fails: flagged again next run, no carry ==")
+log = run(d, out, "--changes", sp, cn={20: 600, 10: 700}, fail=[10])
+check("10 not fetched, still at its old _cn", log["fetched"] == [] and record(out, 10)["_cn"] == 510,
+      (log["fetched"], record(out, 10)))
+check("10 is in recent although not reached", "10" in state(d)["recent"], state(d)["recent"])
+log = run(d, out, "--changes", sp, cn={20: 600, 10: 700})
+check("next sweep flags it again and it is fetched", log["fetched"] == [10]
+      and record(out, 10)["_cn"] == 700, (log["fetched"], record(out, 10)))
 
-print("\n== the feed does not answer: number NOT advanced ==")
-log = run(d, out, "--changes", sp, feed=None)
-check("asked twice (one retry)", log["since"] == [1030, 1030], log["since"])
-check("number kept at 1030", state(d)["change_number"] == 1030, state(d))
-shutil.rmtree(d)
+print("\n== a sweep chunk fails: its games go to the backstop, the run goes on ==")
+P.SWEEP_CHUNK, err = 2, io.StringIO()
+with contextlib.redirect_stderr(err):
+    log = run(d, out, "--changes", sp, cn={20: 900, 40: 800, 10: 700}, sweep_fail=[30])
+P.SWEEP_CHUNK = 5000
+check("the failing chunk [30, 40] was retried once", log["swept"].count([30, 40]) == 2, log["swept"])
+check("20 (good chunk) fetched; 40 (failed chunk) left alone though it changed",
+      log["fetched"] == [20], log["fetched"])
+check("the failure is printed", "sweep chunk" in err.getvalue(), err.getvalue())
 
-print("\n== bootstrap when Steam gives no number at all ==")
-d, out = setup()
-sp = os.path.join(d, "pics_state.json")
-log = run(d, out, "--changes", sp, feed=Resp(0))
-check("starts from the newest per-app change number fetched (500+40)", state(d)["change_number"] == 540, state(d))
+print("\n== --only-new --changes (pics-new.yml): new games plus changed ones, no backstop ==")
+log = run(d, out, "--only-new", "--changes", sp, cn={20: 900, 40: 800, 10: 700, 30: 999})
+check("only the changed games, no stale backstop", log["fetched"] == [30, 40], log["fetched"])
 shutil.rmtree(d)
 
 print("\n== no --changes: the old behaviour ==")
 d, out = setup()
 log = run(d, out)
 check("backstop as before: 40 then 30", log["fetched"] == [40, 30], log["fetched"])
+check("no sweep without --changes", log["swept"] == [], log["swept"])
 check("no state file written", not os.path.exists(os.path.join(d, "pics_state.json")))
 FakeClient.log = None
 run(d, out, "--only-new")                       # 40 is stored now: nothing new

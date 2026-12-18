@@ -557,7 +557,7 @@ shelves*).
 | `price_and_sale.py`     | `prices.json`       | hourly passes    | Fast-changing layer: price, discount, sale end. **Dispatches `pages.yml` after every pass** — the Pages cron alone left the 2026-10-01 sale unpublished for hours. |
 | `recent_refresh.py`     | `recent.json`       | rolling          | 30-day review score; offset cron for freshness. |
 | `playtime_refresh.py`   | `playtime_raw/NN.json` | overnight     | Per-review playtime, sharded (**up to 24 buckets/run, oldest-scraped first** — a staleness sweep that cycles all 64 shards in ~8 h, §9); commits every 30 min + per shard. |
-| `pics_refresh.py`     | `pics_raw/` (64 shards) + `pics_state.json` | daily full + 3× catch-up, time-budgeted | Anonymous Steam CM (PICS) session, NOT storefront HTTP; separate rate surface. Reads appids from `games.json`; fetches never-seen games, then every game PICS's change feed reports changed (`--changes`), then the `--stale-days` backstop. Checkpoint-flushes every 15 min. |
+| `pics_refresh.py`     | `pics_raw/` (64 shards) + `pics_state.json` | daily full + 3× catch-up, time-budgeted | Anonymous Steam CM (PICS) session, NOT storefront HTTP; separate rate surface. Reads appids from `games.json`; fetches never-seen games, then every stored game whose PICS change number moved past its `_cn` (`--changes`), then the `--stale-days` backstop. Checkpoint-flushes every 15 min. |
 | `pics_summarize.py`   | `pics/` (64 shards)      | after refresh     | Derives frontend view from `pics_raw/`; stores IDs (decode via lookup maps). |
 | `trailers.py`         | `trailers.json`, `trailers_upcoming.json` | daily `13 5 * * *` | Batched `GetItems`; new games (released and upcoming) next run, misses after 30d, every hit re-checked every 60d (§2.1). + `trailers_state.json`. |
 | `shots.py`            | `shots/shard_NN.json` | daily `47 5 * * *` | Batched `GetItems`; same queue rules as trailers (§2.2). + `shots_state.json`. |
@@ -814,12 +814,13 @@ not served. `ea_dates.py`'s memory: every EA start it has seen while the game wa
 so a game that leaves EA without Steam keeping the date (`original_steam_release_date` — ~30% of
 them) still gets one. Pruned to the catalogue on save.
 
-**`pics_state.json`** (Nov 2026) — `{ _format: "pics_state_v1", change_number, carry: [appid, ...],
-recent: {"<appid>": ts}, updated_at }`, not served. `pics_refresh.py --changes`'s memory: the
-PICS change number the last run synced through, and the changed games it did not reach (fetched
-first next time). `recent` is for OTHER jobs: every catalogue game the feed named in the last
-`RECENT_DAYS` (4), stamped when it was named — `notices.py` re-checks those first. Written only
-when it changes, by `pics.yml` and `pics-new.yml`, which share the `steam-pics` group. §9.6.
+**`pics_state.json`** (Nov 2026) — `{ _format: "pics_state_v2", recent: {"<appid>": ts},
+updated_at }`, not served. `recent` is for OTHER jobs: every catalogue game
+`pics_refresh.py --changes`'s sweep found changed in the last `RECENT_DAYS` (4), stamped when
+it was found — `notices.py` re-checks those first. (v1, to Dec 2026, also held the change-feed
+number and a carry list; the sweep needs neither, since each record keeps its own `_cn`.)
+Written only when it changes, by `pics.yml` and `pics-new.yml`, which share the `steam-pics`
+group. §9.6.
 
 **`notices.json`** (Nov 2026) — `{ _format: "notices_v1", generated_at, checked, pages, count,
 games: { "<appid>": { d, a, k, c } } }`, served, part of the boot load. Written by `notices.py`
@@ -1259,7 +1260,7 @@ found:
   `anticheat_nonkernel_notice`). Batched `GetItems` carries none of them, so this is one
   storefront call per check, 1.5 s apart, ~7,000 a run. Pages are asked only for games that
   could plausibly carry anti-cheat: any multiplayer / co-op category, games already carrying an
-  anti-cheat entry, and 1,000+-review games the PICS change feed flagged. One ranked list across
+  anti-cheat entry, and 1,000+-review games the PICS change sweep flagged. One ranked list across
   both kinds of check: games carrying a notice re-checked **weekly** (so "dropped Denuvo" lands
   within a week even with no other change), then games `pics_state.json`'s `recent` says
   changed since their last check (the fast path: removing Denuvo ships a build, and a build
@@ -1919,27 +1920,27 @@ incremental refresh via `--stale-days` (the script's own default is **0** = refe
 everything; `pics.yml` passes **14**, overridable per dispatch). Time-budgeted with
 periodic checkpoint flush (playtime pattern).
 
-**Change-driven refresh (`--changes`, Nov 2026).** The 14-day window alone meant a game that
-added an AI disclosure, a custom EULA or in-app purchases, or got a new Deck rating, showed it up
-to two weeks late. PICS keeps a change feed: `ClientPICSChangesSinceRequest` returns every app
-whose info changed since a given change number. Both PICS jobs now pass
-`--changes pics_state.json`: one call at the start of a run lists what changed since the number
-saved last time, and those games are fetched **whatever their age** — after never-seen games,
-before the 14-day backstop, which stays for anything the feed cannot vouch for. So a store-side
-change reaches the page within ~6 h (the next `pics-new.yml` pass) rather than ≤14 days.
-- The feed covers all app info, builds included, so a game that only shipped a patch is fetched
-  again too — the price of the signal, at 150 games per call.
-- `force_full_update` / `force_full_app_update` (Steam can't list changes from that far back),
-  or no saved number yet: the run takes Steam's current number and does the backstop alone.
-  Nothing is lost; the next run is change-driven again.
-- A changed game the run did not reach (time budget, failed chunk) is **carried** in the state
-  file and fetched first next time, so advancing the number never drops a change. A feed call
-  that fails does not advance it at all.
-- Bootstrap fallback: with no number from the feed and none saved, the highest per-app
-  `_change_number` among the games the run fetched is taken as the starting point.
-- `test_pics_changes.py` drives `main()` against a fake CM session through each of these paths;
-  the feed's real answers are only seen on a runner (the CM servers are unreachable from a dev
-  sandbox), so the first runs' logs (`changes: N apps changed since …`) are the check.
+**Change-driven refresh (`--changes`, Nov 2026; a change-number sweep since Dec 2026).** The
+14-day window alone meant a game that added an AI disclosure, a custom EULA or in-app purchases,
+or got a new Deck rating, showed it up to two weeks late. Every app's PICS info carries a change
+number that moves whenever that info changes, and each `pics_raw` record keeps the number it was
+fetched at (`_cn`). Both PICS jobs pass `--changes pics_state.json`: at the start of a run, a
+meta-data-only PICS request (numbers, no data; 5,000 per call, the whole ~208k catalogue in
+~20 s) reads every stored catalogue game's current number, and each game whose number moved past
+its `_cn` is fetched **whatever its age** — after never-seen games, before the 14-day backstop.
+So a store-side change reaches the page at the next PICS run (four a day) rather than ≤14 days.
+- The number moves on all app info, builds included, so a game that only shipped a patch is
+  fetched again too — the price of the signal, at 150 games per call.
+- Nothing is carried between runs: a changed game the run did not reach (time budget, failed
+  chunk) still has its old `_cn`, so the next sweep flags it again. A sweep chunk that fails
+  twice leaves its games to the backstop for that run.
+- Records fetched before Dec 2026 have no `_cn` and are not swept; each gets one the next time
+  it is fetched, so coverage fills in over one 14-day cycle.
+- **Why not PICS's change feed** (`ClientPICSChangesSinceRequest`, Nov–Dec 2026). It lists
+  changes only ~8,000 change numbers back (~4 h at Dec 2026 rates: measured 18 Dec, answered at
+  a gap of 7,896, `force_full_app_update` from 7,944) and the PICS runs are 5.5–12 h apart, so
+  it answered about one run in ten; the rest fell back to the backstop, and `recent` sat empty.
+- `test_pics_changes.py` drives `main()` against a fake CM session through each of these paths.
 
 **Layer 2 — `pics/shard_NN.json` (summarized view).** `pics_summarize.py` projects each
 game to a lean, index-friendly record (format `pics_v2`) storing **IDs, not names**
@@ -3905,6 +3906,20 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **PICS: change-number sweep replaces the change feed (18 Dec 2026).** `--changes` used PICS's
+  change feed, which lists changes only ~4 h back; with runs 5.5–12 h apart it answered about one
+  run in ten since 2 Nov, so changed games waited for the 14-day backstop and `notices.py`'s
+  fast path (`recent`) was empty. Each `pics_raw` record now keeps its PICS change number
+  (`_cn`), and a meta-data-only sweep (~20 s for the catalogue) fetches every game whose number
+  moved. `pics_state.json` is v2 (`recent` only). Records without `_cn` fill in over one 14-day
+  cycle. §9.6; `test_pics_changes.py`.
+
+- **PICS over WebSocket (17 Dec 2026).** From 15 Dec 23:12 UTC every PICS run failed at logon:
+  Steam answered anonymous logons over raw TCP with `ServiceUnavailable` / `TryAnotherCM`, and
+  its CM directory (`GetCMListForConnect`) now lists WebSocket servers only. `ValvePython/steam`
+  1.4.4 speaks TCP only, so `pics_refresh.py`'s `new_client()` swaps in a WebSocket transport
+  (`websocket-client`). §9.6.
 
 - **Shelf changes really publish themselves now (16 Dec 2026).** The 2 Nov push trigger on
   `presets.yml` fired, but the job's `if:` admitted only a manual run or a successful scrape, so

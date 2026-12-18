@@ -12,8 +12,9 @@ name: 2.7b PICS catch-up (new games only)
 # holds, which leaves at most a few hundred freshly-listed games — about a minute of
 # CM traffic — so it can run several times a day without touching the other 128k.
 # It is purely additive: it never expires anything. Since Nov 2026 it also re-fetches the
-# stored games Steam's PICS change feed reports changed (--changes), so a store-side change
-# reaches the page within ~6h; the daily full refresh stays the backstop for everything else.
+# stored games whose PICS info changed (--changes; a change-number sweep since Dec 2026), so a
+# store-side change reaches the page at the next PICS run, four a day; the daily full refresh
+# stays the backstop for everything else.
 
 on:
   workflow_dispatch:
@@ -71,10 +72,10 @@ jobs:
       # --stale-days 0 with --only-new: no expiry window to evaluate, the "have we
       # seen this appid at all" test is the whole filter. --run-minutes caps a
       # pathological run (a huge batch of new listings) rather than the normal case.
-      # --changes (Nov 2026): also fetch every stored game Steam's change feed reports
-      # changed since the last PICS run, so a new AI disclosure, EULA or Deck rating lands
-      # within ~6h instead of waiting for the daily run. Whatever the 20 minutes do not reach
-      # is carried in pics_state.json to the next run (pics_refresh.py docstring).
+      # --changes: also fetch every stored game whose PICS change number moved past our copy's
+      # (a ~20 s sweep of numbers only), so a new AI disclosure, EULA or Deck rating lands at
+      # the next PICS run instead of waiting for the 14-day backstop. Whatever the 20 minutes do
+      # not reach is flagged again by the next sweep (pics_refresh.py docstring).
       - name: Fetch PICS for never-seen appids
         env:
           PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION: python

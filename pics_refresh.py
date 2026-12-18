@@ -36,25 +36,29 @@ Usage:
   python pics_refresh.py --catalog games.json --stale-days 14 --changes pics_state.json
                                     # change-driven: also fetch every game Steam says changed
 
-Change-driven refresh (--changes, Nov 2026)
--------------------------------------------
+Change-driven refresh (--changes, Nov 2026; a change-number sweep since Dec 2026)
+-------------------------------------------------------------------------------
 Without it, a stored game is re-fetched only once its copy is --stale-days old, so a game that
 added an AI disclosure, gained a custom EULA or got a new Steam Deck rating showed it up to 14
-days late. PICS keeps a change feed: every app's info carries a change number, and
-ClientPICSChangesSinceRequest returns every app changed since a given number. --changes keeps
-the last number we synced through in a small state file, asks for everything changed since,
-and fetches those games whatever their age — after never-seen games, before the stale
-backstop. One call per run; the backstop stays, for anything the feed cannot vouch for.
+days late. Every app's PICS info carries a change number that moves whenever that info changes,
+and each record keeps the number it was fetched at (`_cn`). --changes asks Steam for the
+CURRENT number of every stored catalogue game (a meta-data-only PICS request: numbers, no data;
+the whole catalogue in about a minute) and fetches each game whose number moved past ours,
+whatever its age — after never-seen games, before the stale backstop.
 
-  * The feed covers ALL app info, builds included, so a game that only pushed a patch is
-    fetched again too. That is the price of the signal: every game that changed that day, at
-    150 per call.
-  * When Steam cannot answer from that far back (`force_full_update` /
-    `force_full_app_update`, or no number stored yet) the run takes the new number and falls
-    back to the backstop alone: nothing is lost, and the next run is change-driven again.
-  * A changed game the run did not reach (time budget, a failed chunk) is CARRIED in the
-    state file and fetched first next time, so advancing the number can never drop a change.
-  * If the feed call itself fails, the number is not advanced.
+  * The number moves on ALL app info, builds included, so a game that only pushed a patch is
+    fetched again too. That is the price of the signal, and what notices.py wants from it.
+  * Nothing is carried between runs: a changed game the run did not reach (time budget, a
+    failed chunk) still has its old `_cn`, so the next sweep flags it again.
+  * A record fetched before Dec 2026 has no `_cn` and cannot be compared; it gets one the next
+    time it is fetched, so coverage fills in over one --stale-days cycle.
+  * A sweep chunk that fails leaves its games to the backstop for this run.
+  * Why not PICS's own change feed (ClientPICSChangesSinceRequest, used Nov-Dec 2026): it only
+    lists changes ~8,000 change numbers back (~4 h at Dec 2026 rates) and answers
+    `force_full_app_update` beyond that. The PICS runs are 5.5-12 h apart, so it answered
+    about one run in ten and the rest fell back to the backstop.
+
+The state file keeps one thing, `recent` (see load_state), for other jobs.
 """
 
 import argparse
@@ -122,26 +126,26 @@ def nested_trim(rec: dict) -> dict:
 SCHEMA = "pics_raw_v2"  # v2: dropped `languages`, nested-trimmed steam_deck_compatibility
 
 
-STATE_FORMAT = "pics_state_v1"
-# How long a game stays in the state file's `recent` list after the feed reported it changed.
+STATE_FORMAT = "pics_state_v2"   # v2 (Dec 2026): `recent` only; v1's change_number/carry fed
+                                 # the old change-feed call
+# How long a game stays in the state file's `recent` list after a sweep found it changed.
 # The list is for OTHER jobs (notices.py): a daily reader needs one day, the rest is slack for a
 # missed run. Bounded so the file cannot grow with the catalogue.
 RECENT_DAYS = 4
+SWEEP_CHUNK = 5000   # appids per meta-data-only call (measured: 10,000 numbers in ~1 s)
 
 
 def load_state(path: str) -> dict:
-    """The change-feed state: {change_number, carry, recent}. Missing or unreadable -> a fresh
-    start (change_number 0, which makes the first run learn the current number and use the
-    backstop). `recent` is {appid: unix ts} — catalogue games the feed reported changed in the
-    last RECENT_DAYS, kept for other jobs to read; this script never acts on it."""
+    """The --changes state: {recent}. `recent` is {appid: unix ts} — catalogue games a sweep
+    found changed in the last RECENT_DAYS, kept for other jobs to read (notices.py); this script
+    never acts on it. Missing or unreadable -> empty. A v1 file loads too (its other keys are
+    ignored)."""
     try:
         with open(path, "r", encoding="utf-8") as f:
             doc = json.load(f)
-        return {"change_number": int(doc.get("change_number") or 0),
-                "carry": [int(a) for a in (doc.get("carry") or [])],
-                "recent": {int(a): int(t) for a, t in (doc.get("recent") or {}).items()}}
+        return {"recent": {int(a): int(t) for a, t in (doc.get("recent") or {}).items()}}
     except (OSError, ValueError, TypeError, AttributeError):
-        return {"change_number": 0, "carry": [], "recent": {}}
+        return {"recent": {}}
 
 
 def merge_recent(recent: dict, changed, now: float) -> dict:
@@ -154,14 +158,16 @@ def merge_recent(recent: dict, changed, now: float) -> dict:
 def save_state(path: str, state: dict) -> bool:
     """Write the state atomically, and only when it differs from what is on disk, so a run
     that learned nothing new makes no commit of its own. Returns True if written."""
-    doc = {"_format": STATE_FORMAT, "change_number": int(state["change_number"]),
-           "carry": sorted(set(int(a) for a in state["carry"])),
+    doc = {"_format": STATE_FORMAT,
            "recent": {str(a): int(t) for a, t in sorted((state.get("recent") or {}).items())}}
-    old = load_state(path)
-    if os.path.exists(path) and old["change_number"] == doc["change_number"] \
-            and sorted(set(old["carry"])) == doc["carry"] \
-            and {str(a): t for a, t in sorted(old["recent"].items())} == doc["recent"]:
-        return False
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                old = json.load(f)
+        except (OSError, ValueError):
+            old = {}
+        if old.get("_format") == STATE_FORMAT and old.get("recent") == doc["recent"]:
+            return False
     doc["updated_at"] = int(time.time())
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -171,24 +177,11 @@ def save_state(path: str, state: dict) -> bool:
     return True
 
 
-def read_changes(resp):
-    """(current_change_number, changed appids or None) from a ChangesSince response body.
-    None for the set means Steam could not list changes from that far back (or there was no
-    starting number): the caller falls back to the stale backstop for this run."""
-    if resp is None:
-        return None, None
-    current = int(getattr(resp, "current_change_number", 0) or 0)
-    if not current:
-        return None, None
-    if getattr(resp, "force_full_update", False) or getattr(resp, "force_full_app_update", False):
-        return current, None
-    return current, {int(c.appid) for c in getattr(resp, "app_changes", [])}
-
-
 def plan_worklist(catalog_ids, known, fresh, changed, only_new):
     """Split the catalog into the three groups a run fetches, in this order:
       unseen  — never fetched: the only games the page cannot draw at all (no `art`);
-      changed — stored, and Steam says their info changed: fetched WHATEVER their age;
+      changed — stored, and their PICS change number moved past our copy's: fetched WHATEVER
+                their age;
       stale   — the backstop: stored, unchanged, and older than --stale-days (`fresh` holds
                 the ones that are not). Dropped entirely by --only-new.
     Catalog order is kept within each group, and each appid appears once."""
@@ -422,14 +415,44 @@ def anonymous_login(client, attempts=LOGIN_ATTEMPTS):
     return False
 
 
-def fetch_chunk(client, chunk, timeout):
+def fetch_chunk(client, chunk, timeout, meta_data_only=False):
     """`get_product_info` wrapped in a hard `gevent.Timeout` a few seconds beyond
     the library's own timeout. The library timeout does not fire when the CM
     socket is dead, so without this backstop one wedged call freezes the whole
     run indefinitely (and defeats the --run-minutes budget). Raises
-    gevent.Timeout on wedge, or the underlying exception on other errors."""
+    gevent.Timeout on wedge, or the underlying exception on other errors.
+    meta_data_only: each app's `_change_number` (and sha/size) only, no info."""
     with gevent.Timeout(timeout + 5):
-        return client.get_product_info(apps=chunk, timeout=timeout)
+        return client.get_product_info(apps=chunk, meta_data_only=meta_data_only, timeout=timeout)
+
+
+def sweep_changed(client, stored_cn, timeout):
+    """(changed, unanswered): the appids in `stored_cn` ({appid: change number our copy was
+    fetched at}) whose current PICS change number is higher, from meta-data-only calls of
+    SWEEP_CHUNK; and how many appids sat in chunks that failed twice — those are left to the
+    backstop this run."""
+    ids = sorted(stored_cn)
+    changed, unanswered = set(), 0
+    for i in range(0, len(ids), SWEEP_CHUNK):
+        chunk = ids[i:i + SWEEP_CHUNK]
+        resp = None
+        for attempt in (1, 2):
+            try:
+                resp = fetch_chunk(client, chunk, timeout, meta_data_only=True)
+                break
+            except gevent.Timeout:
+                print(f"  sweep chunk {i}: timed out (attempt {attempt})", file=sys.stderr)
+            except Exception as e:
+                print(f"  sweep chunk {i}: error {e} (attempt {attempt})", file=sys.stderr)
+            if attempt == 1 and not ensure_logged_on(client):
+                break
+        if resp is None:
+            unanswered += len(chunk)
+            continue
+        for aid, meta in resp.get("apps", {}).items():
+            if int(meta.get("_change_number") or 0) > stored_cn.get(int(aid), 0):
+                changed.add(int(aid))
+    return changed, unanswered
 
 
 def main():
@@ -452,9 +475,9 @@ def main():
                     help="write shards to disk every N minutes during a budgeted run")
     ap.add_argument("--timeout", type=int, default=60, help="per-call PICS timeout (s)")
     ap.add_argument("--changes", metavar="STATE",
-                    help="change-driven refresh: fetch every game Steam's PICS change feed "
-                         "reports changed since the number saved in STATE (a JSON file), "
-                         "whatever its age, then save the new number (see the docstring)")
+                    help="change-driven refresh: fetch every stored game whose PICS change "
+                         "number moved past our copy's, whatever its age, and list them in "
+                         "STATE (a JSON file) for other jobs (see the docstring)")
     args = ap.parse_args()
 
     # protobuf shim (spec §8) — set before importing steam if not already set
@@ -473,6 +496,7 @@ def main():
     existing_by_shard = {}
     known = set()          # every appid the archive already holds, at any age
     fresh = set()          # ...and the ones younger than --stale-days (the backstop skips them)
+    stored_cn = {}         # ...and the change number each copy was fetched at, where kept
     cutoff = now - args.stale_days * 86400 if args.stale_days > 0 else None
     for shard in range(SHARD_COUNT):
         existing_by_shard[shard] = read_existing_shard(args.out, shard)
@@ -481,6 +505,8 @@ def main():
             known.add(aid)
             if cutoff is not None and rec.get("_ts", 0) >= cutoff:
                 fresh.add(aid)
+            if rec.get("_cn"):
+                stored_cn[aid] = int(rec["_cn"])
 
     # Without --changes the plan is known before any Steam call, so an empty one ends here
     # rather than logging in for nothing (pics-new.yml's usual case: no new listings).
@@ -494,49 +520,31 @@ def main():
         sys.exit(1)
     print("logged in anonymously")
 
-    # --- change feed (--changes): which stored games changed since the last run ---
-    # One call. Anything it cannot vouch for is left to the stale backstop, and a failed call
-    # never advances the saved number (see the docstring).
+    # --- change sweep (--changes): which stored games changed since we fetched them ---
+    # Every stored catalogue game with a `_cn`, numbers only. A chunk that fails leaves its
+    # games to the stale backstop; nothing needs remembering, since an unfetched change keeps
+    # its old `_cn` and is flagged again next run (see the docstring).
     state = load_state(args.changes) if args.changes else None
-    changed, next_cn, listed = set(), None, set()   # listed: what the feed itself named this run
+    changed = set()
     if state is not None:
-        resp = None
-        for attempt in (1, 2):
-            try:
-                with gevent.Timeout(args.timeout + 5):
-                    resp = client.get_changes_since(state["change_number"],
-                                                    app_changes=True, package_changes=False)
-                if resp is not None:
-                    break
-                print(f"  changes: no reply (attempt {attempt})", file=sys.stderr)
-            except gevent.Timeout:
-                print(f"  changes: timed out (attempt {attempt})", file=sys.stderr)
-            except Exception as e:
-                print(f"  changes: error {e} (attempt {attempt})", file=sys.stderr)
-            if attempt == 1 and not ensure_logged_on(client):
-                break
-        next_cn, feed = read_changes(resp)
-        if next_cn is None:
-            print(f"  changes: no answer from Steam; keeping change number "
-                  f"{state['change_number']} for the next run")
-        elif feed is None:
-            print(f"  changes: Steam can't list changes since {state['change_number']} "
-                  f"(first run, or too long ago); now at {next_cn}, backstop only this run")
-        else:
-            print(f"  changes: {len(feed)} apps changed since {state['change_number']} "
-                  f"(now {next_cn})")
-            changed |= feed
-            listed = feed
-        if state["carry"]:
-            print(f"  changes: {len(state['carry'])} carried over from the last run")
-            changed |= set(state["carry"])
+        catalog_set = set(catalog_ids)
+        sweep = {a: cn for a, cn in stored_cn.items() if a in catalog_set}
+        t0 = time.time()
+        changed, unanswered = sweep_changed(client, sweep, args.timeout)
+        print(f"  changes: swept {len(sweep)} stored games' change numbers in "
+              f"{time.time() - t0:.0f}s; {len(changed)} changed since our copy"
+              + (f", {unanswered} unanswered (backstop only)" if unanswered else ""))
+        no_cn = len(known & catalog_set) - len(sweep)
+        if no_cn:
+            print(f"  changes: {no_cn} stored games have no change number yet "
+                  f"(they get one when next fetched)")
 
     # --- the worklist: never-seen, then changed, then the stale backstop ---
     # Never-seen goes first because those games have NO row, and the frontend cannot draw a
     # game without one (`art` is the only path to a modern app's capsule); a game with a row a
     # fortnight old still draws while it waits. Catalog order is appid-ascending, which puts
     # new appids last, so this has to be an explicit partition. Changed games come next: they
-    # are what the feed is for. A run that stops on --run-minutes drops only backstop work.
+    # are what the sweep is for. A run that stops on --run-minutes drops only backstop work.
     unseen, chg, stale = plan_worklist(catalog_ids, known, fresh, changed, args.only_new)
     worklist = unseen + chg + stale
     up_to_date = len(known & set(catalog_ids)) - len(chg) - len(stale)
@@ -545,24 +553,14 @@ def main():
           + (" [--only-new: no backstop]" if args.only_new else "")
           + f"; {up_to_date} skipped as up to date")
 
-    def finish_state(answered, max_seen):
-        """Save the feed state: the new number when the feed answered (else the old one), and
-        every changed game this run did not reach, so advancing the number never drops one.
-        Bootstrap only: if there is no number at all yet and the feed gave none, start from the
-        highest change number among the apps this run fetched, so the next run can ask."""
+    def finish_state():
+        """Save `recent`: every game the sweep found changed this run, reached or not (the
+        reader cares that Steam changed it, not whether this job re-fetched it)."""
         if state is None:
             return
-        carry = [a for a in chg if a not in answered]
-        cn = next_cn if next_cn is not None else state["change_number"]
-        if not cn and max_seen:
-            cn = max_seen
-            print(f"  changes: no number from the feed; starting from {cn}, the newest seen")
-        # `recent` stamps every catalogue game the feed NAMED this run — reached or not (the
-        # reader cares that Steam changed it, not whether this job re-fetched it), but not the
-        # carried ones: their change was stamped by the run that first heard of it.
-        recent = merge_recent(state["recent"], listed & set(catalog_ids), time.time())
-        if save_state(args.changes, {"change_number": cn, "carry": carry, "recent": recent}):
-            print(f"  changes: saved change number {cn}, {len(carry)} carried to the next run")
+        recent = merge_recent(state["recent"], changed, time.time())
+        if save_state(args.changes, {"recent": recent}):
+            print(f"  changes: {len(recent)} games in `recent` (last {RECENT_DAYS} days)")
 
     start = time.time()
     budget = args.run_minutes * 60 if args.run_minutes > 0 else None
@@ -570,8 +568,6 @@ def main():
     last_flush = start
 
     fetched_total = 0
-    answered = set()   # appids whose chunk came back (fetched, or answered without a block)
-    max_seen = 0       # highest per-app change number fetched (bootstraps --changes)
     pending = {}  # appid -> rec, not yet flushed to shards
     total = len(worklist)
 
@@ -622,14 +618,13 @@ def main():
             continue
         apps = resp.get("apps", {})
         ts = int(time.time())
-        answered.update(chunk)
         for appid in chunk:
             app = apps.get(appid)
-            if app:
-                max_seen = max(max_seen, int(app.get("_change_number") or 0))
             if app and "common" in app:
                 rec = nested_trim(trim_common(app["common"]))
                 rec["_ts"] = ts
+                if app.get("_change_number"):
+                    rec["_cn"] = int(app["_change_number"])   # what --changes compares
                 pending[appid] = rec
                 fetched_total += 1
         print(f"  fetched {min(i + args.chunk, total)}/{total}")
@@ -651,9 +646,10 @@ def main():
         n = flush(pending)
         print(f"final flush: {len(pending)} games to {n} shards")
     print(f"got {fetched_total} common blocks{' (partial run)' if stopped_early else ''}")
-    # Saved only now, after the shards are on disk: a run that dies before this point leaves
-    # the old number in place, so the next run asks for the same changes again.
-    finish_state(answered, max_seen)
+    # Saved last, after the shards are on disk. A run that dies before this point loses this
+    # run's `recent` stamps; a changed game whose new copy was not written yet is flagged again
+    # by the next sweep, one already written is not.
+    finish_state()
 
     # tiny run summary
     ai = sum(
