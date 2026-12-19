@@ -46,10 +46,11 @@ sys.modules["gevent"] = gev
 class FakeClient:
     """Scripted CM session. CN is each app's current change number (default 500 + appid);
     FAIL: appids whose full fetch raises every time; SWEEP_FAIL: appids whose meta-data-only
-    chunk raises every time."""
+    chunk raises every time; EMPTY: appids answered with a number but no info block."""
     CN = {}
     FAIL = set()
     SWEEP_FAIL = set()
+    EMPTY = set()
     log = None
 
     def __init__(self):
@@ -76,8 +77,9 @@ class FakeClient:
         if FakeClient.FAIL & set(apps):
             raise RuntimeError("chunk failed")
         FakeClient.log["fetched"].extend(apps)
-        return {"apps": {a: {"common": {"name": f"App {a}", "type": "game"},
-                             "_change_number": cn(a)} for a in apps}}
+        return {"apps": {a: ({"_change_number": cn(a), "_missing_token": True} if a in FakeClient.EMPTY
+                             else {"common": {"name": f"App {a}", "type": "game"},
+                                   "_change_number": cn(a)}) for a in apps}}
 
 
 steam = types.ModuleType("steam")
@@ -125,8 +127,9 @@ def setup():
     return d, out
 
 
-def run(d, out, *extra, cn=None, fail=(), sweep_fail=()):
+def run(d, out, *extra, cn=None, fail=(), sweep_fail=(), empty=()):
     FakeClient.CN, FakeClient.FAIL, FakeClient.SWEEP_FAIL = dict(cn or {}), set(fail), set(sweep_fail)
+    FakeClient.EMPTY = set(empty)
     sys.argv = ["pics_refresh.py", "--catalog", os.path.join(d, "games.json"), "--out", out,
                 "--stale-days", "14", "--chunk", "1", *extra]
     P.main()
@@ -235,7 +238,7 @@ log = run(d, out, "--changes", sp, cn={20: 600, 10: 700})
 check("next sweep flags it again and it is fetched", log["fetched"] == [10]
       and record(out, 10)["_cn"] == 700, (log["fetched"], record(out, 10)))
 
-print("\n== a sweep chunk fails: its games go to the backstop, the run goes on ==")
+print("\n== a sweep chunk fails: the sweep stops there, the run goes on ==")
 P.SWEEP_CHUNK, err = 2, io.StringIO()
 with contextlib.redirect_stderr(err):
     log = run(d, out, "--changes", sp, cn={20: 900, 40: 800, 10: 700}, sweep_fail=[30])
@@ -244,9 +247,26 @@ check("the failing chunk [30, 40] was retried once", log["swept"].count([30, 40]
 check("20 (good chunk) fetched; 40 (failed chunk) left alone though it changed",
       log["fetched"] == [20], log["fetched"])
 check("the failure is printed", "sweep chunk" in err.getvalue(), err.getvalue())
+P.SWEEP_CHUNK, err = 2, io.StringIO()
+with contextlib.redirect_stderr(err):
+    log = run(d, out, "--changes", sp, cn={20: 900, 40: 801, 10: 700}, sweep_fail=[10])
+P.SWEEP_CHUNK = 5000
+check("a failed FIRST chunk ends the sweep: [30, 40] never asked",
+      log["swept"] == [[10, 20], [10, 20]], log["swept"])
+check("so 40's change waits for the next run", log["fetched"] == [], log["fetched"])
+log = run(d, out, "--changes", sp, cn={20: 900, 40: 801, 10: 700})
+check("...which finds it", log["fetched"] == [40], log["fetched"])
+
+print("\n== a changed game answered without an info block: not refetched every run ==")
+log = run(d, out, "--changes", sp, cn={20: 950, 40: 801, 10: 700}, empty=[20])
+check("fetched once", log["fetched"] == [20], log["fetched"])
+rec = record(out, 20)
+check("copy kept, new number taken", rec.get("name") == "App 20" and rec.get("_cn") == 950, rec)
+log = run(d, out, "--changes", sp, cn={20: 950, 40: 801, 10: 700}, empty=[20])
+check("next run does not fetch it again", log["fetched"] == [], log["fetched"])
 
 print("\n== --only-new --changes (pics-new.yml): new games plus changed ones, no backstop ==")
-log = run(d, out, "--only-new", "--changes", sp, cn={20: 900, 40: 800, 10: 700, 30: 999})
+log = run(d, out, "--only-new", "--changes", sp, cn={20: 950, 40: 802, 10: 700, 30: 999})
 check("only the changed games, no stale backstop", log["fetched"] == [30, 40], log["fetched"])
 shutil.rmtree(d)
 

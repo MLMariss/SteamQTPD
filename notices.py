@@ -38,7 +38,7 @@ One ranked list of (kind, game) checks (plan() below), worked down until RUN_MIN
      (pics_state.json `recent`, written by pics_refresh.py --changes). Removing Denuvo ships a
      new build, and a new build changes the app's PICS info, so this is the fast path;
   2  never checked, 1,000+ reviews — the backfill, biggest first;
-  3  changed per the feed, under 100 reviews;
+  3  changed per the sweep, under 100 reviews;
   4  never checked, the rest, biggest first;
   5  the backstop: checked over BACKSTOP_BIG_DAYS ago (1,000+ reviews) or BACKSTOP_DAYS ago
      (the rest), oldest first.
@@ -241,7 +241,7 @@ def rank_of(rev, last, changed, flagged, now):
 def plan(games, checked, pages, recent, notices, mp, now):
     """The ranked worklist: [(kind, appid)], kind "app" or "page", in the order a run should take
     them. `games` is [(appid, reviews)]; `checked` / `pages` {appid: ts} per kind; `recent`
-    {appid: ts the feed reported a change}; `notices` {appid: entry}; `mp` the appids with a
+    {appid: ts a PICS sweep last found it changed}; `notices` {appid: entry}; `mp` the appids with a
     multiplayer or co-op category. Checks that are not due are left out."""
     ranked = []
     for aid, rev in games:

@@ -816,9 +816,10 @@ them) still gets one. Pruned to the catalogue on save.
 
 **`pics_state.json`** (Nov 2026) — `{ _format: "pics_state_v2", recent: {"<appid>": ts},
 updated_at }`, not served. `recent` is for OTHER jobs: every catalogue game
-`pics_refresh.py --changes`'s sweep found changed in the last `RECENT_DAYS` (4), stamped when
-it was found — `notices.py` re-checks those first. (v1, to Dec 2026, also held the change-feed
-number and a carry list; the sweep needs neither, since each record keeps its own `_cn`.)
+`pics_refresh.py --changes`'s sweep found changed in the last `RECENT_DAYS` (4), stamped by
+the latest run that found it — `notices.py` re-checks those first. (v1, to Dec 2026, also held
+the change-feed number and a carry list; the sweep needs neither, since each record keeps its
+own `_cn`.)
 Written only when it changes, by `pics.yml` and `pics-new.yml`, which share the `steam-pics`
 group. §9.6.
 
@@ -1933,7 +1934,10 @@ So a store-side change reaches the page at the next PICS run (four a day) rather
   fetched again too — the price of the signal, at 150 games per call.
 - Nothing is carried between runs: a changed game the run did not reach (time budget, failed
   chunk) still has its old `_cn`, so the next sweep flags it again. A sweep chunk that fails
-  twice leaves its games to the backstop for that run.
+  twice ends the sweep (it runs before the `--run-minutes` clock, and on a dead session each
+  further chunk would wait out its own timeout); the rest are checked by the next run's sweep.
+  A changed game Steam answers without an info block keeps our copy but takes the new number,
+  so the same change is not refetched every run.
 - Records fetched before Dec 2026 have no `_cn` and are not swept; each gets one the next time
   it is fetched, so coverage fills in over one 14-day cycle.
 - **Why not PICS's change feed** (`ClientPICSChangesSinceRequest`, Nov–Dec 2026). It lists

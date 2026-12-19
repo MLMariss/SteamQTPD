@@ -43,7 +43,7 @@ added an AI disclosure, gained a custom EULA or got a new Steam Deck rating show
 days late. Every app's PICS info carries a change number that moves whenever that info changes,
 and each record keeps the number it was fetched at (`_cn`). --changes asks Steam for the
 CURRENT number of every stored catalogue game (a meta-data-only PICS request: numbers, no data;
-the whole catalogue in about a minute) and fetches each game whose number moved past ours,
+the whole catalogue in ~20 s) and fetches each game whose number moved past ours,
 whatever its age — after never-seen games, before the stale backstop.
 
   * The number moves on ALL app info, builds included, so a game that only pushed a patch is
@@ -52,7 +52,10 @@ whatever its age — after never-seen games, before the stale backstop.
     failed chunk) still has its old `_cn`, so the next sweep flags it again.
   * A record fetched before Dec 2026 has no `_cn` and cannot be compared; it gets one the next
     time it is fetched, so coverage fills in over one --stale-days cycle.
-  * A sweep chunk that fails leaves its games to the backstop for this run.
+  * A sweep chunk that fails twice ends the sweep; games it did not reach are checked by the
+    next run's sweep.
+  * A changed game Steam answers without an info block (e.g. token-gated) keeps our copy but
+    takes the new number, so the same change is not flagged again every run.
   * Why not PICS's own change feed (ClientPICSChangesSinceRequest, used Nov-Dec 2026): it only
     lists changes ~8,000 change numbers back (~4 h at Dec 2026 rates) and answers
     `force_full_app_update` beyond that. The PICS runs are 5.5-12 h apart, so it answered
@@ -429,8 +432,10 @@ def fetch_chunk(client, chunk, timeout, meta_data_only=False):
 def sweep_changed(client, stored_cn, timeout):
     """(changed, unanswered): the appids in `stored_cn` ({appid: change number our copy was
     fetched at}) whose current PICS change number is higher, from meta-data-only calls of
-    SWEEP_CHUNK; and how many appids sat in chunks that failed twice — those are left to the
-    backstop this run."""
+    SWEEP_CHUNK; and how many appids were not answered. A chunk that fails twice ENDS the sweep:
+    the sweep runs before the --run-minutes clock starts, and on a dead session every further
+    chunk would wait out its own timeout (42 chunks x ~65 s outlasts pics-new.yml's job limit).
+    The unanswered games are flagged by the next sweep if they changed."""
     ids = sorted(stored_cn)
     changed, unanswered = set(), 0
     for i in range(0, len(ids), SWEEP_CHUNK):
@@ -447,8 +452,9 @@ def sweep_changed(client, stored_cn, timeout):
             if attempt == 1 and not ensure_logged_on(client):
                 break
         if resp is None:
-            unanswered += len(chunk)
-            continue
+            unanswered = len(ids) - i
+            print(f"  sweep stopped at {i}/{len(ids)}", file=sys.stderr)
+            break
         for aid, meta in resp.get("apps", {}).items():
             if int(meta.get("_change_number") or 0) > stored_cn.get(int(aid), 0):
                 changed.add(int(aid))
@@ -533,7 +539,7 @@ def main():
         changed, unanswered = sweep_changed(client, sweep, args.timeout)
         print(f"  changes: swept {len(sweep)} stored games' change numbers in "
               f"{time.time() - t0:.0f}s; {len(changed)} changed since our copy"
-              + (f", {unanswered} unanswered (backstop only)" if unanswered else ""))
+              + (f"; sweep stopped early, {unanswered} not checked this run" if unanswered else ""))
         no_cn = len(known & catalog_set) - len(sweep)
         if no_cn:
             print(f"  changes: {no_cn} stored games have no change number yet "
@@ -627,6 +633,11 @@ def main():
                     rec["_cn"] = int(app["_change_number"])   # what --changes compares
                 pending[appid] = rec
                 fetched_total += 1
+            elif app and app.get("_change_number") and str(appid) in existing_by_shard[shard_of(appid)]:
+                # Answered with no info block (e.g. token-gated): keep our copy but take the new
+                # number, or every later sweep would flag the same change and refetch it.
+                old = pending.get(appid) or existing_by_shard[shard_of(appid)][str(appid)]
+                pending[appid] = {**old, "_cn": int(app["_change_number"])}
         print(f"  fetched {min(i + args.chunk, total)}/{total}")
 
         # periodic checkpoint so a crash / runner interruption loses <=1 interval
