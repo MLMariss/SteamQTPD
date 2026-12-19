@@ -23,7 +23,7 @@ read "Uses Anti-Cheat Software …". Developers disclose this themselves (ELDEN 
 Easy Anti-Cheat, states none), so the page can only ever say "stated" or "not stated". A page is
 heavy, so only games that could plausibly carry one are asked: any multiplayer or co-op
 category in pics.json, games already carrying an anti-cheat entry, and big games (1,000+
-reviews) the change feed flags.
+reviews) the PICS change sweep flags.
 
 Both are one call per game on the 200-per-5-min storefront budget (DELAY). All three notices are
 concentrated on big games — DRM 0 and account 2 in a random sample of 100 — which is what makes a
@@ -34,11 +34,11 @@ THE SWEEP (daily, time-budgeted)
 One ranked list of (kind, game) checks (plan() below), worked down until RUN_MINUTES is spent:
   0  games that CARRY a notice of that kind, last checked over FLAGGED_DAYS ago — this is what
      makes "the game dropped Denuvo" show up within a week even if nothing else changed;
-  1  games PICS's change feed reported changed since we last checked them, 100+ reviews
+  1  games pics_refresh.py's change sweep found changed since we last checked them, 100+ reviews
      (pics_state.json `recent`, written by pics_refresh.py --changes). Removing Denuvo ships a
      new build, and a new build changes the app's PICS info, so this is the fast path;
   2  never checked, 1,000+ reviews — the backfill, biggest first;
-  3  changed per the feed, under 100 reviews;
+  3  changed per the sweep, under 100 reviews;
   4  never checked, the rest, biggest first;
   5  the backstop: checked over BACKSTOP_BIG_DAYS ago (1,000+ reviews) or BACKSTOP_DAYS ago
      (the rest), oldest first.
@@ -241,7 +241,7 @@ def rank_of(rev, last, changed, flagged, now):
 def plan(games, checked, pages, recent, notices, mp, now):
     """The ranked worklist: [(kind, appid)], kind "app" or "page", in the order a run should take
     them. `games` is [(appid, reviews)]; `checked` / `pages` {appid: ts} per kind; `recent`
-    {appid: ts the feed reported a change}; `notices` {appid: entry}; `mp` the appids with a
+    {appid: ts a PICS sweep last found it changed}; `notices` {appid: entry}; `mp` the appids with a
     multiplayer or co-op category. Checks that are not due are left out."""
     ranked = []
     for aid, rev in games:

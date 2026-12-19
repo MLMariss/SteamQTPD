@@ -58,10 +58,11 @@ jobs:
           pip install steam gevent gevent-eventemitter "protobuf<3.21" websocket-client
 
       # -------- Stage 1: fetch raw PICS common blocks (Layer 1) --------
-      # --changes (Nov 2026): ask Steam's PICS change feed which apps changed since the last
-      # run and fetch those whatever their age, before the 14-day backstop. The number we
-      # synced through lives in pics_state.json, written only by pics_refresh.py (this job and
-      # pics-new.yml share the steam-pics group, so it has one writer at a time).
+      # --changes (Nov 2026; a change-number sweep since Dec 2026): ask Steam for every stored
+      # game's current PICS change number (numbers only, ~20 s for the catalogue) and fetch the
+      # ones that moved past our copy's `_cn`, whatever their age, before the 14-day backstop.
+      # pics_state.json keeps `recent` for notices.py, written only by pics_refresh.py (this
+      # job and pics-new.yml share the steam-pics group, so it has one writer at a time).
       - name: Refresh PICS raw
         env:
           PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION: python

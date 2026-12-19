@@ -529,9 +529,11 @@ the summarized view and counted by `coverage.py`:
   **Resolved: age cycle.** `pics_refresh.py` takes `--stale-days` and compares it
   against each game's `_ts`; `pics.yml` passes **14** (the script's own default is
   `0` = refetch everything). The `store_asset_mtime`-delta variant was not built.
-  **Since Nov 2026 the window is the backstop, not the trigger:** `--changes` reads PICS's own
-  change feed (`ClientPICSChangesSinceRequest`, state in `pics_state.json`) and fetches every
-  game Steam reports changed whatever its age, so a changed flag lands within ~6 h
+  **Since Nov 2026 the window is the backstop, not the trigger:** `--changes` fetches every
+  stored game whose PICS change number moved past the one kept with our copy (`_cn`), whatever
+  its age, so a changed flag lands at the next PICS run. Since Dec 2026 it finds them with a
+  meta-data-only sweep of every stored game's number; PICS's change feed
+  (`ClientPICSChangesSinceRequest`) only reaches back ~4 h, less than the gap between runs
   (ARCHITECTURE.md §9.6, *Change-driven refresh*).
 - Whether to surface Deck `tests[]` detail beyond the top-level `category`.
   Still deferred — `tests` is dropped at ingest (§4.1), so surfacing it needs a
