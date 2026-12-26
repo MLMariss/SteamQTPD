@@ -1,6 +1,6 @@
 {
-  "generated_at": 1798253571,
-  "count": 144901,
+  "generated_at": 1798276539,
+  "count": 144917,
   "hltb": {
     "10": {
       "main": 25.8,
@@ -274010,16 +274010,17 @@
     "4104120": {
       "main": 11.2,
       "extra": 14.7,
-      "complete": 21.0,
+      "complete": 20.8,
       "avg": 15.6,
       "match": "Need for Speed: Undercover",
-      "fetched_at": 1797393899,
+      "fetched_at": 1798276304,
       "raw": {
         "main": 11.2,
         "extra": 14.7,
-        "complete": 21.0
+        "complete": 20.8
       },
-      "n_comp": 1243
+      "n_comp": 1249,
+      "comp_grew": true
     },
     "4104160": {
       "main": null,
@@ -308265,14 +308266,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393889,
+      "fetched_at": 1798276289,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 12
+      "attempts": 13
     },
     "4130230": {
       "main": null,
@@ -330983,17 +330984,18 @@
     },
     "2668430": {
       "main": 45.3,
-      "extra": 73.4,
+      "extra": 73.6,
       "complete": 94.5,
       "avg": 71.1,
       "match": "The Legend of Heroes: Trails through Daybreak II",
-      "fetched_at": 1797393904,
+      "fetched_at": 1798276311,
       "raw": {
         "main": 45.3,
-        "extra": 73.4,
+        "extra": 73.6,
         "complete": 94.5
       },
-      "n_comp": 346
+      "n_comp": 349,
+      "comp_grew": true
     },
     "2670630": {
       "main": 21.6,
@@ -346974,13 +346976,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393886,
+      "fetched_at": 1798276290,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 7
+      "attempts": 8
     },
     "4201750": {
       "main": null,
@@ -408212,13 +408214,13 @@
       "complete": 7.7,
       "avg": 6.3,
       "match": "WILL: Follow The Light",
-      "fetched_at": 1797393909,
+      "fetched_at": 1798276313,
       "raw": {
         "main": 5.1,
         "extra": 6.2,
         "complete": 7.7
       },
-      "n_comp": 16
+      "n_comp": 17
     },
     "3144950": {
       "main": 2.1,
@@ -540365,7 +540367,7 @@
       "complete": 1.2,
       "avg": 0.9,
       "match": "NineHells",
-      "fetched_at": 1797393830,
+      "fetched_at": 1798276248,
       "raw": {
         "main": 0.6,
         "extra": null,
@@ -592753,14 +592755,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393890,
+      "fetched_at": 1798276293,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 1,
-      "attempts": 7
+      "attempts": 8
     },
     "2698900": {
       "main": null,
@@ -638726,7 +638728,7 @@
       "complete": 45.9,
       "avg": 35.4,
       "match": "CryoFall",
-      "fetched_at": 1797393854,
+      "fetched_at": 1798276190,
       "raw": {
         "main": 30.0,
         "extra": 30.3,
@@ -742716,7 +742718,7 @@
       "complete": 1.0,
       "avg": 0.8,
       "match": "Furry Arena",
-      "fetched_at": 1797393762,
+      "fetched_at": 1798276166,
       "raw": {
         "main": null,
         "extra": null,
@@ -784380,7 +784382,7 @@
       "complete": 16.9,
       "avg": 13.7,
       "match": "Dokimon: Quest",
-      "fetched_at": 1797834928,
+      "fetched_at": 1798276294,
       "raw": {
         "main": 8.3,
         "extra": 16.0,
@@ -927290,7 +927292,7 @@
       "complete": 6.2,
       "avg": 4.7,
       "match": "Wrought Flesh",
-      "fetched_at": 1797393763,
+      "fetched_at": 1798276175,
       "raw": {
         "main": 3.2,
         "extra": 4.7,
@@ -930183,7 +930185,7 @@
       "complete": 5.0,
       "avg": 5.2,
       "match": "The Heroes Around Me",
-      "fetched_at": 1797393776,
+      "fetched_at": 1798276186,
       "raw": {
         "main": 4.5,
         "extra": null,
@@ -930288,7 +930290,7 @@
       "complete": 39.4,
       "avg": 27.8,
       "match": "Path of the Abyss",
-      "fetched_at": 1797393806,
+      "fetched_at": 1798276223,
       "raw": {
         "main": 18.0,
         "extra": 26.0,
@@ -931051,7 +931053,7 @@
       "complete": 4.9,
       "avg": 3.6,
       "match": "Bound by Love",
-      "fetched_at": 1797393821,
+      "fetched_at": 1798276242,
       "raw": {
         "main": 2.5,
         "extra": null,
@@ -931635,7 +931637,7 @@
       "complete": 2.9,
       "avg": 2.3,
       "match": "Vaygren - Lustful Temptation",
-      "fetched_at": 1797393850,
+      "fetched_at": 1798276261,
       "raw": {
         "main": null,
         "extra": null,
@@ -932540,7 +932542,7 @@
       "complete": 19.6,
       "avg": 14.5,
       "match": "Pet Idle",
-      "fetched_at": 1797393778,
+      "fetched_at": 1798276201,
       "raw": {
         "main": null,
         "extra": 13.8,
@@ -933105,7 +933107,7 @@
       "complete": 15.6,
       "avg": 13.0,
       "match": "Artemis: Book One",
-      "fetched_at": 1797393766,
+      "fetched_at": 1798276175,
       "raw": {
         "main": 10.0,
         "extra": null,
@@ -933946,7 +933948,7 @@
       "complete": 13.8,
       "avg": 9.9,
       "match": "RoboLife2 - Nova Duty",
-      "fetched_at": 1797393794,
+      "fetched_at": 1798276206,
       "raw": {
         "main": null,
         "extra": null,
@@ -933956,7 +933958,7 @@
         "main",
         "extra"
       ],
-      "n_comp": 10
+      "n_comp": 11
     },
     "1777430": {
       "main": null,
@@ -935827,13 +935829,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393885,
+      "fetched_at": 1798276288,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 21
+      "attempts": 22
     },
     "1780960": {
       "main": null,
@@ -938295,7 +938297,7 @@
       "complete": 3.3,
       "avg": 3.6,
       "match": "9-nine-:NewEpisode",
-      "fetched_at": 1797393782,
+      "fetched_at": 1798276183,
       "raw": {
         "main": 3.2,
         "extra": null,
@@ -938560,7 +938562,7 @@
       "complete": 4.1,
       "avg": 3.0,
       "match": "REAVER",
-      "fetched_at": 1797393816,
+      "fetched_at": 1798276231,
       "raw": {
         "main": 2.1,
         "extra": null,
@@ -939751,7 +939753,7 @@
       "complete": 21.8,
       "avg": 16.0,
       "match": "Circadian Dice",
-      "fetched_at": 1797393843,
+      "fetched_at": 1798276251,
       "raw": {
         "main": 11.2,
         "extra": null,
@@ -939946,7 +939948,7 @@
       "complete": 5.5,
       "avg": 4.6,
       "match": "I got a Millenary Cat",
-      "fetched_at": 1797393793,
+      "fetched_at": 1798276193,
       "raw": {
         "main": 3.5,
         "extra": null,
@@ -944717,7 +944719,7 @@
       "complete": 22.8,
       "avg": 15.4,
       "match": "Love n War: Hero by Chance II",
-      "fetched_at": 1797393856,
+      "fetched_at": 1798276262,
       "raw": {
         "main": 10.0,
         "extra": null,
@@ -945320,11 +945322,11 @@
     },
     "1629200": {
       "main": 14.4,
-      "extra": 19.2,
+      "extra": 19.1,
       "complete": 28.1,
-      "avg": 20.6,
+      "avg": 20.5,
       "match": "Anima: The Reign of Darkness",
-      "fetched_at": 1797393820,
+      "fetched_at": 1798276240,
       "raw": {
         "main": 14.4,
         "extra": null,
@@ -948930,7 +948932,7 @@
       "complete": 26.2,
       "avg": 22.4,
       "match": "The Brew Barons",
-      "fetched_at": 1797393897,
+      "fetched_at": 1798276303,
       "raw": {
         "main": 16.4,
         "extra": 24.5,
@@ -951773,7 +951775,7 @@
       "complete": 13.7,
       "avg": 10.7,
       "match": "Deepening Fire",
-      "fetched_at": 1797393818,
+      "fetched_at": 1798276235,
       "raw": {
         "main": 8.9,
         "extra": 9.6,
@@ -951837,7 +951839,7 @@
       "complete": 38.6,
       "avg": 26.9,
       "match": "Disc Golf Valley",
-      "fetched_at": 1797393875,
+      "fetched_at": 1798276275,
       "raw": {
         "main": null,
         "extra": 25.5,
@@ -952234,7 +952236,7 @@
       "complete": 2.3,
       "avg": 1.8,
       "match": "OshiRabu: Waifus Over Husbandos ~Love･or･die~",
-      "fetched_at": 1797393828,
+      "fetched_at": 1798276245,
       "raw": {
         "main": null,
         "extra": null,
@@ -952244,7 +952246,7 @@
         "main",
         "extra"
       ],
-      "n_comp": 13
+      "n_comp": 14
     },
     "1644190": {
       "main": 0.4,
@@ -954168,7 +954170,7 @@
       "complete": 2.0,
       "avg": 1.6,
       "match": "UndercoverAgent",
-      "fetched_at": 1797393736,
+      "fetched_at": 1798276147,
       "raw": {
         "main": null,
         "extra": null,
@@ -958224,7 +958226,7 @@
       "complete": 8.3,
       "avg": 5.7,
       "match": "Wolf of Stock Street",
-      "fetched_at": 1797393741,
+      "fetched_at": 1798276302,
       "raw": {
         "main": 4.2,
         "extra": 4.5,
@@ -958456,7 +958458,7 @@
       "complete": 53.8,
       "avg": 35.4,
       "match": "Crown Wars: The Black Prince",
-      "fetched_at": 1797393832,
+      "fetched_at": 1798276178,
       "raw": {
         "main": 16.8,
         "extra": 35.5,
@@ -960766,7 +960768,7 @@
       "complete": 2.3,
       "avg": 1.7,
       "match": "Duelists of Eden",
-      "fetched_at": 1797393742,
+      "fetched_at": 1798276153,
       "raw": {
         "main": 1.2,
         "extra": null,
@@ -963338,7 +963340,7 @@
       "complete": 17.8,
       "avg": 9.4,
       "match": "Gaucho and the Grassland",
-      "fetched_at": 1797393871,
+      "fetched_at": 1798276267,
       "raw": {
         "main": 4.5,
         "extra": null,
@@ -967036,7 +967038,7 @@
       "complete": 0.8,
       "avg": 0.8,
       "match": "Shades of Sakura",
-      "fetched_at": 1797393847,
+      "fetched_at": 1798276257,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -969776,7 +969778,7 @@
       "complete": 13.4,
       "avg": 10.9,
       "match": "Ghost Marriage Matchmaking",
-      "fetched_at": 1797393769,
+      "fetched_at": 1798276181,
       "raw": {
         "main": null,
         "extra": 11.2,
@@ -969822,7 +969824,7 @@
       "complete": 15.2,
       "avg": 11.1,
       "match": "Ravager",
-      "fetched_at": 1797393745,
+      "fetched_at": 1798276149,
       "raw": {
         "main": 7.8,
         "extra": null,
@@ -970133,7 +970135,7 @@
       "complete": 1.2,
       "avg": 1.0,
       "match": "The Witch's Sexual Prison",
-      "fetched_at": 1797393744,
+      "fetched_at": 1798276158,
       "raw": {
         "main": 0.8,
         "extra": null,
@@ -970477,7 +970479,7 @@
       "complete": 1.2,
       "avg": 1.0,
       "match": "Hitler Hates Anime",
-      "fetched_at": 1797393812,
+      "fetched_at": 1798276228,
       "raw": {
         "main": null,
         "extra": null,
@@ -972152,7 +972154,7 @@
       "complete": 77.2,
       "avg": 44.4,
       "match": "OneBit Adventure",
-      "fetched_at": 1797393789,
+      "fetched_at": 1798276199,
       "raw": {
         "main": 22.8,
         "extra": null,
@@ -975301,7 +975303,7 @@
       "complete": 28.4,
       "avg": 20.8,
       "match": "Barista Simulator",
-      "fetched_at": 1797393802,
+      "fetched_at": 1798276221,
       "raw": {
         "main": 14.6,
         "extra": null,
@@ -976118,7 +976120,7 @@
       "complete": 3.8,
       "avg": 2.4,
       "match": "Agarta",
-      "fetched_at": 1797393873,
+      "fetched_at": 1798276276,
       "raw": {
         "main": 1.5,
         "extra": null,
@@ -980502,7 +980504,7 @@
       "complete": 0.9,
       "avg": 0.8,
       "match": "Grey Instinct",
-      "fetched_at": 1797393786,
+      "fetched_at": 1798276209,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -981728,7 +981730,7 @@
       "complete": 42.1,
       "avg": 29.4,
       "match": "Subterrain: Mines of Titan",
-      "fetched_at": 1797393785,
+      "fetched_at": 1798276195,
       "raw": {
         "main": null,
         "extra": 27.8,
@@ -981876,7 +981878,7 @@
       "complete": 4.1,
       "avg": 3.3,
       "match": "WISH - Paradise High",
-      "fetched_at": 1797393846,
+      "fetched_at": 1798276256,
       "raw": {
         "main": null,
         "extra": null,
@@ -983016,7 +983018,7 @@
       "complete": 1.8,
       "avg": 1.4,
       "match": "Dark Siren",
-      "fetched_at": 1797393747,
+      "fetched_at": 1798276159,
       "raw": {
         "main": null,
         "extra": null,
@@ -984232,7 +984234,7 @@
       "complete": 2.5,
       "avg": 1.8,
       "match": "Somewhere in the Shadow",
-      "fetched_at": 1797393787,
+      "fetched_at": 1798276207,
       "raw": {
         "main": 1.3,
         "extra": null,
@@ -985514,7 +985516,7 @@
       "complete": 41.7,
       "avg": 29.1,
       "match": "Survive the Fall",
-      "fetched_at": 1797393797,
+      "fetched_at": 1798276218,
       "raw": {
         "main": null,
         "extra": 27.5,
@@ -991837,7 +991839,7 @@
       "complete": 3.9,
       "avg": 2.9,
       "match": "Mr. Hopp's Playhouse 2",
-      "fetched_at": 1797393810,
+      "fetched_at": 1798276225,
       "raw": {
         "main": 2.0,
         "extra": null,
@@ -992388,7 +992390,7 @@
       "complete": 1.4,
       "avg": 1.2,
       "match": "Mondealy: Day One",
-      "fetched_at": 1797393808,
+      "fetched_at": 1798276233,
       "raw": {
         "main": null,
         "extra": 1.3,
@@ -993712,7 +993714,7 @@
       "complete": 46.3,
       "avg": 19.3,
       "match": "Creatures of Aether",
-      "fetched_at": 1797393862,
+      "fetched_at": 1798276266,
       "raw": {
         "main": 5.0,
         "extra": null,
@@ -994528,7 +994530,7 @@
       "complete": 12.4,
       "avg": 8.9,
       "match": "PumPum",
-      "fetched_at": 1797393773,
+      "fetched_at": 1798276194,
       "raw": {
         "main": null,
         "extra": null,
@@ -995358,7 +995360,7 @@
       "complete": 0.4,
       "avg": 0.3,
       "match": "Frog Fighters",
-      "fetched_at": 1797393833,
+      "fetched_at": 1798276246,
       "raw": {
         "main": 0.2,
         "extra": null,
@@ -1002212,7 +1002214,7 @@
       "complete": 30.0,
       "avg": 15.0,
       "match": "Monster Energy Supercross - The Official Videogame 5",
-      "fetched_at": 1797393851,
+      "fetched_at": 1798276260,
       "raw": {
         "main": 6.5,
         "extra": null,
@@ -1002646,7 +1002648,7 @@
       "complete": 4.4,
       "avg": 2.9,
       "match": "Happy Guy",
-      "fetched_at": 1797393814,
+      "fetched_at": 1798276237,
       "raw": {
         "main": 1.8,
         "extra": null,
@@ -1005542,7 +1005544,7 @@
       "complete": 34.5,
       "avg": 24.2,
       "match": "Death Roads: Tournament",
-      "fetched_at": 1797393758,
+      "fetched_at": 1798276167,
       "raw": {
         "main": 15.2,
         "extra": 22.8,
@@ -1006230,7 +1006232,7 @@
       "complete": 0.8,
       "avg": 0.7,
       "match": "Clawfish",
-      "fetched_at": 1797393823,
+      "fetched_at": 1798276237,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -1006439,7 +1006441,7 @@
       "complete": 19.8,
       "avg": 14.3,
       "match": "Decision: Red Daze",
-      "fetched_at": 1797393749,
+      "fetched_at": 1798276155,
       "raw": {
         "main": null,
         "extra": null,
@@ -1009212,7 +1009214,7 @@
       "complete": 12.4,
       "avg": 7.2,
       "match": "Tame It!",
-      "fetched_at": 1797393861,
+      "fetched_at": 1798276269,
       "raw": {
         "main": 4.0,
         "extra": null,
@@ -1011977,7 +1011979,7 @@
       "complete": 10.0,
       "avg": 7.0,
       "match": "Carmageddon: Rogue Shift",
-      "fetched_at": 1797393753,
+      "fetched_at": 1798276161,
       "raw": {
         "main": 4.7,
         "extra": null,
@@ -1013398,7 +1013400,7 @@
       "complete": 4.6,
       "avg": 4.4,
       "match": "Buck Up And Drive!",
-      "fetched_at": 1797393906,
+      "fetched_at": 1798276312,
       "raw": {
         "main": 4.3,
         "extra": 4.4,
@@ -1014721,7 +1014723,7 @@
       "complete": 46.8,
       "avg": 32.9,
       "match": "Into the Necrovale",
-      "fetched_at": 1797393826,
+      "fetched_at": 1798276231,
       "raw": {
         "main": 21.2,
         "extra": null,
@@ -1014782,7 +1014784,7 @@
       "complete": 11.9,
       "avg": 8.7,
       "match": "Gentlemen's Club",
-      "fetched_at": 1797393852,
+      "fetched_at": 1798276263,
       "raw": {
         "main": 6.1,
         "extra": null,
@@ -1020172,7 +1020174,7 @@
       "complete": 6.8,
       "avg": 3.5,
       "match": "Neodash",
-      "fetched_at": 1797393874,
+      "fetched_at": 1798276278,
       "raw": {
         "main": 1.6,
         "extra": null,
@@ -1020332,7 +1020334,7 @@
       "complete": 1.0,
       "avg": 1.0,
       "match": "Boodunnit",
-      "fetched_at": 1797393869,
+      "fetched_at": 1798276274,
       "raw": {
         "main": 0.8,
         "extra": null,
@@ -1021914,7 +1021916,7 @@
       "complete": 37.9,
       "avg": 25.0,
       "match": "Re: LieF - Shin'ainaru Anata e",
-      "fetched_at": 1797393743,
+      "fetched_at": 1798276152,
       "raw": {
         "main": null,
         "extra": null,
@@ -1022664,7 +1022666,7 @@
       "complete": 7.4,
       "avg": 6.0,
       "match": "Sheep Love",
-      "fetched_at": 1797393805,
+      "fetched_at": 1798276217,
       "raw": {
         "main": null,
         "extra": null,
@@ -1023635,7 +1023637,7 @@
       "complete": 51.9,
       "avg": 36.5,
       "match": "Goblin Stone",
-      "fetched_at": 1797393771,
+      "fetched_at": 1798276185,
       "raw": {
         "main": 23.5,
         "extra": null,
@@ -1024879,7 +1024881,7 @@
       "complete": 12.6,
       "avg": 9.2,
       "match": "KeepUp Survival",
-      "fetched_at": 1797393775,
+      "fetched_at": 1798276192,
       "raw": {
         "main": 6.5,
         "extra": null,
@@ -1026359,7 +1026361,7 @@
       "complete": 5.0,
       "avg": 4.0,
       "match": "Woman's Prison",
-      "fetched_at": 1797393865,
+      "fetched_at": 1798276272,
       "raw": {
         "main": null,
         "extra": null,
@@ -1026730,7 +1026732,7 @@
       "complete": 8.6,
       "avg": 4.4,
       "match": "Living Together with Fox Demon",
-      "fetched_at": 1797393752,
+      "fetched_at": 1798276168,
       "raw": {
         "main": 2.0,
         "extra": null,
@@ -1028614,7 +1028616,7 @@
       "complete": 0.9,
       "avg": 0.9,
       "match": "Press Ctrl",
-      "fetched_at": 1797393837,
+      "fetched_at": 1798276247,
       "raw": {
         "main": 0.8,
         "extra": null,
@@ -1032958,7 +1032960,7 @@
       "complete": 6.1,
       "avg": 4.4,
       "match": "The Fermi Paradox",
-      "fetched_at": 1797834613,
+      "fetched_at": 1798276146,
       "raw": {
         "main": 3.1,
         "extra": null,
@@ -1032968,7 +1032970,7 @@
         "extra",
         "complete"
       ],
-      "n_comp": 14
+      "n_comp": 13
     },
     "1543210": {
       "main": 0.5,
@@ -1034274,7 +1034276,7 @@
       "complete": 43.0,
       "avg": 44.2,
       "match": "Pixel Art Coloring Book",
-      "fetched_at": 1797834610,
+      "fetched_at": 1798276143,
       "raw": {
         "main": 36.6,
         "extra": null,
@@ -1036614,7 +1036616,7 @@
       "complete": 54.7,
       "avg": 35.4,
       "match": "9th Dawn Remake",
-      "fetched_at": 1797393870,
+      "fetched_at": 1798276273,
       "raw": {
         "main": null,
         "extra": 31.1,
@@ -1037393,7 +1037395,7 @@
       "complete": 71.7,
       "avg": 50.3,
       "match": "Pray Game",
-      "fetched_at": 1797393817,
+      "fetched_at": 1798276224,
       "raw": {
         "main": null,
         "extra": 51.0,
@@ -1037789,7 +1037791,7 @@
       "complete": 24.2,
       "avg": 18.1,
       "match": "Deepest Chamber",
-      "fetched_at": 1797393857,
+      "fetched_at": 1798276264,
       "raw": {
         "main": 13.2,
         "extra": 17.0,
@@ -1039335,7 +1039337,7 @@
       "complete": 6.8,
       "avg": 5.3,
       "match": "Pocket Bravery",
-      "fetched_at": 1797393788,
+      "fetched_at": 1798276202,
       "raw": {
         "main": null,
         "extra": 5.1,
@@ -1040486,7 +1040488,7 @@
       "complete": 51.9,
       "avg": 36.5,
       "match": "Project MIKHAIL: A Muv-Luv War Story",
-      "fetched_at": 1797393781,
+      "fetched_at": 1798276200,
       "raw": {
         "main": 23.5,
         "extra": null,
@@ -1040969,7 +1040971,7 @@
       "complete": 32.4,
       "avg": 22.6,
       "match": "MECHANICA: A Ballad of the Rabbit and Mercury",
-      "fetched_at": 1797393746,
+      "fetched_at": 1798276157,
       "raw": {
         "main": null,
         "extra": 21.4,
@@ -1044092,7 +1044094,7 @@
       "complete": 4.6,
       "avg": 3.8,
       "match": "Island Farmer - Jigsaw Puzzle",
-      "fetched_at": 1797393863,
+      "fetched_at": 1798276267,
       "raw": {
         "main": 2.9,
         "extra": null,
@@ -1045592,7 +1045594,7 @@
       "complete": 73.0,
       "avg": 43.8,
       "match": "Sword Art Online: Last Recollection",
-      "fetched_at": 1797393910,
+      "fetched_at": 1798276314,
       "raw": {
         "main": 28.1,
         "extra": 30.3,
@@ -1047752,7 +1047754,7 @@
       "complete": 0.5,
       "avg": 0.5,
       "match": "Phantom Tentacle",
-      "fetched_at": 1797393809,
+      "fetched_at": 1798276226,
       "raw": {
         "main": 0.4,
         "extra": null,
@@ -1049617,7 +1049619,7 @@
       "complete": 0.1,
       "avg": 0.1,
       "match": "Almost Home Now",
-      "fetched_at": 1797393769,
+      "fetched_at": 1798276180,
       "raw": {
         "main": 0.1,
         "extra": 0.1,
@@ -1050477,7 +1050479,7 @@
       "complete": 0.4,
       "avg": 0.4,
       "match": "Sakura Hime 3",
-      "fetched_at": 1797393859,
+      "fetched_at": 1798276265,
       "raw": {
         "main": 0.4,
         "extra": null,
@@ -1050799,7 +1050801,7 @@
       "complete": 0.4,
       "avg": 0.3,
       "match": "Just A Humble Swordsmith",
-      "fetched_at": 1797393844,
+      "fetched_at": 1798276254,
       "raw": {
         "main": null,
         "extra": 0.2,
@@ -1051008,7 +1051010,7 @@
       "complete": 5.8,
       "avg": 4.6,
       "match": "Parasitic Evil",
-      "fetched_at": 1797393798,
+      "fetched_at": 1798276211,
       "raw": {
         "main": null,
         "extra": 4.4,
@@ -1053398,7 +1053400,7 @@
       "complete": 0.5,
       "avg": 0.4,
       "match": "Siren Head: The Siren's Forest",
-      "fetched_at": 1797393912,
+      "fetched_at": 1798276315,
       "raw": {
         "main": 0.4,
         "extra": 0.4,
@@ -1054319,11 +1054321,11 @@
     },
     "1431230": {
       "main": 9.5,
-      "extra": 12.7,
+      "extra": 12.6,
       "complete": 11.0,
-      "avg": 11.1,
+      "avg": 11.0,
       "match": "Gods of Sand",
-      "fetched_at": 1797393774,
+      "fetched_at": 1798276187,
       "raw": {
         "main": 9.5,
         "extra": null,
@@ -1054332,7 +1054334,7 @@
       "est": [
         "extra"
       ],
-      "n_comp": 5
+      "n_comp": 6
     },
     "1431240": {
       "main": null,
@@ -1061284,7 +1061286,7 @@
       "complete": 1.3,
       "avg": 1.2,
       "match": "Hentai Furry 2",
-      "fetched_at": 1797393751,
+      "fetched_at": 1798276162,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -1062352,7 +1062354,7 @@
       "complete": 2.5,
       "avg": 2.2,
       "match": "Hentai Beach",
-      "fetched_at": 1797393790,
+      "fetched_at": 1798276205,
       "raw": {
         "main": 1.8,
         "extra": null,
@@ -1063260,18 +1063262,19 @@
       "n_comp": 2
     },
     "1450120": {
-      "main": 16.0,
-      "extra": 18.9,
-      "complete": 19.5,
-      "avg": 18.1,
-      "match": "Dragon Slayer: The Legend of Heroes",
-      "fetched_at": 1797393902,
+      "main": 58.6,
+      "extra": 78.1,
+      "complete": 108.3,
+      "avg": 81.7,
+      "match": "The Legend of Heroes: Trails of Cold Steel",
+      "fetched_at": 1798276307,
       "raw": {
-        "main": 16.0,
-        "extra": 18.9,
-        "complete": 19.5
+        "main": 58.6,
+        "extra": 78.1,
+        "complete": 108.3
       },
-      "n_comp": 42
+      "n_comp": 2054,
+      "comp_grew": true
     },
     "1450150": {
       "main": null,
@@ -1064391,7 +1064394,7 @@
       "complete": 8.0,
       "avg": 6.5,
       "match": "Underground Garage",
-      "fetched_at": 1797393783,
+      "fetched_at": 1798276191,
       "raw": {
         "main": null,
         "extra": null,
@@ -1065900,7 +1065903,7 @@
       "complete": 4.5,
       "avg": 3.6,
       "match": "Pumping Simulator",
-      "fetched_at": 1797393864,
+      "fetched_at": 1798276270,
       "raw": {
         "main": null,
         "extra": null,
@@ -1066192,7 +1066195,7 @@
       "complete": 13.1,
       "avg": 7.8,
       "match": "Plunder Panic",
-      "fetched_at": 1797393813,
+      "fetched_at": 1798276236,
       "raw": {
         "main": null,
         "extra": 5.7,
@@ -1069417,7 +1069420,7 @@
       "complete": 12.1,
       "avg": 9.3,
       "match": "Last Embryo: Either of Brave to Story",
-      "fetched_at": 1797393835,
+      "fetched_at": 1798276249,
       "raw": {
         "main": 7.2,
         "extra": 8.5,
@@ -1071280,7 +1071283,7 @@
       "complete": 12.4,
       "avg": 8.9,
       "match": "Devil Girl",
-      "fetched_at": 1797393791,
+      "fetched_at": 1798276210,
       "raw": {
         "main": null,
         "extra": null,
@@ -1072864,7 +1072867,7 @@
       "complete": 3.2,
       "avg": 2.0,
       "match": "Atopes",
-      "fetched_at": 1797393803,
+      "fetched_at": 1798276212,
       "raw": {
         "main": 0.4,
         "extra": 2.4,
@@ -1073846,7 +1073849,7 @@
       "complete": 4.0,
       "avg": 3.1,
       "match": "ROG CITADEL XV",
-      "fetched_at": 1797393815,
+      "fetched_at": 1798276241,
       "raw": {
         "main": null,
         "extra": 3.0,
@@ -1074089,7 +1074092,7 @@
       "complete": 41.0,
       "avg": 17.5,
       "match": "Reality Break",
-      "fetched_at": 1797393792,
+      "fetched_at": 1798276184,
       "raw": {
         "main": 5.0,
         "extra": null,
@@ -1074679,7 +1074682,7 @@
       "complete": 40.0,
       "avg": 21.5,
       "match": "Horse Tales: Emerald Valley Ranch",
-      "fetched_at": 1797393892,
+      "fetched_at": 1798276299,
       "raw": {
         "main": 5.0,
         "extra": 19.6,
@@ -1075295,7 +1075298,7 @@
       "complete": 30.3,
       "avg": 19.1,
       "match": "Rugby 22",
-      "fetched_at": 1797393877,
+      "fetched_at": 1798276281,
       "raw": {
         "main": 7.0,
         "extra": 20.0,
@@ -1079304,7 +1079307,7 @@
       "complete": 16.2,
       "avg": 11.8,
       "match": "The Use of Life",
-      "fetched_at": 1797393755,
+      "fetched_at": 1798276163,
       "raw": {
         "main": 8.3,
         "extra": null,
@@ -1083018,7 +1083021,7 @@
       "complete": 1.4,
       "avg": 1.0,
       "match": "Til Nord",
-      "fetched_at": 1797393822,
+      "fetched_at": 1798276238,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -1085256,7 +1085259,7 @@
       "complete": 56.8,
       "avg": 32.4,
       "match": "Rogue Voltage",
-      "fetched_at": 1797393807,
+      "fetched_at": 1798276225,
       "raw": {
         "main": 3.0,
         "extra": 37.5,
@@ -1086884,7 +1086887,7 @@
       "complete": 2.6,
       "avg": 1.9,
       "match": "Charge! Tank Squad",
-      "fetched_at": 1797834611,
+      "fetched_at": 1798276144,
       "raw": {
         "main": 1.3,
         "extra": null,
@@ -1088218,7 +1088221,7 @@
       "complete": 55.1,
       "avg": 38.4,
       "match": "Caravaneer 2",
-      "fetched_at": 1797393867,
+      "fetched_at": 1798276268,
       "raw": {
         "main": null,
         "extra": 36.4,
@@ -1089911,7 +1089914,7 @@
       "complete": 17.1,
       "avg": 10.8,
       "match": "Paper Planet",
-      "fetched_at": 1797393868,
+      "fetched_at": 1798276274,
       "raw": {
         "main": 3.2,
         "extra": 12.0,
@@ -1090480,7 +1090483,7 @@
       "complete": 1.1,
       "avg": 0.9,
       "match": "Waifu Secret",
-      "fetched_at": 1797393770,
+      "fetched_at": 1798276182,
       "raw": {
         "main": 0.7,
         "extra": null,
@@ -1090982,7 +1090985,7 @@
       "complete": 3.6,
       "avg": 2.8,
       "match": "Horror Squad",
-      "fetched_at": 1797393800,
+      "fetched_at": 1798276222,
       "raw": {
         "main": null,
         "extra": 2.6,
@@ -1094183,7 +1094186,7 @@
       "complete": 1.4,
       "avg": 0.8,
       "match": "Fungiman",
-      "fetched_at": 1797393878,
+      "fetched_at": 1798276280,
       "raw": {
         "main": null,
         "extra": 0.6,
@@ -1098502,7 +1098505,7 @@
       "complete": 8.2,
       "avg": 6.0,
       "match": "Transience",
-      "fetched_at": 1797393764,
+      "fetched_at": 1798276176,
       "raw": {
         "main": 4.2,
         "extra": null,
@@ -1099245,7 +1099248,7 @@
       "complete": 11.3,
       "avg": 8.3,
       "match": "Kādomon: Hyper Auto Battlers",
-      "fetched_at": 1797393839,
+      "fetched_at": 1798276250,
       "raw": {
         "main": 5.8,
         "extra": null,
@@ -1099707,7 +1099710,7 @@
       "complete": 28.6,
       "avg": 15.5,
       "match": "Lust Academy - Season 2",
-      "fetched_at": 1797393796,
+      "fetched_at": 1798276214,
       "raw": {
         "main": 7.7,
         "extra": null,
@@ -1102411,7 +1102414,7 @@
       "complete": 40.0,
       "avg": 24.4,
       "match": "Lakeview Cabin 2",
-      "fetched_at": 1797393848,
+      "fetched_at": 1798276258,
       "raw": {
         "main": 14.2,
         "extra": null,
@@ -1102892,7 +1102895,7 @@
       "complete": 0.7,
       "avg": 0.6,
       "match": "Accident: The Pilot",
-      "fetched_at": 1797393760,
+      "fetched_at": 1798276173,
       "raw": {
         "main": null,
         "extra": null,
@@ -1106045,12 +1106048,12 @@
       "attempts": 6
     },
     "1299170": {
-      "main": 42.0,
+      "main": 41.9,
       "extra": 75.8,
-      "complete": 124.5,
+      "complete": 124.8,
       "avg": 80.8,
       "match": "Ova Magica",
-      "fetched_at": 1797393795,
+      "fetched_at": 1798276203,
       "raw": {
         "main": null,
         "extra": 75.8,
@@ -1106166,7 +1106169,7 @@
       "complete": 38.8,
       "avg": 27.0,
       "match": "Understand",
-      "fetched_at": 1797393758,
+      "fetched_at": 1798276164,
       "raw": {
         "main": null,
         "extra": 25.6,
@@ -1106285,7 +1106288,7 @@
       "complete": 22.8,
       "avg": 16.9,
       "match": "Fabled Lands",
-      "fetched_at": 1797393866,
+      "fetched_at": 1798276271,
       "raw": {
         "main": 12.0,
         "extra": 16.0,
@@ -1107386,7 +1107389,7 @@
       "complete": 3.4,
       "avg": 2.0,
       "match": "Cross Princess",
-      "fetched_at": 1797393740,
+      "fetched_at": 1798276150,
       "raw": {
         "main": 1.1,
         "extra": null,
@@ -1111678,7 +1111681,7 @@
       "complete": 8.6,
       "avg": 7.0,
       "match": "Handy Harry's Haunted House Services",
-      "fetched_at": 1797393779,
+      "fetched_at": 1798276204,
       "raw": {
         "main": null,
         "extra": null,
@@ -1113238,7 +1113241,7 @@
       "complete": 3.3,
       "avg": 3.2,
       "match": "Aristocunts",
-      "fetched_at": 1797393772,
+      "fetched_at": 1798276155,
       "raw": {
         "main": 2.7,
         "extra": null,
@@ -1113561,10 +1113564,10 @@
     "1315320": {
       "main": 29.9,
       "extra": 30.0,
-      "complete": 45.4,
+      "complete": 45.5,
       "avg": 35.1,
       "match": "The Necromancer's Tale",
-      "fetched_at": 1797834608,
+      "fetched_at": 1798276142,
       "raw": {
         "main": 29.9,
         "extra": 30.0,
@@ -1115833,7 +1115836,7 @@
       "complete": 4.1,
       "avg": 2.5,
       "match": "Tsugunohi",
-      "fetched_at": 1797393845,
+      "fetched_at": 1798276253,
       "raw": {
         "main": 1.5,
         "extra": null,
@@ -1116268,7 +1116271,7 @@
       "complete": 17.0,
       "avg": 14.2,
       "match": "Scrapnaut",
-      "fetched_at": 1797393754,
+      "fetched_at": 1798276171,
       "raw": {
         "main": 11.0,
         "extra": null,
@@ -1117526,7 +1117529,7 @@
       "complete": 27.0,
       "avg": 19.7,
       "match": "Quantum Protocol",
-      "fetched_at": 1797393811,
+      "fetched_at": 1798276229,
       "raw": {
         "main": 13.1,
         "extra": 19.0,
@@ -1118145,7 +1118148,7 @@
       "complete": 2.2,
       "avg": 1.6,
       "match": "Karting",
-      "fetched_at": 1797393840,
+      "fetched_at": 1798276252,
       "raw": {
         "main": 1.1,
         "extra": null,
@@ -1118415,7 +1118418,7 @@
       "complete": 155.2,
       "avg": 90.4,
       "match": "Taimanin Collection: Battle Arena",
-      "fetched_at": 1797393756,
+      "fetched_at": 1798276170,
       "raw": {
         "main": null,
         "extra": null,
@@ -1122981,7 +1122984,7 @@
       "complete": 4.2,
       "avg": 2.6,
       "match": "Dinosaur Fossil Hunter: Prologue",
-      "fetched_at": 1797393799,
+      "fetched_at": 1798276216,
       "raw": {
         "main": 1.6,
         "extra": null,
@@ -1123281,7 +1123284,7 @@
       "complete": 2.0,
       "avg": 1.4,
       "match": "Sherwood Extreme",
-      "fetched_at": 1797393878,
+      "fetched_at": 1798276282,
       "raw": {
         "main": 0.8,
         "extra": 1.5,
@@ -1124155,11 +1124158,11 @@
     },
     "1341490": {
       "main": 5.6,
-      "extra": 7.5,
+      "extra": 7.4,
       "complete": 10.9,
       "avg": 8.0,
       "match": "Hellsweeper VR",
-      "fetched_at": 1797393827,
+      "fetched_at": 1798276239,
       "raw": {
         "main": 5.6,
         "extra": null,
@@ -1127871,10 +1127874,10 @@
     "1348390": {
       "main": 15.7,
       "extra": 22.8,
-      "complete": 34.7,
+      "complete": 34.6,
       "avg": 24.4,
       "match": "I am an Air Traffic Controller 4",
-      "fetched_at": 1797393855,
+      "fetched_at": 1798276259,
       "raw": {
         "main": 15.7,
         "extra": null,
@@ -1128346,7 +1128349,7 @@
       "complete": 4.3,
       "avg": 3.9,
       "match": "DPS IDLE",
-      "fetched_at": 1797393768,
+      "fetched_at": 1798276179,
       "raw": {
         "main": 3.2,
         "extra": null,
@@ -1128355,7 +1128358,7 @@
       "est": [
         "extra"
       ],
-      "n_comp": 56
+      "n_comp": 57
     },
     "1349600": {
       "main": null,
@@ -1134586,7 +1134589,7 @@
       "complete": 17.2,
       "avg": 10.3,
       "match": "Siege Survival: Gloria Victis Prologue",
-      "fetched_at": 1797393737,
+      "fetched_at": 1798276148,
       "raw": {
         "main": 1.5,
         "extra": 12.1,
@@ -1135301,7 +1135304,7 @@
       "complete": 0.7,
       "avg": 0.6,
       "match": "THE IMPOSSIBLE",
-      "fetched_at": 1797393849,
+      "fetched_at": 1798276255,
       "raw": {
         "main": 0.5,
         "extra": null,
@@ -1135332,7 +1135335,7 @@
       "complete": 42.7,
       "avg": 29.8,
       "match": "Farworld Pioneers",
-      "fetched_at": 1797393801,
+      "fetched_at": 1798276215,
       "raw": {
         "main": null,
         "extra": 28.2,
@@ -1138408,7 +1138411,7 @@
       "complete": 2.8,
       "avg": 2.3,
       "match": "Apex Aim Trainer",
-      "fetched_at": 1797393804,
+      "fetched_at": 1798276227,
       "raw": {
         "main": null,
         "extra": null,
@@ -1138846,10 +1138849,10 @@
     "1189290": {
       "main": 50.0,
       "extra": 100.8,
-      "complete": 165.6,
-      "avg": 105.5,
+      "complete": 166.0,
+      "avg": 105.6,
       "match": "The Black Grimoire: Cursebreaker",
-      "fetched_at": 1797834612,
+      "fetched_at": 1798276145,
       "raw": {
         "main": 50.0,
         "extra": 100.8,
@@ -1140450,7 +1140453,7 @@
       "complete": 0.5,
       "avg": 0.5,
       "match": "ANIME REDEMPTION",
-      "fetched_at": 1797393825,
+      "fetched_at": 1798276244,
       "raw": {
         "main": 0.4,
         "extra": null,
@@ -1144400,7 +1144403,7 @@
       "complete": 213.6,
       "avg": 138.5,
       "match": "Strategic Mind: Blitzkrieg",
-      "fetched_at": 1797393876,
+      "fetched_at": 1798276279,
       "raw": {
         "main": null,
         "extra": 130.0,
@@ -1210157,7 +1210160,7 @@
       "complete": 0.8,
       "avg": 0.6,
       "match": "6.0",
-      "fetched_at": 1797393872,
+      "fetched_at": 1798276277,
       "raw": {
         "main": null,
         "extra": null,
@@ -1307042,7 +1307045,7 @@
       "complete": 1.0,
       "avg": 1.1,
       "match": "03.04",
-      "fetched_at": 1797393879,
+      "fetched_at": 1798276283,
       "raw": {
         "main": 1.0,
         "extra": null,
@@ -1385255,7 +1385258,7 @@
       "complete": 5.9,
       "avg": 4.3,
       "match": "Spike Volleyball",
-      "fetched_at": 1797393777,
+      "fetched_at": 1798276188,
       "raw": {
         "main": 3.0,
         "extra": null,
@@ -1531899,13 +1531902,14 @@
       "complete": 23.0,
       "avg": 15.1,
       "match": "Portal 2",
-      "fetched_at": 1797393899,
+      "fetched_at": 1798276306,
       "raw": {
         "main": 8.6,
         "extra": 13.8,
         "complete": 23.0
       },
-      "n_comp": 40559
+      "n_comp": 40741,
+      "comp_grew": true
     },
     "104900": {
       "main": 3.7,
@@ -1580669,7 +1580673,7 @@
       "complete": 22.1,
       "avg": 14.0,
       "match": "Serious Sam HD: The Second Encounter",
-      "fetched_at": 1797834931,
+      "fetched_at": 1798276297,
       "raw": {
         "main": 7.5,
         "extra": 12.4,
@@ -1783607,13 +1783611,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393887,
+      "fetched_at": 1798276291,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 7
+      "attempts": 8
     },
     "2804550": {
       "main": null,
@@ -1800642,7 +1800646,7 @@
       "complete": 9.8,
       "avg": 7.2,
       "match": "Forest Escape: Last Train",
-      "fetched_at": 1797393842,
+      "fetched_at": 1798276220,
       "raw": {
         "main": 5.0,
         "extra": null,
@@ -1810763,7 +1810767,7 @@
       "complete": 36.0,
       "avg": 20.2,
       "match": "Fogpiercer",
-      "fetched_at": 1797393907,
+      "fetched_at": 1798276309,
       "raw": {
         "main": 5.1,
         "extra": 19.6,
@@ -1821813,7 +1821817,7 @@
       "complete": 15.1,
       "avg": 9.7,
       "match": "Kinny and the Cosmic Cauldron",
-      "fetched_at": 1797393829,
+      "fetched_at": 1798276208,
       "raw": {
         "main": 3.3,
         "extra": 10.6,
@@ -1835472,13 +1835476,13 @@
       "complete": 13.2,
       "avg": 8.7,
       "match": "Cleaning Up The Puzzle Gallery",
-      "fetched_at": 1797393905,
+      "fetched_at": 1798276301,
       "raw": {
         "main": 4.6,
         "extra": 8.2,
         "complete": 13.2
       },
-      "n_comp": 23
+      "n_comp": 24
     },
     "4939240": {
       "main": null,
@@ -1889640,13 +1889644,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393884,
+      "fetched_at": 1798276285,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 15
+      "attempts": 16
     },
     "4138930": {
       "main": null,
@@ -1901105,7 +1901109,7 @@
       "complete": 12.6,
       "avg": 10.7,
       "match": "Rivage",
-      "fetched_at": 1797393911,
+      "fetched_at": 1798276308,
       "raw": {
         "main": 9.1,
         "extra": 10.5,
@@ -1902402,7 +1902406,7 @@
       "complete": 13.7,
       "avg": 12.2,
       "match": "It's Fine",
-      "fetched_at": 1797393908,
+      "fetched_at": 1798276310,
       "raw": {
         "main": 11.1,
         "extra": 11.7,
@@ -1905515,7 +1905519,7 @@
       "complete": 35.2,
       "avg": 20.4,
       "match": "Air",
-      "fetched_at": 1797834930,
+      "fetched_at": 1798276296,
       "raw": {
         "main": 8.9,
         "extra": 17.1,
@@ -1942833,13 +1942837,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393882,
+      "fetched_at": 1798276287,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 8
+      "attempts": 9
     },
     "4237330": {
       "main": null,
@@ -1966616,11 +1966620,11 @@
     },
     "3144010": {
       "main": 8.0,
-      "extra": 11.6,
+      "extra": 11.5,
       "complete": 16.8,
       "avg": 12.1,
       "match": "Usagi Shima",
-      "fetched_at": 1797393860,
+      "fetched_at": 1798276243,
       "raw": {
         "main": null,
         "extra": null,
@@ -1978232,14 +1978236,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393883,
+      "fetched_at": 1798276286,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 10
+      "attempts": 11
     },
     "1686230": {
       "main": null,
@@ -1980116,17 +1980120,17 @@
     },
     "3758950": {
       "main": 7.2,
-      "extra": 7.7,
+      "extra": 8.3,
       "complete": 8.3,
-      "avg": 7.7,
+      "avg": 7.9,
       "match": "Death at Fleming Manor",
-      "fetched_at": 1797393757,
+      "fetched_at": 1798276300,
       "raw": {
         "main": 7.2,
-        "extra": 7.7,
+        "extra": 8.3,
         "complete": 8.3
       },
-      "n_comp": 10
+      "n_comp": 12
     },
     "3873120": {
       "main": null,
@@ -1985093,14 +1985097,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393889,
+      "fetched_at": 1798276292,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 8
+      "attempts": 9
     },
     "4363370": {
       "main": null,
@@ -2007395,7 +2007399,7 @@
       "complete": 5.8,
       "avg": 5.3,
       "match": "Apotheosis Engine",
-      "fetched_at": 1797393836,
+      "fetched_at": 1798276234,
       "raw": {
         "main": null,
         "extra": 5.6,
@@ -2014229,7 +2014233,7 @@
       "complete": 3.9,
       "avg": 2.9,
       "match": "Drawquarium",
-      "fetched_at": 1797834609,
+      "fetched_at": 1798276141,
       "raw": {
         "main": 2.0,
         "extra": null,
@@ -2032662,13 +2032666,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797393888,
+      "fetched_at": 1798276290,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 8
+      "attempts": 9
     },
     "4672980": {
       "main": null,
@@ -2063664,13 +2063668,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797834696,
+      "fetched_at": 1798276284,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 8
+      "attempts": 9
     },
     "4934470": {
       "main": 12.3,
@@ -2065000,13 +2065004,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1797834697,
+      "fetched_at": 1798276284,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 8
+      "attempts": 9
     },
     "4517570": {
       "main": null,
@@ -2107668,13 +2107672,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253468,
+      "fetched_at": 1798276488,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "3842330": {
       "main": null,
@@ -2107682,13 +2107686,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253469,
+      "fetched_at": 1798276489,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4090990": {
       "main": null,
@@ -2107696,13 +2107700,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253470,
+      "fetched_at": 1798276490,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4093030": {
       "main": null,
@@ -2107710,13 +2107714,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253471,
+      "fetched_at": 1798276491,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4172060": {
       "main": 6.2,
@@ -2107741,15 +2107745,15 @@
       "extra": null,
       "complete": null,
       "avg": null,
-      "match": null,
-      "fetched_at": 1798253471,
+      "match": "Nurtale Nesche",
+      "fetched_at": 1798276492,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 5
+      "attempts": 6
     },
     "4621840": {
       "main": null,
@@ -2107757,13 +2107761,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253472,
+      "fetched_at": 1798276493,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4644550": {
       "main": null,
@@ -2107771,13 +2107775,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253474,
+      "fetched_at": 1798276494,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4663870": {
       "main": null,
@@ -2107785,13 +2107789,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253474,
+      "fetched_at": 1798276495,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4732750": {
       "main": null,
@@ -2107799,13 +2107803,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253475,
+      "fetched_at": 1798276496,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4741510": {
       "main": null,
@@ -2107813,28 +2107817,28 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253476,
+      "fetched_at": 1798276498,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4931140": {
       "main": null,
       "extra": null,
       "complete": null,
       "avg": null,
-      "match": "Into the deep",
-      "fetched_at": 1798253478,
+      "match": "Into the Deep Web",
+      "fetched_at": 1798276499,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 1,
-      "attempts": 5
+      "attempts": 6
     },
     "4931980": {
       "main": null,
@@ -2107842,13 +2107846,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253479,
+      "fetched_at": 1798276500,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4945920": {
       "main": null,
@@ -2107856,13 +2107860,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253481,
+      "fetched_at": 1798276502,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "4979060": {
       "main": null,
@@ -2107870,13 +2107874,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253482,
+      "fetched_at": 1798276504,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5039610": {
       "main": null,
@@ -2107884,13 +2107888,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253483,
+      "fetched_at": 1798276505,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5064830": {
       "main": null,
@@ -2107898,13 +2107902,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253484,
+      "fetched_at": 1798276506,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5065660": {
       "main": null,
@@ -2107912,13 +2107916,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253486,
+      "fetched_at": 1798276508,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5218030": {
       "main": null,
@@ -2107926,13 +2107930,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253487,
+      "fetched_at": 1798276509,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5318440": {
       "main": null,
@@ -2107940,13 +2107944,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253488,
+      "fetched_at": 1798276510,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5319540": {
       "main": null,
@@ -2107954,13 +2107958,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253489,
+      "fetched_at": 1798276511,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5407410": {
       "main": 2.0,
@@ -2108000,13 +2108004,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253490,
+      "fetched_at": 1798276512,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5442270": {
       "main": null,
@@ -2108014,13 +2108018,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253492,
+      "fetched_at": 1798276514,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5496760": {
       "main": null,
@@ -2108028,13 +2108032,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253493,
+      "fetched_at": 1798276515,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5498290": {
       "main": null,
@@ -2108042,13 +2108046,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253493,
+      "fetched_at": 1798276516,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5499710": {
       "main": null,
@@ -2108056,13 +2108060,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253494,
+      "fetched_at": 1798276517,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5509280": {
       "main": null,
@@ -2108070,13 +2108074,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253495,
+      "fetched_at": 1798276517,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5526900": {
       "main": null,
@@ -2108084,13 +2108088,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253496,
+      "fetched_at": 1798276518,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5528380": {
       "main": null,
@@ -2108098,13 +2108102,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253497,
+      "fetched_at": 1798276519,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5534010": {
       "main": null,
@@ -2108112,13 +2108116,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253498,
+      "fetched_at": 1798276520,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5570220": {
       "main": null,
@@ -2108126,13 +2108130,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253499,
+      "fetched_at": 1798276522,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5608930": {
       "main": null,
@@ -2108140,13 +2108144,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253500,
+      "fetched_at": 1798276523,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5659450": {
       "main": null,
@@ -2108154,13 +2108158,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253501,
+      "fetched_at": 1798276523,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5660860": {
       "main": null,
@@ -2108168,13 +2108172,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253502,
+      "fetched_at": 1798276524,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5662490": {
       "main": null,
@@ -2108182,13 +2108186,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253503,
+      "fetched_at": 1798276525,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5663770": {
       "main": null,
@@ -2108196,13 +2108200,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253504,
+      "fetched_at": 1798276526,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5664190": {
       "main": null,
@@ -2108210,13 +2108214,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253504,
+      "fetched_at": 1798276527,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5664210": {
       "main": null,
@@ -2108224,13 +2108228,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253505,
+      "fetched_at": 1798276528,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5684340": {
       "main": null,
@@ -2108238,13 +2108242,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253506,
+      "fetched_at": 1798276529,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5694250": {
       "main": null,
@@ -2108252,13 +2108256,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253507,
+      "fetched_at": 1798276530,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5694260": {
       "main": null,
@@ -2108266,13 +2108270,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253509,
+      "fetched_at": 1798276532,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5694270": {
       "main": null,
@@ -2108280,13 +2108284,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253510,
+      "fetched_at": 1798276534,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5715200": {
       "main": null,
@@ -2108294,13 +2108298,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253511,
+      "fetched_at": 1798276535,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5715780": {
       "main": null,
@@ -2108308,13 +2108312,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253512,
+      "fetched_at": 1798276536,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5718250": {
       "main": null,
@@ -2108322,13 +2108326,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253513,
+      "fetched_at": 1798276537,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5736020": {
       "main": null,
@@ -2108336,13 +2108340,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253514,
+      "fetched_at": 1798276538,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "5740470": {
       "main": null,
@@ -2108350,13 +2108354,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253515,
+      "fetched_at": 1798276539,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 5
+      "attempts": 6
     },
     "1361330": {
       "main": null,
@@ -2108364,13 +2108368,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253386,
+      "fetched_at": 1798276393,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "2810300": {
       "main": null,
@@ -2108378,13 +2108382,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253387,
+      "fetched_at": 1798276393,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "2955110": {
       "main": null,
@@ -2108392,13 +2108396,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253388,
+      "fetched_at": 1798276394,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "2955170": {
       "main": null,
@@ -2108406,13 +2108410,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253389,
+      "fetched_at": 1798276396,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "3102530": {
       "main": null,
@@ -2108420,13 +2108424,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253390,
+      "fetched_at": 1798276397,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "3182410": {
       "main": null,
@@ -2108434,13 +2108438,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253390,
+      "fetched_at": 1798276398,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "3584880": {
       "main": null,
@@ -2108448,13 +2108452,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253392,
+      "fetched_at": 1798276400,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "3660780": {
       "main": null,
@@ -2108462,13 +2108466,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253393,
+      "fetched_at": 1798276401,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4136870": {
       "main": null,
@@ -2108476,13 +2108480,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253393,
+      "fetched_at": 1798276401,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4258170": {
       "main": null,
@@ -2108490,13 +2108494,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253394,
+      "fetched_at": 1798276402,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4526540": {
       "main": null,
@@ -2108504,13 +2108508,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253396,
+      "fetched_at": 1798276404,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4651180": {
       "main": null,
@@ -2108518,13 +2108522,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253396,
+      "fetched_at": 1798276405,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4669140": {
       "main": null,
@@ -2108532,13 +2108536,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253397,
+      "fetched_at": 1798276406,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4733950": {
       "main": null,
@@ -2108546,13 +2108550,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253398,
+      "fetched_at": 1798276406,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4752680": {
       "main": null,
@@ -2108560,13 +2108564,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253399,
+      "fetched_at": 1798276407,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4758540": {
       "main": null,
@@ -2108574,13 +2108578,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253400,
+      "fetched_at": 1798276409,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "4954080": {
       "main": null,
@@ -2108588,13 +2108592,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253401,
+      "fetched_at": 1798276410,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5046600": {
       "main": null,
@@ -2108602,13 +2108606,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253401,
+      "fetched_at": 1798276411,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5070900": {
       "main": 1.9,
@@ -2108634,13 +2108638,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253402,
+      "fetched_at": 1798276412,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5106740": {
       "main": null,
@@ -2108648,13 +2108652,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253403,
+      "fetched_at": 1798276412,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5108340": {
       "main": null,
@@ -2108662,13 +2108666,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253404,
+      "fetched_at": 1798276413,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5167820": {
       "main": null,
@@ -2108676,13 +2108680,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253404,
+      "fetched_at": 1798276414,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5207200": {
       "main": null,
@@ -2108690,13 +2108694,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253405,
+      "fetched_at": 1798276415,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5223110": {
       "main": null,
@@ -2108704,13 +2108708,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253406,
+      "fetched_at": 1798276416,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5246940": {
       "main": null,
@@ -2108718,13 +2108722,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253407,
+      "fetched_at": 1798276417,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5304560": {
       "main": null,
@@ -2108732,13 +2108736,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253408,
+      "fetched_at": 1798276419,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5330230": {
       "main": null,
@@ -2108746,13 +2108750,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253409,
+      "fetched_at": 1798276419,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5441140": {
       "main": null,
@@ -2108760,13 +2108764,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253410,
+      "fetched_at": 1798276420,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5444680": {
       "main": null,
@@ -2108774,13 +2108778,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253411,
+      "fetched_at": 1798276422,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5461100": {
       "main": null,
@@ -2108788,27 +2108792,31 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253412,
+      "fetched_at": 1798276423,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5469400": {
-      "main": null,
-      "extra": null,
-      "complete": null,
-      "avg": null,
-      "match": null,
-      "fetched_at": 1798253413,
+      "main": 0.9,
+      "extra": 1.2,
+      "complete": 1.5,
+      "avg": 1.2,
+      "match": "Night Stroll",
+      "fetched_at": 1798276424,
       "raw": {
         "main": null,
         "extra": null,
-        "complete": null
+        "complete": 1.5
       },
-      "attempts": 4
+      "est": [
+        "main",
+        "extra"
+      ],
+      "n_comp": 2
     },
     "5478940": {
       "main": null,
@@ -2108816,13 +2108824,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253413,
+      "fetched_at": 1798276425,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5489260": {
       "main": null,
@@ -2108830,13 +2108838,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253415,
+      "fetched_at": 1798276427,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5509360": {
       "main": null,
@@ -2108844,13 +2108852,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253416,
+      "fetched_at": 1798276428,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5528610": {
       "main": null,
@@ -2108858,13 +2108866,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253416,
+      "fetched_at": 1798276429,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5531680": {
       "main": null,
@@ -2108872,13 +2108880,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253417,
+      "fetched_at": 1798276430,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5535330": {
       "main": null,
@@ -2108886,13 +2108894,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253418,
+      "fetched_at": 1798276431,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5561590": {
       "main": null,
@@ -2108900,13 +2108908,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253419,
+      "fetched_at": 1798276432,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5562400": {
       "main": null,
@@ -2108914,13 +2108922,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253420,
+      "fetched_at": 1798276434,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5564120": {
       "main": null,
@@ -2108928,13 +2108936,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253422,
+      "fetched_at": 1798276435,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5577700": {
       "main": null,
@@ -2108942,13 +2108950,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253423,
+      "fetched_at": 1798276436,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5578110": {
       "main": null,
@@ -2108956,13 +2108964,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253424,
+      "fetched_at": 1798276437,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5588330": {
       "main": null,
@@ -2108970,13 +2108978,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253425,
+      "fetched_at": 1798276438,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5589530": {
       "main": null,
@@ -2108984,13 +2108992,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253426,
+      "fetched_at": 1798276440,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5590960": {
       "main": null,
@@ -2108998,13 +2109006,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253427,
+      "fetched_at": 1798276441,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5609820": {
       "main": null,
@@ -2109012,13 +2109020,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253429,
+      "fetched_at": 1798276443,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5617150": {
       "main": null,
@@ -2109026,13 +2109034,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253430,
+      "fetched_at": 1798276444,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5624770": {
       "main": null,
@@ -2109040,13 +2109048,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253431,
+      "fetched_at": 1798276446,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5628470": {
       "main": null,
@@ -2109054,13 +2109062,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253433,
+      "fetched_at": 1798276448,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5629680": {
       "main": null,
@@ -2109068,13 +2109076,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253434,
+      "fetched_at": 1798276449,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5630760": {
       "main": null,
@@ -2109082,13 +2109090,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253435,
+      "fetched_at": 1798276449,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5633860": {
       "main": null,
@@ -2109096,13 +2109104,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253437,
+      "fetched_at": 1798276451,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5647070": {
       "main": null,
@@ -2109110,13 +2109118,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253438,
+      "fetched_at": 1798276453,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5655910": {
       "main": null,
@@ -2109124,13 +2109132,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253439,
+      "fetched_at": 1798276454,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5656660": {
       "main": null,
@@ -2109138,13 +2109146,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253440,
+      "fetched_at": 1798276455,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5665000": {
       "main": null,
@@ -2109152,13 +2109160,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253442,
+      "fetched_at": 1798276456,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5669440": {
       "main": null,
@@ -2109166,13 +2109174,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253443,
+      "fetched_at": 1798276457,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5673080": {
       "main": null,
@@ -2109180,13 +2109188,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253443,
+      "fetched_at": 1798276458,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5677480": {
       "main": null,
@@ -2109194,13 +2109202,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253444,
+      "fetched_at": 1798276459,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5689190": {
       "main": null,
@@ -2109208,13 +2109216,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253445,
+      "fetched_at": 1798276460,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5689490": {
       "main": null,
@@ -2109222,13 +2109230,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253446,
+      "fetched_at": 1798276461,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5700270": {
       "main": null,
@@ -2109236,13 +2109244,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253447,
+      "fetched_at": 1798276462,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5736290": {
       "main": null,
@@ -2109250,13 +2109258,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253448,
+      "fetched_at": 1798276464,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5737360": {
       "main": null,
@@ -2109264,13 +2109272,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253450,
+      "fetched_at": 1798276466,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5744730": {
       "main": null,
@@ -2109278,13 +2109286,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253451,
+      "fetched_at": 1798276467,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5753010": {
       "main": null,
@@ -2109292,13 +2109300,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253452,
+      "fetched_at": 1798276468,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5762190": {
       "main": null,
@@ -2109306,13 +2109314,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253453,
+      "fetched_at": 1798276469,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5763220": {
       "main": null,
@@ -2109320,13 +2109328,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253454,
+      "fetched_at": 1798276470,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5763410": {
       "main": null,
@@ -2109334,13 +2109342,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253455,
+      "fetched_at": 1798276472,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5764990": {
       "main": null,
@@ -2109348,13 +2109356,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253456,
+      "fetched_at": 1798276472,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5766000": {
       "main": null,
@@ -2109362,13 +2109370,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253456,
+      "fetched_at": 1798276473,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5771650": {
       "main": null,
@@ -2109376,13 +2109384,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253458,
+      "fetched_at": 1798276475,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5774520": {
       "main": null,
@@ -2109390,13 +2109398,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253459,
+      "fetched_at": 1798276476,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5778140": {
       "main": null,
@@ -2109404,13 +2109412,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253459,
+      "fetched_at": 1798276477,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5779910": {
       "main": null,
@@ -2109418,13 +2109426,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253460,
+      "fetched_at": 1798276478,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5784420": {
       "main": null,
@@ -2109432,13 +2109440,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253461,
+      "fetched_at": 1798276479,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5786110": {
       "main": null,
@@ -2109446,13 +2109454,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253462,
+      "fetched_at": 1798276480,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5786220": {
       "main": null,
@@ -2109460,13 +2109468,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253464,
+      "fetched_at": 1798276482,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5788790": {
       "main": null,
@@ -2109474,13 +2109482,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253465,
+      "fetched_at": 1798276483,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5790540": {
       "main": null,
@@ -2109488,13 +2109496,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253465,
+      "fetched_at": 1798276484,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5796660": {
       "main": null,
@@ -2109502,13 +2109510,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253466,
+      "fetched_at": 1798276485,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5803990": {
       "main": null,
@@ -2109516,13 +2109524,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253467,
+      "fetched_at": 1798276486,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "5811840": {
       "main": null,
@@ -2109530,13 +2109538,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253468,
+      "fetched_at": 1798276487,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 4
+      "attempts": 5
     },
     "3079730": {
       "main": null,
@@ -2109544,14 +2109552,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253331,
+      "fetched_at": 1798276332,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 2
+      "attempts": 3
     },
     "3129900": {
       "main": null,
@@ -2109559,13 +2109567,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253333,
+      "fetched_at": 1798276334,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "3754310": {
       "main": 0.2,
@@ -2109587,13 +2109595,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253333,
+      "fetched_at": 1798276335,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4219000": {
       "main": null,
@@ -2109601,13 +2109609,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253334,
+      "fetched_at": 1798276335,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4356870": {
       "main": null,
@@ -2109615,13 +2109623,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253336,
+      "fetched_at": 1798276337,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4380220": {
       "main": 1.0,
@@ -2109647,13 +2109655,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253338,
+      "fetched_at": 1798276338,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4586360": {
       "main": null,
@@ -2109661,13 +2109669,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253339,
+      "fetched_at": 1798276339,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4770630": {
       "main": null,
@@ -2109675,13 +2109683,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253339,
+      "fetched_at": 1798276340,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4832890": {
       "main": null,
@@ -2109689,13 +2109697,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253340,
+      "fetched_at": 1798276341,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4871060": {
       "main": null,
@@ -2109703,13 +2109711,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253341,
+      "fetched_at": 1798276341,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "4939110": {
       "main": null,
@@ -2109717,13 +2109725,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253342,
+      "fetched_at": 1798276342,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5001600": {
       "main": null,
@@ -2109731,13 +2109739,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253342,
+      "fetched_at": 1798276343,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5036990": {
       "main": null,
@@ -2109745,13 +2109753,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253343,
+      "fetched_at": 1798276344,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5053720": {
       "main": null,
@@ -2109759,13 +2109767,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253345,
+      "fetched_at": 1798276346,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5062790": {
       "main": null,
@@ -2109773,14 +2109781,14 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253345,
+      "fetched_at": 1798276347,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
       "n_comp": 0,
-      "attempts": 2
+      "attempts": 3
     },
     "5068300": {
       "main": null,
@@ -2109788,13 +2109796,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253346,
+      "fetched_at": 1798276348,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5129020": {
       "main": null,
@@ -2109802,13 +2109810,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253347,
+      "fetched_at": 1798276348,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5178860": {
       "main": null,
@@ -2109816,13 +2109824,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253348,
+      "fetched_at": 1798276349,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5208400": {
       "main": null,
@@ -2109830,13 +2109838,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253348,
+      "fetched_at": 1798276350,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5258530": {
       "main": null,
@@ -2109844,13 +2109852,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253349,
+      "fetched_at": 1798276351,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5288740": {
       "main": 2.0,
@@ -2109872,13 +2109880,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253350,
+      "fetched_at": 1798276352,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5360810": {
       "main": null,
@@ -2109886,13 +2109894,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253351,
+      "fetched_at": 1798276353,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5412050": {
       "main": null,
@@ -2109900,13 +2109908,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253352,
+      "fetched_at": 1798276354,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5429600": {
       "main": null,
@@ -2109914,13 +2109922,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253353,
+      "fetched_at": 1798276355,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5434720": {
       "main": null,
@@ -2109928,13 +2109936,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253354,
+      "fetched_at": 1798276356,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5448380": {
       "main": null,
@@ -2109942,13 +2109950,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253356,
+      "fetched_at": 1798276359,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5525960": {
       "main": null,
@@ -2109956,13 +2109964,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253357,
+      "fetched_at": 1798276359,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5530100": {
       "main": null,
@@ -2109970,13 +2109978,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253357,
+      "fetched_at": 1798276360,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5552600": {
       "main": null,
@@ -2109984,13 +2109992,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253358,
+      "fetched_at": 1798276361,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5579120": {
       "main": null,
@@ -2109998,13 +2110006,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253359,
+      "fetched_at": 1798276362,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5593770": {
       "main": null,
@@ -2110012,13 +2110020,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253360,
+      "fetched_at": 1798276363,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5601650": {
       "main": null,
@@ -2110026,13 +2110034,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253361,
+      "fetched_at": 1798276364,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5604580": {
       "main": null,
@@ -2110040,13 +2110048,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253362,
+      "fetched_at": 1798276365,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5625470": {
       "main": null,
@@ -2110054,13 +2110062,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253363,
+      "fetched_at": 1798276366,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5631290": {
       "main": null,
@@ -2110068,13 +2110076,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253363,
+      "fetched_at": 1798276367,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5635900": {
       "main": null,
@@ -2110082,13 +2110090,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253364,
+      "fetched_at": 1798276368,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5638120": {
       "main": 26.4,
@@ -2110110,13 +2110118,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253366,
+      "fetched_at": 1798276369,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5646680": {
       "main": null,
@@ -2110124,13 +2110132,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253367,
+      "fetched_at": 1798276370,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5651240": {
       "main": null,
@@ -2110138,13 +2110146,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253369,
+      "fetched_at": 1798276372,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5655170": {
       "main": 5.1,
@@ -2110170,13 +2110178,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253371,
+      "fetched_at": 1798276373,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5665460": {
       "main": null,
@@ -2110184,13 +2110192,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253371,
+      "fetched_at": 1798276374,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5669820": {
       "main": null,
@@ -2110198,13 +2110206,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253373,
+      "fetched_at": 1798276376,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5685630": {
       "main": null,
@@ -2110212,13 +2110220,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253374,
+      "fetched_at": 1798276377,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5703080": {
       "main": null,
@@ -2110226,13 +2110234,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253375,
+      "fetched_at": 1798276378,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5711700": {
       "main": null,
@@ -2110240,13 +2110248,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253376,
+      "fetched_at": 1798276379,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5768300": {
       "main": null,
@@ -2110254,13 +2110262,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253377,
+      "fetched_at": 1798276382,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5768350": {
       "main": null,
@@ -2110268,13 +2110276,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253379,
+      "fetched_at": 1798276384,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5774740": {
       "main": null,
@@ -2110282,13 +2110290,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253381,
+      "fetched_at": 1798276386,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5776170": {
       "main": null,
@@ -2110296,13 +2110304,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253382,
+      "fetched_at": 1798276387,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5778650": {
       "main": null,
@@ -2110310,13 +2110318,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253382,
+      "fetched_at": 1798276388,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5780850": {
       "main": null,
@@ -2110324,13 +2110332,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253383,
+      "fetched_at": 1798276389,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5784030": {
       "main": null,
@@ -2110338,13 +2110346,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253384,
+      "fetched_at": 1798276390,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5785770": {
       "main": null,
@@ -2110352,13 +2110360,13 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253385,
+      "fetched_at": 1798276391,
       "raw": {
         "main": null,
         "extra": null,
         "complete": null
       },
-      "attempts": 2
+      "attempts": 3
     },
     "5821910": {
       "main": null,
@@ -2110366,7 +2110374,235 @@
       "complete": null,
       "avg": null,
       "match": null,
-      "fetched_at": 1798253385,
+      "fetched_at": 1798276392,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 3
+    },
+    "3625250": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276316,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "4074240": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276317,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "4598920": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276318,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "4810470": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276318,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "4908860": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276319,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5043970": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276320,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5188910": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276321,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5234260": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276322,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5582350": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276324,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5625270": {
+      "main": 0.5,
+      "extra": 0.6,
+      "complete": 0.8,
+      "avg": 0.6,
+      "match": "Hentai Girl Clicker",
+      "fetched_at": 1798276130,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": 0.8
+      },
+      "est": [
+        "main",
+        "extra"
+      ],
+      "n_comp": 5
+    },
+    "5633730": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276324,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5672160": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276326,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5673730": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276327,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5690190": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276328,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5716280": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276330,
+      "raw": {
+        "main": null,
+        "extra": null,
+        "complete": null
+      },
+      "attempts": 2
+    },
+    "5772990": {
+      "main": null,
+      "extra": null,
+      "complete": null,
+      "avg": null,
+      "match": null,
+      "fetched_at": 1798276331,
       "raw": {
         "main": null,
         "extra": null,
