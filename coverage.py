@@ -245,7 +245,7 @@ def read_pics_raw_shards(only=None):
     every upcoming game (~61k), so counted against games.json it read 145.6% covered and
     -61,090 missing (Oct 2026).
 
-    Unlike playtime_raw (which has no per-game stamp and uses a review-ts proxy),
+    Like playtime_raw's `scraped_at`,
     pics_raw stores a genuine per-game `_ts` set at fetch time, so the refresh axis
     below is EXACT, not a proxy. Shard-level freshness comes from `_updated` (ISO).
     """
@@ -922,7 +922,7 @@ def main():
              f"every raw pass; staleness inherits from the raw shard row above.")
     L.append(f"- **`pics_raw/`** (`pics_refresh.py`): fresh {sched_pics['fresh']:,} · "
              f"overdue {sched_pics['overdue']:,} · never {pics_never:,}. Single flat "
-             f"`--stale-days {PICS_STALE_DAYS}` window (daily cron), and — unlike playtime — "
+             f"`--stale-days {PICS_STALE_DAYS}` window (daily cron), "
              f"keyed on a **real per-game `_ts` fetch stamp**, so overdue here is exact, not "
              f"a proxy. `never` = catalog games not yet in `pics_raw/` (the fill frontier). "
              f"`pics/` is derived from `pics_raw/` by `pics_summarize.py` on every pass, so "
@@ -1000,7 +1000,7 @@ def main():
              f"{pt_cov:,} · rated {rt_cov:,} (current gap {lag:,}). "
              f"`playtime_summarize.py` and `ratings_summarize.py` are chained into "
              f"`playtime-raw.yml`, so the small frontend files refresh right after the "
-             f"shards do (8×/day). Any residual gap is just within-run ordering between "
+             f"shards do. Any residual gap is just within-run ordering between "
              f"the shard commit and the summarize steps, not a stalled pipeline.")
     L.append("")
     L.append(f"**Update events.** `updates.json` (event_type-based patch history) covers "

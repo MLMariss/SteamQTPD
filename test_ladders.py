@@ -169,6 +169,21 @@ tiny = [{"appid": 500, "review_count": 2, "released_ts": NOW - DAY}]
 check("sub-floor games are excluded from scheduling",
       P.build_candidates(tiny, NOW, 200) == {})
 
+print("\n== playtime: only a finished pass moves a shard's place in the sweep ==")
+import pathlib, tempfile
+_dir, P.SHARD_DIR = P.SHARD_DIR, pathlib.Path(tempfile.mkdtemp())
+P.save_shard(1, {"10": {"scraped_at": NOW - 40 * DAY}}, swept_at=NOW - 40 * DAY)
+P.save_shard(1, {"10": {"scraped_at": NOW - 40 * DAY}, "650": {"scraped_at": NOW}})   # the fast lane
+check("a fast-lane write keeps the shard's place", P.shard_last_scraped(1) == NOW - 40 * DAY)
+P.save_shard(2, {"20": {"scraped_at": NOW - 2 * DAY}}, swept_at=NOW - 2 * DAY)
+check("so the longest-unswept shard is still picked first",
+      P.select_buckets({1: [0], 2: [0]}, anchor=1) == [1, 2])
+P.save_shard(1, {"10": {"scraped_at": NOW}}, swept_at=NOW)
+check("a finished pass sends it to the back", P.select_buckets({1: [0], 2: [0]}, anchor=1) == [2, 1])
+P.save_shard(3, {str(i): {"scraped_at": NOW - i * DAY} for i in range(1, 6)})
+check("no swept_at yet -> the median of its games' scraped_at", P.shard_last_scraped(3) == NOW - 3 * DAY)
+P.SHARD_DIR = _dir
+
 print("\n== playtime: header reader + FORCE_SHARDS env parsing ==")
 import os as _os
 check("missing shard file -> 0 (maximally stale, swept first)",

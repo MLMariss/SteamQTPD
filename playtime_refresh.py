@@ -150,24 +150,42 @@ def rotation_bucket():
         return 0
 
 
-def shard_last_scraped(bucket):
-    """The shard's LOGICAL last-write time — its stored `generated_at` — read cheaply from
-    just the file header, so the staleness sweep never parses 18 MB x 64. Returns 0 when
-    the shard file doesn't exist yet (a never-written shard is maximally stale -> swept
-    first). Filesystem mtime is deliberately NOT used: a fresh CI checkout stamps every
-    file with the checkout time, erasing the real cadence — only the persisted
-    `generated_at` survives across runners. `generated_at` is written as the first key of
-    each shard (compact JSON), so the first ~200 bytes always contain it."""
+def last_sweep(shard):
+    """When the rotation last worked through this shard: its `swept_at`. A shard written
+    before that stamp existed answers with the median `scraped_at` of its games."""
+    if shard.get("swept_at"):
+        return shard["swept_at"]
+    ages = sorted(r.get("scraped_at", 0) for r in (shard.get("games") or {}).values())
+    return ages[len(ages) // 2] if ages else 0
+
+
+def _header_swept_at(bucket):
+    """`swept_at` read from the first ~200 bytes, so the sweep never parses 24 MB x 64."""
     p = shard_path(bucket)
     if not p.exists():
         return 0
-    try:
-        with p.open("rb") as fh:
-            head = fh.read(200).decode("utf-8", "ignore")
-    except OSError:
-        return 0
-    m = re.search(r'"generated_at"\s*:\s*(\d+)', head)
+    with p.open("rb") as fh:
+        head = fh.read(200).decode("utf-8", "ignore")
+    m = re.search(r'"swept_at"\s*:\s*(\d+)', head)
     return int(m.group(1)) if m else 0
+
+
+def shard_last_scraped(bucket):
+    """When the rotation last completed this shard; 0 when the file doesn't exist yet (a
+    never-written shard is maximally stale -> swept first).
+
+    NOT `generated_at`, which every write moves: the fast lane rewrites ~12-22 shards a run
+    to add one new game each, so sweeping by it sent those shards to the back of the queue
+    unworked. By 29 Dec 2026 two shards had gone 50+ days without a pass and 13 over three
+    weeks, while every `generated_at` read under two days. Filesystem mtime is no use either:
+    a fresh CI checkout stamps every file with the checkout time."""
+    swept = _header_swept_at(bucket)
+    if swept or not shard_path(bucket).exists():
+        return swept
+    try:
+        return last_sweep(json.loads(shard_path(bucket).read_text(encoding="utf-8")))
+    except ValueError:
+        return 0
 
 
 def forced_shards():
@@ -216,7 +234,7 @@ def forced_shards():
 #
 # SCORING IS HEADER-ONLY. Choosing shards must not read shard bodies (~18 MB each, ~1.1 GB
 # total). Due-counts come from games.json alone (loaded once); shard staleness comes from
-# a ~200-byte header read per shard (`generated_at`, the first key in each file) — not the
+# a ~200-byte header read per shard (`swept_at`, the second key in each file) — not the
 # body. So the sweep stays O(catalog) + 64 tiny reads, never gigabytes.
 MAX_SHARDS_PER_RUN = int(os.environ.get("MAX_SHARDS_PER_RUN", "24"))
 SHARD_MIN_HOT = int(os.environ.get("SHARD_MIN_HOT", "1"))   # skip shards with fewer due games than this
@@ -812,12 +830,15 @@ def load_shard(bucket):
     return {}
 
 
-def save_shard(bucket, games):
+def save_shard(bucket, games, swept_at=None):
     """Compact separators — machine-only (the frontend reads the summarized
-    playtime.json, never the shards)."""
+    playtime.json, never the shards). `swept_at` is passed only when the rotation has
+    finished the shard; every other write carries the stored one (shard_last_scraped)."""
+    swept_at = swept_at or _header_swept_at(bucket)
     SHARD_DIR.mkdir(exist_ok=True)
     shard_path(bucket).write_text(json.dumps(
-        {"generated_at": int(time.time()), "per_game_cap": PER_GAME_CAP,
+        {"generated_at": int(time.time()), **({"swept_at": swept_at} if swept_at else {}),
+         "per_game_cap": PER_GAME_CAP,
          "bucket": bucket, "nshards": NSHARDS, "shard_ver": SHARD_KEY_VER,
          "count": len(games), "games": games},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1272,9 +1293,10 @@ def main():
     # Score the whole catalog against the ladder purely from games.json, group the due
     # games by shard, then pick shards OLDEST-SCRAPED FIRST (staleness sweep). Reading no
     # shard bodies here is the point: choosing among 64 x ~18 MB files must not cost 1.1 GB
-    # of I/O — only a ~200-byte header read per shard for its generated_at timestamp.
+    # of I/O — only a ~200-byte header read per shard for its swept_at timestamp.
     sched = build_candidates(games, now, target)
-    chosen = select_buckets(sched, anchor, forced)
+    last = {b: shard_last_scraped(b) for b in range(NSHARDS)}
+    chosen = select_buckets(sched, anchor, forced, last_scraped=last.get)
     total_due = sum(len(v) for v in sched.values())
 
     mode = (f"DEEPEN to {target}" if DEEPEN_TARGET
@@ -1283,7 +1305,7 @@ def main():
     forced_note = f" · forced {[f'b{b:02d}' for b in forced]}" if forced else ""
     log(f"Working {len(chosen)}/{MAX_SHARDS_PER_RUN} shard(s) this run, oldest-scraped first "
         f"(anchor b{anchor:02d} floor{forced_note}): "
-        + ", ".join(f"b{b:02d}(~{len(sched.get(b, []))}due,{(now-shard_last_scraped(b))//86400}d)"
+        + ", ".join(f"b{b:02d}(~{len(sched.get(b, []))}due,{(now-last[b])//86400}d)"
                     for b in chosen))
     log(f"Budget: {RUN_MINUTES} min · {mode}/game · cap {PER_GAME_CAP} · delay {STEAM_DELAY}s · "
         f"ladder 0-7d/1d · 7-30d/3d · 30-90d/7d · else {AGE_TIER_FALLBACK_DAYS}d "
@@ -1402,7 +1424,9 @@ def main():
 
         # Always commit this shard before moving to the next one (or exiting), so no
         # completed shard's work is ever left only on the ephemeral runner disk.
-        save_shard(bucket, raw)
+        # Only a finished shard counts as swept: one the budget cut short keeps its old stamp,
+        # so the next run picks it up again first.
+        save_shard(bucket, raw, swept_at=None if hit_budget else int(time.time()))
         tag = "budget stop" if hit_budget else "complete"
         git_commit_shard(bucket, f"playtime raw b{bucket:02d}: {tag}, {done} games this run "
                          f"(+{tot_added} reviews, ~{tot_refreshed} refreshed; shard {len(raw)})")

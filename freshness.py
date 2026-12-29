@@ -566,6 +566,10 @@ def main():
                   f"account or anti-cheat; {notices_doc.get('checked', 0):,} app-checked and "
                   f"{notices_doc.get('pages', 0):,} store pages read so far. Table 3 ages are when "
                   f"appdetails last answered for each game."),
+        dict(key="2.14", kind="data", wf="players.yml", label="Player counts", script="players.py",
+             owns="players.json", stamp=json_stamp("players.json"), ts_map={}, cov=None,
+             window="hourly snapshot of the watched games; whole catalogue every 2h",
+             note="One 5-hour run after another, a snapshot every hour (§7)."),
         dict(key="3.1", kind="derived", wf="playtime-raw.yml", label="Playtime medians (chained)",
              script="playtime_summarize.py", owns="playtime.json",
              stamp=json_stamp("playtime.json"), ts_map={}, cov=None, derived="2.3",

@@ -30,7 +30,7 @@ CRIT_MB = 80                       # our "act now" threshold (headroom getting t
 # 10, understating the addressable universe by 15,561 games and therefore understating
 # the full-coverage size projection — the one number this file exists to protect.
 # playtime_refresh degrades gracefully without `requests`, so this stays stdlib-only.
-from playtime_refresh import MIN_REVIEWS_FLOOR
+from playtime_refresh import MIN_REVIEWS_FLOOR, last_sweep
 
 
 def human(b):
@@ -46,7 +46,7 @@ def main():
         print("no shards found")
         return 0
 
-    rows = []              # (name, count, size_bytes, generated_at, shard_ver)
+    rows = []              # (name, count, size_bytes, last sweep, shard_ver)
     total = 0
     vers = set()
     for p in shards:
@@ -59,7 +59,7 @@ def main():
         c = len(d.get("games", {}))
         total += c
         vers.add(d.get("shard_ver"))
-        rows.append((p.name, c, sz, d.get("generated_at", 0), d.get("shard_ver")))
+        rows.append((p.name, c, sz, last_sweep(d), d.get("shard_ver")))
 
     n = len(rows)
     counts = sorted(r[1] for r in rows if r[1] >= 0)
@@ -137,7 +137,9 @@ def main():
     # cooldown promise shorter than the shard-open interval cannot be met by
     # construction: the 0-7 day tier promises a 1-day refresh, so at a 46 h median
     # rotation it was structurally unreachable. Per-shard timestamps were already
-    # listed below, but never aggregated, so the interval was invisible.
+    # listed below, but never aggregated, so the interval was invisible. Until Dec 2026 this
+    # used `generated_at`, which the fast lane moves for one added game, and read a 19 h
+    # median while the real one was a week (last_sweep in playtime_refresh.py).
     ages = sorted((now - ts) / 3600.0 for _n, _c, _s, ts, _v in rows if ts)
     if ages:
         a_med = ages[len(ages) // 2]
@@ -145,7 +147,7 @@ def main():
         within = lambda h: sum(1 for a in ages if a <= h)
         L += [
             "",
-            "## Rotation (shard-open interval)",
+            "## Rotation (time since each shard's last full pass)",
             "",
             "| Metric | Value |",
             "|---|---|",
@@ -168,7 +170,7 @@ def main():
         "",
         "## Per-shard",
         "",
-        "| Bucket | Games | Size | % of 100 MB | Updated (UTC) |",
+        "| Bucket | Games | Size | % of 100 MB | Last full pass (UTC) |",
         "|---:|---:|---:|---:|---|",
     ]
     for name, c, sz, ts, _ver in rows:
