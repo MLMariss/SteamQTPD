@@ -55,7 +55,6 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Completion rate (achievement-weighted QTPD) | §3.1 | An achievement-selection heuristic ("which one means finished?") |
 | Review-TEXT keyword / sentiment aggregates | §3.1 | A decision on the lexicon, and on whether a stored aggregate still earns its keep beside the on-demand Review Digest |
 | Region-specific pricing | §3.1 | An explicit store-N-regions vs fetch-live design decision |
-| Update-events **precedence flip** | §3.1 / §9.5 | Re-scoped — needs a per-game preference or a lower review floor, not more coverage |
 | Mod support & mod count | §3.1 | Nothing; Workshop counts are retrievable |
 | Co-op max player count | §3.1 | Nothing; expect partial coverage |
 | Min-reviews: single- vs multi-select | §3.2 | **A decision from you** — the request contradicts the current deliberate design |
@@ -63,7 +62,6 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Mobile progressive disclosure | §3.2 / §3.4 | Nothing; partly addressed by Grid's tap-to-expand |
 | Short-link encoder for filter URLs | §3.4 | Choosing client-side compression vs a stateful Worker+KV |
 | Playtime ladder ceiling 3,000 → 5,000 | §3.5 | Git-growth appetite (shipped at 3,000) |
-| `shard_health.py` covers only `playtime_raw/` | §3.5 | Nothing — cheap add |
 | `tags.json` has no timestamp or rescrape cadence | §3.5 | Needs a per-entry `scraped_at` first |
 | Scraper throughput levers (reviews-only pass) | §3.5 | Not needed today; documented for when it is |
 | Uniform-refresh review (dormant lanes) | §3.5 | Frontier drained. Started: the scraper's floor is 30 days since Dec 2026; the 30-day score and update-event lanes are not reviewed yet |
@@ -180,18 +178,8 @@ Each of these implies a new scrape and a new JSON file merged by `appid` in the 
   sortable column (between Released and Tags) showing last-update recency plus a
   patch-cadence badge (`N · 90d` / `N · 1y`, summed across tiers from `updates.json` counts),
   degrading to nothing where updates.json has no coverage yet. Sort is by update recency.*
-  *Still open, but the framing has changed — see §9.5 for the full analysis.* The **precedence
-  switch** was to flip the event layer from fallback to primary "once shard coverage is broad
-  enough." Shard rotation is **complete** (64/64 populated) and the raw layer has reached its
-  ceiling, so that trigger has been met — yet the flip is still wrong as originally specified.
-  `updates_refresh.py` gates on `MIN_REVIEWS_FLOOR = 10`, so ~45k sub-floor games are never
-  event-scraped at all; `updates.json` covers **41.1%** against the floor-free News API's
-  **61.7%**, and it currently fills only **886** of the News API's nulls. A blanket flip would
-  therefore *lose* recency on ~25k games. **Revised trigger:** either make the preference
-  **per-game** (use `last_any_ts` where present, else `last_update_ts`) — which is strictly an
-  improvement and needs no coverage gate at all — or drop the updates review floor first and
-  re-measure. **Live figures are in `COVERAGE.md` (Axis 1, `updates.json` / `updates_raw/`
-  rows) — read those rather than any hand-written count here.**
+  *Precedence — done (Dec 2026):* the page shows whichever source has the newer date, per game
+  (ARCHITECTURE §9.5).
 
 - **Review-TEXT analysis: keyword / sentiment extraction (a free data source — no new
   scrape).** *The exception to this section's rule that every item is a new scrape:* we already
@@ -666,11 +654,8 @@ Small, concrete items that were recorded inline where they were discovered rathe
 backlog, and so were easy to lose. Collected here; each site in ARCHITECTURE.md now carries a
 pointer back to this section.
 
-- **`shard_health.py` monitors only `playtime_raw/`.** There are now four 64-way shard sets
-  (`playtime_raw/`, `updates_raw/`, `pics_raw/`, `pics/`) but only the first is size-watched
-  against GitHub's 100 MB limit. The others are far lighter — `updates_raw/` stores timestamps,
-  not review objects — so this is pre-emptive rather than urgent. *Cheap add: point the existing
-  script at the other three directories.* (ARCHITECTURE §9.5, §15.)
+- ~~**`shard_health.py` monitors only `playtime_raw/`.**~~ **✅ DONE (Dec 2026).** `SHARDS.md` lists
+  every data file over 10 MB, and its workflow fails from 80 MB. (ARCHITECTURE §15.)
 
 - **`tags.json` has no per-entry timestamp and no rescrape cadence.** Tags are fetched once and
   left. They do drift (Steam user-tag votes shift, new tags appear), so a light periodic

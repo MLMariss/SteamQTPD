@@ -96,9 +96,14 @@ COMING_SOON_GRACE_DAYS = 14     # dated coming_soon games stay "ripe" this long 
 MAX_RECHECK = int(os.environ.get("MAX_RECHECK", "4"))  # appdetails success:false retries
                                 # before a game is treated as a permanent skip. success:false
                                 # lumps region-locked (cc=us) + transient blips with dead apps,
-                                # so we retry across this many runs before giving up (§3.1).
+                                # so we retry this many times before giving up (§3.1).
                                 # A STORED game is never skipped: at this many it is marked
                                 # `unknown` and still asked every run (strike_no_answer).
+
+# A run counts strikes only when the last run that did started this long ago. Strikes used to be
+# one per run, ~8 h apart; since Dec 2026 an idle scraper is woken within an hour or two, and
+# four runs that close together would give up on a game over one short Steam outage.
+STRIKE_HOURS = 6
 
 # --- Review freshness: age-tiered refresh + PICS drift trigger (Jul 2026) ----
 # WHY: Steam's last_modified (GetAppList) tracks store/depot changes, NOT review
@@ -914,10 +919,12 @@ def load_games():
 
 
 def save_games(processed):
+    """Compact separators: indented, the file was 69.5 MB in Dec 2026 and growing ~2.3 MB a
+    month towards GitHub's 100 MB limit; without the whitespace it is 48 MB."""
     games = sorted(processed.values(), key=lambda g: g["appid"])
     GAMES_FILE.write_text(json.dumps(
         {"generated_at": int(time.time()), "count": len(games), "games": games},
-        ensure_ascii=False, indent=2), encoding="utf-8")
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def apply_review_restore(processed):
@@ -996,7 +1003,7 @@ def load_catalog():
 # This run's line for the monitoring page (monitor.py copies the list into monitor.json).
 # Upserted at every save, so a run cut off by the job timeout still leaves the numbers of its
 # last checkpoint, with final=False.
-RUNS_KEPT = 400                  # ~100 days at 4 runs a day
+RUNS_KEPT = 400                  # ~a month at 12 runs a day; monitor.json keeps the rest
 
 
 def record_run(catalog, start, stored, n_new, n_ref, n_pend, final):
@@ -1285,6 +1292,9 @@ def main():
     skipped = set(catalog["skipped"])
     pending = dict(catalog.get("pending") or {})
     recheck = dict(catalog.get("recheck") or {})   # {appid: attempts} soft-skip retries (§3.1)
+    count_strikes = start - (catalog.get("strikes_at") or 0) >= STRIKE_HOURS * 3600
+    if count_strikes:
+        catalog["strikes_at"] = int(start)
     # Drop recheck entries no longer in Steam's app list (delisted + removed): they can't be
     # re-scraped, so they'd otherwise linger forever without ever reaching the strike cap.
     # If such an app is relisted later it re-enters as fresh work with a clean slate. A stored
@@ -1470,7 +1480,7 @@ def main():
                 # and upcoming.json carries its row; it is scraped as new once it is out.
                 del processed[str(aid)]
                 n_shell += 1
-        elif res == "recheck":
+        elif res == "recheck" and count_strikes:
             # appdetails success:false: retry across runs (region-lock / transient blip)
             # rather than dropping forever. Only an app we never stored is ever a hard skip.
             strike_no_answer(aid, processed.get(str(aid)), recheck, skipped, time.time())

@@ -6,8 +6,9 @@ on:
     # Every 6h on the clock (00:00 / 06:00 / 12:00 / 18:00 UTC) — now a BACKSTOP. GitHub
     # delivers this cron hours late or not at all on this repo, which left the scraper idle
     # 2-2.6h at a time (~9% of 22-26 Oct 2026). A run that ends on its time budget therefore
-    # dispatches the next one itself (scraper.py chain_next_run, SCRAPE_CHAIN below); the
-    # cron restarts the chain if a run fails or runs out of work.
+    # dispatches the next one itself (scraper.py chain_next_run, SCRAPE_CHAIN below), and the
+    # hourly price pass starts one when none has saved for an hour (price_and_sale.py
+    # trigger_deploy); the cron covers the hours when no price run is up.
     - cron: "0 0,6,12,18 * * *"
 
 permissions:

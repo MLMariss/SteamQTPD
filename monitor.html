@@ -166,8 +166,9 @@
 
     <section aria-labelledby="h-runs">
       <h2 id="h-runs">Scrape runs</h2>
-      <p class="sub">One column per run of the catalog scraper: stored games it re-scraped (refreshed) and
-        games it scraped for the first time (new).</p>
+      <p class="sub">One column per day (UTC, today so far), all of the catalog scraper's runs added up:
+        stored games it re-scraped (refreshed) and games it scraped for the first time (new). A run ends when
+        nothing is due, so quieter days are normal. The table lists every run.</p>
       <div class="legend"><span><i style="background:var(--s1)"></i>Refreshed</span><span><i style="background:var(--s2)"></i>New</span></div>
       <div class="chart" id="c-runs"></div>
       <details><summary>Table</summary><div class="tbl" id="t-runs"></div></details>
@@ -226,7 +227,7 @@ const LABEL = {
 // What each number means, for the ⓘ popovers. Cadences are the workflows' crons (FRESHNESS.md).
 const TIP = {
   files: {
-    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~14 hours between runs, which stop as soon as nothing is due.",
+    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~2 hours between runs, which stop as soon as nothing is due, and up to ~6 when GitHub leaves the price job, which wakes it, idle too.",
     prices:"prices.json — the price and sale sweep (job 2.1), which saves as it goes and finishes a pass about every hour. Normal: under ~2 hours.",
     recent:"recent.json — 30-day review scores (job 2.2), scheduled every 6 hours. Normal: up to ~12 hours.",
     playtime:"playtime.json — playtime medians (job 3.1), rebuilt after each playtime pass (job 2.3: ~3 hours, back to back while games are due). Normal: up to ~3 hours then; up to ~10 between scheduled runs.",
@@ -466,7 +467,7 @@ function lineChart(host, {series, t0, t1, height, yMax, fit, unit, yFmt, axisFmt
 }
 
 // ---------- stacked column chart ----------
-// bars: [{t, segs:[{name, color, v}], detail:[[label, value], ...]}] in time order, one band each.
+// bars: [{t, head: tooltip title (default: the time), segs:[{name, color, v}], detail:[[label, value], ...]}] in time order, one band each.
 function columnChart(host, {bars, height, label}){
   host.textContent = "";
   if(!bars.length){
@@ -526,7 +527,7 @@ function columnChart(host, {bars, height, label}){
     marks.forEach((m, k) => m.setAttribute("opacity", k === i ? "1" : "0.55"));
     const b = bars[i];
     tip.textContent = "";
-    const head = document.createElement("div"); head.className = "tt"; head.textContent = fmtWhen(b.t) + " UTC"; tip.appendChild(head);
+    const head = document.createElement("div"); head.className = "tt"; head.textContent = b.head || fmtWhen(b.t) + " UTC"; tip.appendChild(head);
     for(const s of b.segs) tipRow(tip, s.color, s.v == null ? "—" : fmtInt(s.v), s.name);
     for(const [k, v] of b.detail || []) tipRow(tip, "transparent", v, k);
     tip.hidden = false;
@@ -646,12 +647,22 @@ function render(){
         [...S].reverse().map(s => [fmtWhen(s[0]), s[1], fmtInt(s[2]), fmtInt(s[3])]));
 
   // Runs
-  const runBars = R.map(r => ({t:r[1],
-    segs:[{name:"Refreshed", color:C.s1, v:r[4]}, {name:"New", color:C.s2, v:r[3]}],
-    detail:[["games stored", fmtInt(r[2])], ["held pending", fmtInt(r[5])]]
-           .concat(r[6] != null ? [["reviews answered", fmtInt(r[6])], ["reviews failed", fmtInt(r[7])]] : [])}));
+  // Added up per day: runs are as long as their queue, so their number and size vary on their own.
+  const days = new Map();
+  for(const r of R){
+    const d = Math.floor(r[1] / DAY) * DAY;
+    if(!days.has(d)) days.set(d, []);
+    days.get(d).push(r);
+  }
+  const runBars = [...days].sort((a, b) => a[0] - b[0]).map(([d, rs]) => {
+    const sum = i => rs.reduce((a, r) => a + (r[i] || 0), 0);
+    return {t:d, head:fmtDay(d),
+      segs:[{name:"Refreshed", color:C.s1, v:sum(4)}, {name:"New", color:C.s2, v:sum(3)}],
+      detail:[["runs", fmtInt(rs.length)]]
+             .concat(rs.some(r => r[6] != null) ? [["reviews answered", fmtInt(sum(6))], ["reviews failed", fmtInt(sum(7))]] : [])};
+  });
   const cr = $("#c-runs");
-  columnChart(cr, {bars:runBars, height:fitH(cr, 0.3, 200, 300), label:"Games new and refreshed per scrape run"});
+  columnChart(cr, {bars:runBars, height:fitH(cr, 0.3, 200, 300), label:"Games new and refreshed per day"});
   table($("#t-runs"), ["Run saved (UTC)", "Stored", "New", "Refreshed", "Pending", "Reviews answered", "Reviews failed", "Final"],
         [...R].reverse().map(r => [fmtWhen(r[1]), fmtInt(r[2]), fmtInt(r[3]), fmtInt(r[4]), fmtInt(r[5]),
                                    fmtInt(r[6]), fmtInt(r[7]), r[9] ? "yes" : "checkpoint"]));
