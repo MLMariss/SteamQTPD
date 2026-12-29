@@ -8204,11 +8204,8 @@ Promise.all([
   const playtimeMap = (ptj && ptj.playtime) ? ptj.playtime : null;
   const ratingsMap  = (ratj && ratj.playtime_ratings) ? ratj.playtime_ratings : null;
   // updates.json: authoritative event_type-based update history (the new sharded layer).
-  // Used ONLY as a FALLBACK for now: games.json's last_update_ts (News-API, primary) wins
-  // where present; where it's null we backfill from updates last_any_ts (max of the
-  // major/regular/minor tiers = "any update"). As the update shards populate over the
-  // coming rotations this fills the old system's gaps; later the precedence flips (new
-  // becomes primary, old the fallback) once coverage is broad. See ARCHITECTURE §9.5.
+  // Its last_any_ts (max of the major/regular/minor tiers = "any update") and games.json's
+  // News-API last_update_ts each see updates the other misses, so the newer one wins (§9.5).
   const updatesMap  = (uj && uj.games) ? uj.games : null;
   // PICS metadata layer (pics.json = one slim merged file from pics_merge.py).
   // Carries Valve-authoritative fields: ranked store_tags (IDs), feature categories,
@@ -8355,17 +8352,13 @@ Promise.all([
       game.wr_steam = a[0]; game.wr_raw = a[1]; game.wr = a[2]; game.wr_n = a[3];
       if(a.length > 4) game.wr_span = a[4];
     }
-    // updates.json backfill: ONLY when the old News-API last_update_ts is missing. The
-    // new event-based layer then supplies "last update of ANY type" (last_any_ts) so a
-    // game the old system saw as blank but that DID get patched stops showing "no upd".
-    // Old system stays primary; this only fills nulls. (Precedence flips later.)
-    if((game.last_update_ts == null) && updatesMap && updatesMap[key] && updatesMap[key].last_any_ts != null){
-      game.last_update_ts = updatesMap[key].last_any_ts;
-    }
+    // Last update = the newer of the two sources. An event dated in the future is a scheduled
+    // announcement, not an update.
+    const evTs = updatesMap && updatesMap[key] ? updatesMap[key].last_any_ts : null;
+    if(evTs && evTs > (game.last_update_ts || 0) && evTs <= NOW()) game.last_update_ts = evTs;
     // updates.json cadence -> the Updated column's patch-frequency badge. Summed across
     // all sizes (major+regular+minor) for the 90d and 365d windows (both cumulative in
-    // the source). Independent of the null-backfill above: attached for every game
-    // updates.json covers, whether or not News-API already supplied a last_update_ts.
+    // the source). Attached for every game updates.json covers.
     if(updatesMap && updatesMap[key] && updatesMap[key].counts){
       const c = updatesMap[key].counts;
       const sum = w => c[w] ? (c[w].major||0)+(c[w].regular||0)+(c[w].minor||0) : 0;

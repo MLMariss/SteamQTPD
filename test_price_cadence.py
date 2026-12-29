@@ -281,5 +281,23 @@ check("a budget shorter than a pass runs none", drive(on_hour, 1) == [])
 check("a budget for one pass runs exactly one", drive(on_hour, 60) == [(13, 0)])
 
 
+print("\n== the price pass wakes an idle catalog scraper, and only an idle one ==")
+import types
+def dispatched(age, indent=None):
+    P.GAMES_FILE.write_text(json.dumps({"generated_at": int(time.time()) - age, "count": 0, "games": []}, indent=indent))
+    sent, real = [], P.subprocess.run
+    P.subprocess.run = lambda cmd, **k: sent.append(cmd[3]) or types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    P.IN_ACTIONS = True
+    try:
+        P.trigger_deploy()
+    finally:
+        P.subprocess.run, P.IN_ACTIONS = real, False
+    return sent
+check("no save for 2 h -> scrape.yml dispatched, after the others", dispatched(7200)[-1] == "scrape.yml")
+check("saved 30 min ago (a run is going) -> not dispatched", "scrape.yml" not in dispatched(1800))
+check("the old indented file reads the same", "scrape.yml" in dispatched(7200, indent=2))
+P.GAMES_FILE.unlink()
+check("no games.json -> not dispatched", P.scraper_idle(time.time()) is False)
+
 print("\nALL PASS" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

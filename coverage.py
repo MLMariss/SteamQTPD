@@ -1007,12 +1007,9 @@ def main():
              f"**{upd_cov:,} games ({pct(upd_cov):.1f}%)**, built from **{upd_populated} of "
              f"{upd_total_shards} `updates_raw/` shards populated**. This layer feeds the "
              f"frontend's **Updated column cadence badge** (`N · 90d` / `N · 1y`, from the "
-             f"summed 90d/365d `counts`) and backfills a null News-API `last_update_ts`. "
-             f"It is gated by its own {UPD_MIN_REVIEWS_FLOOR}-review floor (playtime's is "
-             f"{PT_MIN_REVIEWS_FLOOR}; the two no longer match). As the "
-             f"remaining shards populate this coverage rises; the precedence flip (event "
-             f"layer becomes primary over News-API) is gated on that coverage — see "
-             f"ARCHITECTURE §9.5 / §3.1.")
+             f"summed 90d/365d `counts`), and the page shows the newer of its date and the "
+             f"News-API `last_update_ts`. It is gated by its own {UPD_MIN_REVIEWS_FLOOR}-review "
+             f"floor (playtime's is {PT_MIN_REVIEWS_FLOOR}). See ARCHITECTURE §9.5.")
     L.append("")
     L.append(f"**HLTB estimates refresh live.** **{hltb_est:,} of {hltb_total:,} "
              f"`hltb.json` entries carry the `est` flag** ({pct(hltb_est):.1f}%), "

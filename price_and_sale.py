@@ -51,6 +51,7 @@ Reads games.json (read-only) for the appid list (and to know which games are fre
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -95,6 +96,7 @@ AVAIL_TTL = 7 * 86400                     # re-confirm a "not sold" verdict afte
 AVAIL_MAX_PER_RUN = 60                    # cap on the per-app availability calls (§1c)
 
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
+SCRAPER_IDLE_SECONDS = 3600      # no games.json save for this long = no scrape is running (scraper_idle)
 HEADERS = {"User-Agent": "Mozilla/5.0 (steam-qhpp price/sale refresher; github pages dataset builder)",
            "Accept-Language": "en-US,en;q=0.9"}
 SESSION = requests.Session()
@@ -505,6 +507,19 @@ def git_checkpoint(msg):
     gitsync.commit(["prices.json"], msg)
 
 
+def scraper_idle(now):
+    """True when the catalog scraper has saved nothing for SCRAPER_IDLE_SECONDS. It saves
+    games.json every ~30 min while it runs, and this pass's commit has just brought main's
+    copy into the working tree, so the file's own stamp answers without an API call. A run too
+    young to have saved reads as idle; the extra dispatch waits its turn and finds little due."""
+    try:
+        with GAMES_FILE.open(encoding="utf-8") as fh:
+            m = re.search(r'"generated_at"\s*:\s*(\d+)', fh.read(200))
+    except OSError:
+        return False
+    return bool(m) and now - int(m.group(1)) >= SCRAPER_IDLE_SECONDS
+
+
 def trigger_deploy():
     """Ask Pages to publish what this pass just pushed. pages.yml's own 30-min cron is
     dropped and delayed like every other cron on this repo: on 2026-10-01 it published at
@@ -516,13 +531,19 @@ def trigger_deploy():
     The same dispatch takes the pipeline monitor's snapshot (monitor.yml, src=prices): its
     2-hourly cron fired 3 times in 8 on 25-26 Oct 2026, and a pass is a steady ~hourly clock.
     And it rebuilds Steam by the numbers (stats.yml), which records this pass's discounts
-    into the sale history (stats.py), and takes the hourly player-count snapshot (players.yml)."""
+    into the sale history (stats.py), and takes the hourly player-count snapshot (players.yml).
+    Last, it wakes the catalog scraper when that has gone idle: a scrape run ends as soon as
+    nothing is due, and the next cron then came ~7 h later on average (Dec 2026), up to 12 h,
+    while new releases waited and the 6-hour review tier could not be kept."""
     if not IN_ACTIONS:
         return
-    for wf, extra, what in (("pages.yml", [], "deploy"),
-                            ("monitor.yml", ["-f", "src=prices"], "monitor snapshot"),
-                            ("stats.yml", [], "stats rebuild"),
-                            ("players.yml", [], "player-count snapshot")):
+    jobs = [("pages.yml", [], "deploy"),
+            ("monitor.yml", ["-f", "src=prices"], "monitor snapshot"),
+            ("stats.yml", [], "stats rebuild"),
+            ("players.yml", [], "player-count snapshot")]
+    if scraper_idle(time.time()):
+        jobs.append(("scrape.yml", [], "catalog scrape (it was idle)"))
+    for wf, extra, what in jobs:
         try:
             r = subprocess.run(["gh", "workflow", "run", wf, "--ref", "main", *extra],
                                capture_output=True, text=True, timeout=60)

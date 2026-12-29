@@ -33,3 +33,8 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           python gitsync.py -m "shard health: refresh SHARDS.md" SHARDS.md
+
+      # After the commit, so the page is up to date either way. A red run is what emails the owner.
+      - name: Fail when a file is close to GitHub's 100 MB limit
+        run: |
+          if grep "CRITICAL" SHARDS.md; then exit 1; fi

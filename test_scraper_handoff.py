@@ -10,7 +10,8 @@ stubbed (no network; gitsync commits nothing outside Actions):
   * a run that stops on its time budget dispatches the next one; a run that runs out of work
     does not, so an empty queue can never spin;
   * PICS review drift is measured from the PICS % seen at our last scrape (catalog.json
-    `pics_seen`), not against our own %, which is a different measure."""
+    `pics_seen`), not against our own %, which is a different measure;
+  * an app Steam won't answer for collects at most one strike per STRIKE_HOURS."""
 import json, os, pathlib, sys, tempfile, time, types
 
 if "requests" not in sys.modules:
@@ -49,7 +50,7 @@ def record(aid, reviews=10):
 
 
 def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=None, chain="1",
-        pics_seen=None):
+        pics_seen=None, extra=None):
     """main() over a fresh temp dir. `answers` maps appid -> build_record's reply; after the
     first call upcoming.json gains `released: upcoming_after`; after `stop_after` calls the
     run hits its time budget. Returns (games, catalog, appids asked in order, gh calls)."""
@@ -60,7 +61,7 @@ def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=
     S.GAMES_FILE.write_text(json.dumps({"games": list(processed.values())}))
     S.CATALOG_FILE.write_text(json.dumps({"pending": {str(k): v for k, v in pending.items()},
                                           "last_sync": NOW - D, "skipped": [],
-                                          "pics_seen": pics_seen or {}}))
+                                          "pics_seen": pics_seen or {}, **(extra or {})}))
     S.UPCOMING_FILE.write_text(json.dumps({"released": [], "games": []}))
     S.fetch_app_universe = lambda: ({a: 0 for a in master}, True)
     asked, gh = [], []
@@ -141,6 +142,20 @@ check("PICS moved 3+ points since our scrape -> re-scraped", 900 in asked)
 check("a scrape stores this run's PICS % as the new baseline",
       catalog["pics_seen"].get("200") == 70 and catalog["pics_seen"].get("900") == 90)
 check("an untouched game keeps its baseline", catalog["pics_seen"].get("800") == 95)
+
+print("\n== strikes count once per STRIKE_HOURS, however often the scraper runs ==")
+def recheck_after(strikes_at, strikes):
+    extra = {"recheck": {"900": strikes}, "strikes_at": strikes_at}
+    _, cat, asked, _ = run({900: "recheck"}, processed={}, pending={}, master=[900], extra=extra)
+    return cat, asked
+cat, asked = recheck_after(NOW - 3600, 3)
+check("an hour after the last count: asked, no strike", asked == [900] and cat["recheck"] == {"900": 3})
+check("...not given up on, and the clock stands", 900 not in cat["skipped"] and cat["strikes_at"] == NOW - 3600)
+cat, asked = recheck_after(NOW - 7 * 3600, 3)
+check("7 h after: the 4th strike counts and it is skipped", 900 in cat["skipped"] and cat["recheck"] == {})
+check("...and the clock restarts", cat["strikes_at"] >= NOW)
+cat, _ = recheck_after(None, 1)
+check("a catalog from before the clock existed counts", cat["recheck"] == {"900": 2})
 
 print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED: ' + '; '.join(fails)}")
 sys.exit(1 if fails else 0)

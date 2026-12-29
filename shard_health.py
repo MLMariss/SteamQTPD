@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Shard health monitor for playtime_raw/NN.json.
+Shard health monitor for playtime_raw/NN.json, and a size watch over every other JSON file.
 
 Scans the shards and writes SHARDS.md — a preventive-monitoring dashboard so the
 100 MB/file wall that once silently froze the pipeline can never sneak up again. Tracks:
   * per-shard game count and file size (vs GitHub's 100 MB hard limit)
   * distribution evenness (max/mean) — catches a shard-key regression
   * a games-to-100MB projection per shard AND at full addressable coverage
+  * the size of every other data file, games.json first (data_files)
   * freshness (bucket rotation means a shard being several days old is normal)
 
 Read-only: touches no external service, so it's cheap and safe to run often. Pure —
@@ -35,6 +36,22 @@ from playtime_refresh import MIN_REVIEWS_FLOOR, last_sweep
 
 def human(b):
     return f"{b/1048576:.2f} MB" if b >= 1048576 else f"{b/1024:.0f} KB"
+
+
+LIST_MB = 10                       # smaller files outside playtime_raw/ are not listed
+
+
+def data_files():
+    """[(label, bytes)], biggest first: every top-level JSON file, and the biggest one in each
+    other folder that holds JSON (updates_raw/, pics_raw/, shots/ ...)."""
+    out = [(p.name, p.stat().st_size) for p in HERE.glob("*.json")]
+    for d in HERE.iterdir():
+        if d.is_dir() and d != SHARD_DIR and not d.name.startswith("."):
+            files = [(p.stat().st_size, p.name) for p in d.glob("*.json")]
+            if files:
+                size, name = max(files)
+                out.append((f"{d.name}/{name} (biggest of {len(files)})", size))
+    return sorted(out, key=lambda x: -x[1])
 
 
 def main():
@@ -99,8 +116,15 @@ def main():
         flags.append(f"\U0001F7E1 WARN: mixed shard_ver {sorted(v for v in vers if v is not None)} — a reshard may be mid-flight or incomplete.")
     if bad:
         flags.append(f"\U0001F534 CRITICAL: {bad} shard file(s) are unreadable JSON.")
+    others = data_files()
+    for name, sz in others:
+        mb = sz / 1048576
+        if mb >= CRIT_MB:
+            flags.append(f"\U0001F534 CRITICAL: `{name}` is {mb:.1f} MB — GitHub rejects every push of a file over 100 MB, so its job would stop saving. Shrink or split it NOW.")
+        elif mb >= WARN_MB:
+            flags.append(f"\U0001F7E1 WARN: `{name}` is {mb:.1f} MB (GitHub warns at 50 MB; hard-rejects at 100).")
     if not flags:
-        flags.append("\U0001F7E2 OK: all shards well under 100 MB and evenly distributed.")
+        flags.append("\U0001F7E2 OK: every shard and data file is well under 100 MB, and the shards are evenly distributed.")
 
     # --- render SHARDS.md ---
     L = [
@@ -131,6 +155,11 @@ def main():
         L.append(f"| Addressable universe (≥{MIN_REVIEWS_FLOOR} reviews) | {addressable:,} → ~{addressable // n:,}/shard at full coverage |")
     if proj_full_mb is not None:
         L.append(f"| **Projected max shard at full coverage** | **~{proj_full_mb:.0f} MB** |")
+
+    L += ["", "## Other data files", "",
+          f"Top-level JSON files, and the biggest file in each other data folder, from {LIST_MB} MB up.", "",
+          "| File | Size | % of 100 MB |", "|---|---:|---:|"]
+    L += [f"| `{name}` | {human(sz)} | {100*sz/LIMIT:.1f}% |" for name, sz in others if sz >= LIST_MB * 1048576]
 
     # --- ROTATION: how long a shard waits between openings ------------------ #
     # This is the number that governs how fresh playtime can possibly be. A per-game

@@ -698,7 +698,7 @@ refresh trigger in §6 compares against, and `is_free` lives **here**, not in `p
 promo answers `is_free: true` + `discount_percent: 100` on top of the full price, and stored
 verbatim that snapshot outlives the promo (§15). Optional **`unknown`** (Oct 2026): present only
 on a game Steam's store has not answered for in `MAX_RECHECK` checks running — the time of the
-latest unanswered check; the rest of the record, `scraped_at` included, is the last answer
+latest counted unanswered check; the rest of the record, `scraped_at` included, is the last answer
 (§11 *Status unknown*).
 
 **`reviews_restore.json`** (temporary) — `{ _note, _format: [rating_pct, review_count],
@@ -706,13 +706,14 @@ wiped_from, sources, count, "games": {appid: [rating_pct, review_count]} }`. Eac
 review pair from before the Oct 2026 review wipe, read once by `scraper.py` at start-up and
 never written; not read by the frontend. Delete it once a scrape run has saved after it (§16).
 
-**`catalog.json`** — the scraper's own state; not read by the frontend. Nine keys:
+**`catalog.json`** — the scraper's own state; not read by the frontend. Main keys:
 `last_sync` (enumeration watermark), `skipped` (permanent — confirmed non-games), `pending`
 (`{appid: release_ts|null}` — the unreleased waiting room), `priority` (rebuilt each run from
 the active seeds, §6), `force_refresh` (the drained-first forced queue), `seeds_ledger`
 (`{seed_key: {kind, resolved_ts, ids, forced_applied}}`), and **`recheck`** (`{appid:
 strikes}` — apps whose `appdetails` returned `success:false`, retried across runs until they
-resolve or hit `MAX_RECHECK`, then moved to `skipped`; §3.1. A *stored* game is never moved:
+resolve or hit `MAX_RECHECK`, then moved to `skipped`; §3.1. Strikes count at most once per
+`STRIKE_HOURS` (6), timed by `strikes_at`, however often the scraper runs. A *stored* game is never moved:
 its strikes keep counting and its record is marked `unknown` — §11 *Status unknown*), and **`runs`** (the last
 `RUNS_KEPT` = 400 runs, one line each — `start`, `saved`, `stored`, `new`, `refreshed`, `pending`,
 `reviews_answered` / `_failed` / `_zero_kept`, `final` — upserted at every save by
@@ -1088,6 +1089,9 @@ The only job that discovers new games. Each run:
    time budget dispatches the next one itself (`chain_next_run()`: `gh workflow run scrape.yml`,
    `actions: write` + `GH_TOKEN` in `scrape.yml`); the `steam-scrape` group queues it behind
    the run's last seconds. A run that runs out of work does not, so an empty queue can't spin.
+   **Since Dec 2026 the hourly price pass wakes it** (`price_and_sale.py` `trigger_deploy()`) when
+   `games.json` has not been saved for an hour: runs had begun to finish their queue in 1–3 h, and
+   the next cron then came ~7 h later (up to 12), while new releases waited.
    Off switch without a code change: the repository variable `SCRAPE_CHAIN` = `0`. The cron
    stays as the backstop that restarts a broken chain. Until Dec 2026 an *unset* variable also
    meant off (a `null`-vs-`'0'` comparison in `scrape.yml`), so no run chained before then (§16).
@@ -1601,8 +1605,8 @@ git, not the browser.
 
 **Health monitor.** `shard_health.py` (daily via `.github/workflows/shard-health.yml`) writes
 **`SHARDS.md`**: per-shard count and size, distribution evenness, staleness, and a
-games-to-100 MB projection at full coverage — flagging any shard approaching the limit *before*
-it becomes a problem.
+games-to-100 MB projection at full coverage, plus every other data file over 10 MB — flagging
+any file approaching the limit *before* it becomes a problem.
 
 **Eligibility floor.** A game must have **≥5 all-time reviews** (`MIN_REVIEWS_FLOOR`) to enter
 the scrape queue at all. Five is the smallest count that always leaves one side with the 3 samples a
@@ -1849,9 +1853,7 @@ that blew past the 100 MB wall for playtime, so `updates_raw/NN.json` is sharded
 64 buckets, key `(appid // 10) % 64` (divide-by-10 first because appids are ~all multiples of
 10), as many buckets per run as the budget allows (above), `shard_ver`-gated reshard hook for any
 future key change. (It's far lighter than playtime — timestamps, not review objects — so the
-100 MB ceiling is distant. NOTE: `shard_health.py` currently monitors only `playtime_raw/`;
-pointing it at `updates_raw/` too is a cheap future add if these shards ever grow — tracked in
-[ROADMAP.md](ROADMAP.md) §3.5.)
+100 MB ceiling is distant; `SHARDS.md` lists its biggest file once it passes 10 MB.)
 
 **Fixed: the reshard path didn't used to commit (2026-07).** `updates_refresh.py`'s
 `ensure_sharding()` → `reshard_all()` (triggered whenever the stamped `shard_ver` doesn't match
@@ -1886,32 +1888,18 @@ timestamp lists for client-side window recompute. One writer per file holds:
 `updates_refresh.py` owns `updates_raw/NN.json`; `updates_summarize.py` owns `updates.json`;
 the raw job never writes the summary.
 
-**Frontend integration — column shipped; precedence flip still pending.** `index.html` loads
-`updates.json` and uses it two ways: (a) as a **fallback** for recency — where games.json's
-News-API `last_update_ts` is null, it backfills from `last_any_ts` (max of the tier
-timestamps); and (b) as the source for the **Updated column's cadence badge** — `upd_c90` /
-`upd_c365` summed across tiers from the `counts` windows (§11). The standalone **sortable
-Updated column** (between Released and Tags) is now shipped, sorting by update recency and
-showing the cadence badge where covered.
+**Frontend integration.** `index.html` uses `updates.json` two ways: (a) for recency — a game's
+last update is the **newer** of `last_any_ts` (max of the tier timestamps) and games.json's
+News-API `last_update_ts`; and (b) as the source for the **Updated column's cadence badge** —
+`upd_c90` / `upd_c365` summed across tiers from the `counts` windows (§11).
 
-**The precedence flip — still not done, but for a different reason than first written.** The
-plan was to make the event layer primary and News-API the fallback once shard coverage caught
-up. The original gate ("only 1/64 shards populated, rotation just started") **has been met and
-is no longer the blocker**: as of the 2026-07-22 snapshot all **64/64 `updates_raw/` shards are
-populated**, holding 78,663 games (63.3% of catalog). The real limiter is now structural:
-
-- `updates_refresh.py` gates on `MIN_REVIEWS_FLOOR = 10`, so ~45k sub-floor games are **never**
-  event-scraped. Raw coverage is therefore capped near 63% — and it has already reached that
-  ceiling (78,663 scraped vs a 78,898-game addressable set).
-- `updates.json` only carries games with **≥1 stored update event**, so it lands at **51,065
-  games (41.1%)** — the other ~27.6k scraped games genuinely have no qualifying events.
-- The News-API `last_update_ts` has **no review floor** and covers **76,666 games (61.7%)**.
-
-So a global precedence flip would *lose* recency data on ~25k games. The event layer currently
-fills only **886** of the News-API's nulls. The honest conclusion: **keep News-API primary**,
-and if the flip is ever wanted it has to be **per-game** ("prefer `last_any_ts` where present,
-else `last_update_ts`") rather than a blanket swap — or `updates_refresh.py`'s review floor has
-to drop first. See §3.1.
+**Why the newer of the two (Dec 2026).** Each source misses updates the other has. The event
+layer skips games under its 10-review floor and games with no qualifying event, so it covers
+~59k games against the News API's far larger set; the News API value is only as new as the
+game's last catalog scrape and misses some event posts. Until then the News API always won and
+the event layer only filled its blanks, so 6,262 games showed an older date than the one on
+file, 2,474 of them by over 30 days (S.T.A.L.K.E.R. 2 read 26 Oct with a major update on 21
+Dec). A future-dated event is a scheduled announcement and is ignored.
 
 ---
 
@@ -3770,8 +3758,9 @@ Each job's knobs live at the top of its own script:
   `SHARD_KEY_VER` whenever `shard_of()` changes — `ensure_sharding()` reshards in place on the
   next run when the version stamped in the shards doesn't match. `updates_raw/` uses the same
   key/count but its own `SHARD_KEY_VER` (currently `1`, versioned independently of playtime's).
-- **`WARN_MB` (50) / `CRIT_MB` (80)** (`shard_health.py`) — per-shard size thresholds for the
-  🟡/🔴 status flags in `SHARDS.md`, against the 100 MB hard GitHub limit.
+- **`WARN_MB` (50) / `CRIT_MB` (80)** (`shard_health.py`) — size thresholds for every shard
+  and data file: the 🟡/🔴 status flags in `SHARDS.md`, against the 100 MB hard GitHub limit. A 🔴
+  also fails the workflow run.
 - **`MIN_TRIPLES_FOR_LIVE` (30) / `MIN_PER_BUCKET` (15)** (`hltb_estimate.py`) — cold-start
   gates for the live ratio model (§8): below 30 real triples overall, the flat ratio falls back
   to frozen constants; below 15 samples in a given magnitude bucket, that bucket falls back to
@@ -3891,11 +3880,9 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   Measured (`SHARDS.md`, 2026-07-22): the biggest `playtime_raw/` shard is **13.27 MB**, median
   12.18 MB — ~87 MB of headroom, and the projection at full coverage is still only ~13 MB, so
   the wall is no longer a near-term concern. `pics_raw/` and `pics/` are sharded 64-ways too.
-  The **largest single file is now `games.json` at 62 MB**, ahead of `pics.json` (39 MB) and
-  `hltb.json` (35 MB) — it grows with the catalog and is the one to keep an eye on, though it
-  is still comfortably clear of the limit. Note `SHARDS.md` monitors **only `playtime_raw/`**;
-  pointing `shard_health.py` at the other three shard sets is a cheap open item (§9.5,
-  [ROADMAP.md](ROADMAP.md) §3.5).
+  The **largest single file is `games.json`**, and it grows with the catalog. It reached 69.5 MB
+  in Dec 2026, ~2.3 MB more a month; saving it without indentation brought it to 48 MB. `SHARDS.md`
+  lists every data file over 10 MB, warns from 50 MB, and from 80 MB its workflow fails.
 - **Sandbox limitation** (for maintenance): the dev environment can't reach Steam domains, so
   Steam-dependent code is unit-tested against documented response shapes and verified by
   running it live in Actions.
@@ -3918,6 +3905,15 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Smaller games.json, a scraper that doesn't sit idle, newest update date (29 Dec 2026).**
+  - `games.json` is saved without indentation: 69.5 → 48 MB, against GitHub's 100 MB limit.
+    `SHARDS.md` now lists every data file over 10 MB, and its workflow fails from 80 MB. §15.
+  - The hourly price pass starts a catalog scrape when none has saved for an hour. Because runs
+    are now closer together, an unanswered app collects at most one strike per 6 hours
+    (`STRIKE_HOURS`), so a short Steam outage can't use up all four. §6; `test_price_cadence.py`,
+    `test_scraper_handoff.py`.
+  - *Updated* shows the newer of the News API and event dates (6,262 games moved forward). §9.5.
+  - monitor.html's scrape chart adds the runs up per day; the table still lists each run. §11.7.
 - **Playtime sweep starved some shards (29 Dec 2026).** The rotation picked the shard with the
   oldest `generated_at`, but the first-touch fast lane (Sep 2026) rewrites a shard to add one
   game and moved that stamp too. Two shards had gone 50+ days without a pass, with ~1,640 of
