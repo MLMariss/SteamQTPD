@@ -29,10 +29,14 @@ on:
     # hourly passes from one long run). With STEAM_DELAY 1.5s this one job is at ~200/5min.
     # WATCH 403 rates: if they spike, raise the delay to 2.0 and/or drop to fewer slots.
     # The concurrency group below keeps raw runs from overlapping each other.
+    # Dec 2026: GitHub delivers ~3 of these 8 a day, 5-10 h apart, so a run that stops on its
+    # time budget now dispatches the next one itself (playtime_refresh.py chain_next_run). The
+    # cron is the backstop: it starts a pass when the last run finished its shards or failed.
     - cron: "23 1,4,7,10,13,16,19,22 * * *"
 
 permissions:
   contents: write           # commits one playtime_raw/NN.json shard per run (auto-migrates the old monolith on first run)
+  actions: write            # chain_next_run dispatches the next run of this workflow
 
 concurrency:
   group: steam-playtime-raw # never overlap raw-scrape runs; shared with the manual 3.1 / 3.2 / 3.4,
@@ -75,6 +79,10 @@ jobs:
       - name: Refresh review playtime (identity-keyed, sentiment-split)
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}   # optional (appreviews is keyless)
+          GH_TOKEN: ${{ github.token }}                 # `gh workflow run` (chain_next_run)
+          # Off switch, no code change: set the repository variable PLAYTIME_CHAIN to 0.
+          # Passed raw: an expression comparing an unset variable with '0' reads it as 0.
+          PLAYTIME_CHAIN: ${{ vars.PLAYTIME_CHAIN }}
           # 180 -> 165 so the WHOLE JOB fits inside the 3-hour cron gap. Measured runs
           # took 191-320 min against a 180-min gap, and because the concurrency group
           # uses cancel-in-progress: false (and GitHub keeps only ONE pending run per

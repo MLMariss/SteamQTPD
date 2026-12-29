@@ -349,7 +349,9 @@ Each job's knobs are at the top of its own script. The main ones:
   from going stale. A game sitting at the 3,000 ceiling gets its whole review window's playtimes
   re-fetched every 30 days, or sooner if it gained 1,000+ reviews. Spread out per game (each on
   its own clock, not a monthly batch), and it deepens visits that already happen rather than
-  adding new ones.
+  adding new ones. Games under the ceiling follow the same 30-day rule once their whole review
+  list is held, with quick checks of the newest reviews in between; games released in the last
+  90 days are re-read in full on every visit.
 
 ## Pace & limits
 The scraper captures very roughly ~1,000–1,200 games/hour (storefront rate limit ÷ 2

@@ -113,7 +113,7 @@ SCRAPER_REFRESH_DAYS = 7
 # Games older than the last tier (or undated) fall to REVIEW_FLOOR_DAYS: re-scraped at least
 # that often, behind every other trigger (Oct 2026; 0 = the old last_modified-only rule).
 REVIEW_TIERS = [(3, 0.25), (10, 0.5), (30, 1), (60, 2), (90, 3.5), (180, 7), (365, 15)]
-REVIEW_FLOOR_DAYS = 60
+REVIEW_FLOOR_DAYS = 30
 # pics_refresh.py (single-window --stale-days gate; default from pics.yml)
 PICS_STALE_DAYS = 14
 # Store-media re-check windows: trailers.py / shots.py VERIFY_DAYS (copied: both import
@@ -852,8 +852,9 @@ def main():
     L.append("**A surface refresh is not a full one.** For a game already holding "
              f"{PT_CEILING:,} reviews a normal visit stops after page 1, so only its newest "
              "~100 playtimes are re-read; positions below that stay frozen at whatever they "
-             "were when first captured. Small games (below their rung) are walked to the end "
-             "of Steam's list every visit, so for them this table *is* the whole story.")
+             "were when first captured. Games below the ceiling get the same quick check, with a "
+             f"walk to the end of Steam's list at least every {PT_REWALK_DAYS} d (every visit when "
+             "released under 90 d ago).")
     L.append("")
 
     # ---- AXIS 2c: the deep re-walk clock (ceiling games only) ----

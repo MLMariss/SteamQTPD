@@ -82,6 +82,7 @@ import json
 import os
 import re
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -316,6 +317,16 @@ REWALK_DELTA = int(os.environ.get("REWALK_DELTA", "1000"))  # +reviews churn acc
 # 1000s of reviews a week can't thrash a deep re-walk every visit (its newest-CAP
 # window is already the freshest slice — it does not need constant deep passes).
 REWALK_MIN_DAYS = 7
+
+# --- Quick checks: the same rule below the ceiling (Dec 2026) --------------- #
+# A game whose whole list we already hold (`exhausted`, under PER_GAME_CAP) was walked to the
+# end of that list on EVERY visit, because its rung is always above what it holds. A game with
+# 1,000-2,999 reviews is due every 5 days, so 4,800 of them cost ~9 of the ~18 h/day the
+# ladder asked for, against ~8.5 h/day of runs, and half the catalogue sat past its window.
+# Such a game now gets a QUICK CHECK (stop once the newest reviews are ones we hold) until
+# REWALK_DAYS have passed since its last full walk. Games released within QUICK_MIN_AGE_DAYS
+# keep the full walk every visit: their reviewers' playtimes are still climbing fast.
+QUICK_MIN_AGE_DAYS = 90
 
 # --- stop-on-seen tuning --------------------------------------------------- #
 # When growing, stop after this many CONSECUTIVE already-known reviews (a small
@@ -632,7 +643,7 @@ def _parse_review(rv):
 # --------------------------------------------------------------------------- #
 # Scrape one game: grow (new + deeper) + refresh-on-revisit, with the G1 cap
 # --------------------------------------------------------------------------- #
-def scrape_game(appid, stored_reviews, target, deep=False):
+def scrape_game(appid, stored_reviews, target, deep=False, quick=False):
     """Walk GetAppReviews newest-first, updating `stored_reviews` (a dict keyed by
     recommendationid) IN PLACE. Returns (added, refreshed, exhausted).
 
@@ -649,7 +660,12 @@ def scrape_game(appid, stored_reviews, target, deep=False):
     all new reviews. It deliberately stops at exactly the window depth
     (`target // PER_PAGE` pages) and no deeper — walking past it would start adding
     reviews OLDER than the window and evict just-refreshed recent ones, drifting the
-    sample backwards in time."""
+    sample backwards in time.
+
+    quick=True (see quick_check_ok) stops as soon as the newest reviews are ones we already
+    hold, whatever the rung. `exhausted` is then returned True: the list below them was read
+    to its end by an earlier walk."""
+    quick_stop = min(SEEN_STREAK_STOP, len(stored_reviews)) if quick else None
     added = refreshed = 0
     seen_streak = 0
     exhausted = False
@@ -707,6 +723,9 @@ def scrape_game(appid, stored_reviews, target, deep=False):
                 break
             if len(stored_reviews) >= target:
                 break                  # this visit's rung reached; ring-buffer holds newest
+            if quick and seen_streak >= quick_stop:
+                exhausted = True
+                break
 
         next_cursor = data.get("cursor")
         pages += 1
@@ -902,6 +921,22 @@ def is_eligible(rec, released_ts, last_update_ts, review_count, now, target):
         return True
     age = now - rec.get("scraped_at", 0)
     return age >= cooldown_days(released_ts, last_update_ts, review_count, now) * 86400
+
+
+def quick_check_ok(rec, released_ts, now):
+    """(True, last_full_walk_ts) when this visit may be a quick check, else (False, None).
+
+    `walk_at` is stored below the ceiling only by a quick check, so without one the last visit
+    WAS the full walk and `scraped_at` is its time."""
+    held = len(rec.get("reviews") or {})
+    if DEEPEN_TARGET or not rec.get("exhausted") or not 0 < held < PER_GAME_CAP:
+        return False, None
+    if released_ts and now - released_ts < QUICK_MIN_AGE_DAYS * 86400:
+        return False, None
+    walked = rec.get("walk_at") or rec.get("scraped_at", 0)
+    if REWALK_DAYS > 0 and now - walked >= REWALK_DAYS * 86400:
+        return False, None
+    return True, walked
 
 
 def is_low_yield(rec, review_count):
@@ -1188,6 +1223,23 @@ def first_touch_sweep(games, now, time_left):
     return done, shards, total_missing
 
 
+def chain_next_run():
+    """Ask for the next pass now (same scheme as scraper.py chain_next_run). GitHub delivers
+    ~3 of the 8 daily crons, hours apart, so the job sat idle ~15 h a day with a backlog.
+    Called only by a run that stopped on its time budget: one that ran out of shards leaves
+    the next pass to the cron. Needs `actions: write` and GH_TOKEN in playtime-raw.yml; the
+    repository variable PLAYTIME_CHAIN = 0 stops it. A failed dispatch leaves the cron."""
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("PLAYTIME_CHAIN", "").strip() == "0":
+        return
+    try:
+        r = subprocess.run(["gh", "workflow", "run", "playtime-raw.yml", "--ref", "main"],
+                           capture_output=True, text=True, timeout=60)
+        log("  next run requested (chained)" if r.returncode == 0
+            else f"  chain dispatch failed: {(r.stderr or r.stdout).strip()}")
+    except Exception as e:
+        log(f"  chain dispatch failed: {e}")
+
+
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
@@ -1262,9 +1314,9 @@ def main():
         log(f"[b{bucket:02d}] shard holds {len(raw)} games · {len(cands)} due")
 
         last_commit = time.time()
-        done = tot_added = tot_refreshed = tot_deep = 0
+        done = tot_added = tot_refreshed = tot_deep = tot_quick = 0
         hit_budget = False
-        for _score, aid, _rel, _lu, _rc in cands:
+        for _score, aid, rel, _lu, _rc in cands:
             if time_left() < TIME_BUFFER:
                 hit_budget = True
                 break
@@ -1292,7 +1344,10 @@ def main():
                             and (now - a_ts) >= REWALK_MIN_DAYS * 86400)
                     deep = aged or grew
 
-            added, refreshed, exhausted = scrape_game(aid, reviews, game_target, deep=deep)
+            quick, walked = quick_check_ok(rec, rel, now)
+
+            added, refreshed, exhausted = scrape_game(aid, reviews, game_target, deep=deep,
+                                                      quick=quick)
             now_ts = int(time.time())
             rec_out = {"reviews": reviews, "summary": summarize_game(reviews),
                        "exhausted": exhausted, "scraped_at": now_ts}
@@ -1313,7 +1368,12 @@ def main():
             # first backstop lands ~REWALK_DAYS out, naturally staggered per game rather
             # than firing for the whole ceiling population at once. On a plain top-up
             # visit the anchors are preserved so the churn/age deltas keep accumulating.
-            if len(reviews) >= PER_GAME_CAP and _rc is not None:
+            # A quick check never moves the clock: it carries the last full walk's time.
+            if quick and (exhausted or len(reviews) >= PER_GAME_CAP):
+                rec_out["walk_at"] = walked
+                if len(reviews) >= PER_GAME_CAP:
+                    rec_out["rc_at_walk"] = _rc
+            elif len(reviews) >= PER_GAME_CAP and _rc is not None:
                 if deep or held < game_target or rec.get("rc_at_walk") is None:
                     rec_out["rc_at_walk"], rec_out["walk_at"] = _rc, now_ts
                 else:
@@ -1323,6 +1383,8 @@ def main():
             done += 1; tot_added += added; tot_refreshed += refreshed
             if deep:
                 tot_deep += 1
+            if quick:
+                tot_quick += 1
             mu, md = summary["median_up"], summary["median_down"]
             mu_h = f"{mu/60:.1f}h" if mu is not None else "—"
             md_h = f"{md/60:.1f}h" if md is not None else "—"
@@ -1346,7 +1408,8 @@ def main():
                          f"(+{tot_added} reviews, ~{tot_refreshed} refreshed; shard {len(raw)})")
         grand_done += done; grand_added += tot_added; grand_refreshed += tot_refreshed
         log(f"[b{bucket:02d}] done: {done} games (+{tot_added} new, ~{tot_refreshed} refreshed"
-            f"{f', {tot_deep} deep re-walks' if tot_deep else ''})")
+            f"{f', {tot_deep} deep re-walks' if tot_deep else ''}"
+            f"{f', {tot_quick} quick checks' if tot_quick else ''})")
         if hit_budget:
             log("Time budget reached; wrapping up.")
             break
@@ -1357,6 +1420,8 @@ def main():
                    f"{f', {ft_missing - ft_done} still never-seen' if ft_missing > ft_done else ''}")
     log(f"\nDone. {shards_touched} shard(s), {grand_done} games this run: "
         f"+{grand_added} new reviews, ~{grand_refreshed} refreshed{ft_note}.")
+    if time_left() < TIME_BUFFER:
+        chain_next_run()
     return 0
 
 

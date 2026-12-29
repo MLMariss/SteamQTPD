@@ -244,7 +244,7 @@ const TIP = {
   },
   rows: {
     games_young:"How long ago each game released in the past year last had its reviews (and the rest of its store record) fetched. These are re-checked on a ladder: every 6 hours in the first 3 days after release, widening to every 15 days by the first anniversary. Normal: a few days at most.",
-    games_old:"The same for games released more than a year ago — most of the catalog. They are re-scraped when their store page changes, when Steam's own rating % drifts 3+ points from ours, and, since 26 Oct 2026, at least every 60 days. Before that rule most still carried the review counts from the first full scrape in early July, so this climbed a day per day; it falls below 60 days as that backlog drains.",
+    games_old:"The same for games released more than a year ago — most of the catalog. They are re-scraped when their store page changes, when Steam's own rating % drifts 3+ points from ours, and at least every 30 days (60 until 29 Dec 2026; no limit before 26 Oct 2026). Most were last re-scraped together in mid-December, so this climbs a day per day and drops when they come due together.",
     games:"Both groups together — the only review-age series recorded before 26 Oct 2026. Older games are about four in five of the catalog, so the median sits among them; that is why it rose by exactly a day every day.",
     prices:"When each game's price was last checked. The hourly sweep re-checks every priced game, so both lines should stay near zero.",
     recent:"When each game's 30-day review score was last checked: every 4 days for games patched in the last 90 days, every 30 days for the rest. The lines saw-tooth as the 30-day batch ages and is redone.",

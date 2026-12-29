@@ -92,8 +92,9 @@ def _pt_deep_note(d):
         note += (f" **{d['unanchored']:,} have no anchor at all** (never deep-walked). ")
     else:
         note += (" Every ceiling game has its deep clock running. ")
-    note += ("Games below the ceiling are walked to the end of Steam's list on every "
-             "visit, so this axis does not apply to them.")
+    note += (f"Games below the ceiling are walked to the end of Steam's list at least every "
+             f"{CV.PT_REWALK_DAYS}d (every visit when released under 90d ago), with quick checks of "
+             "the newest reviews in between; this axis does not count them.")
     return note
 
 # --- status: MISSED SCHEDULED FIRES, not an age ratio -------------------------

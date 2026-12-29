@@ -307,13 +307,49 @@ for name, get in [("no reply / the old endpoint's HTML", lambda *a, **k: None),
     check(f"{name}: nothing added, nothing lost, NOT exhausted",
           added == 0 and held == {"1": {"pt": 5, "up": True, "ts": NOW}} and exhausted is False)
 
+print("\n== playtime: quick checks between full walks, below the ceiling ==")
+def full_held():
+    h = {}
+    P.get = fake_steam(); P.scrape_game(236390, h, 1000)
+    return h
+held = full_held(); del held["9000"]; del SENT[:]
+added, refreshed, exhausted = P.scrape_game(236390, held, 1000, quick=True)
+check("quick check: one request, new review caught, still exhausted",
+      len(SENT) == 1 and added == 1 and len(held) == 250 and exhausted is True)
+held = full_held(); held = {k: held[k] for k in list(held)[150:]}; del SENT[:]
+added, _, exhausted = P.scrape_game(236390, held, 1000, quick=True)
+check("quick check walks on through 150 new reviews", added == 150 and len(SENT) == 2 and len(held) == 250)
+small, FAKE_ALL = FAKE[:13], FAKE
+FAKE = small; held = full_held(); del SENT[:]
+added, _, exhausted = P.scrape_game(236390, held, 1000, quick=True)
+check("a 13-review game stops after its one page", len(SENT) == 1 and exhausted is True)
+FAKE = FAKE_ALL
+check("reaching the rung is not reported as exhausted",
+      P.scrape_game(236390, {"1": {"pt": 1, "up": True, "ts": 1}}, 100, quick=True)[2] is False)
+P.get = lambda *a, **k: None
+check("no reply on a quick check is NOT exhausted",
+      P.scrape_game(236390, {"1": {"pt": 5, "up": True, "ts": NOW}}, 1000, quick=True)[2] is False)
+revs = {str(i): {} for i in range(500)}
+old = NOW - 800 * DAY
+r = {"reviews": revs, "exhausted": True, "scraped_at": NOW - 6 * DAY}
+check("full walk 6d ago -> quick, clock = scraped_at", P.quick_check_ok(r, old, NOW) == (True, NOW - 6 * DAY))
+check("full walk 30d ago -> full", P.quick_check_ok(dict(r, walk_at=NOW - 30 * DAY), old, NOW)[0] is False)
+check("quick checks do not reset the clock",
+      P.quick_check_ok(dict(r, walk_at=NOW - 29 * DAY), old, NOW) == (True, NOW - 29 * DAY))
+check("released 60d ago -> full every visit", P.quick_check_ok(r, NOW - 60 * DAY, NOW)[0] is False)
+check("no release date -> quick", P.quick_check_ok(r, None, NOW)[0] is True)
+check("list not fully held -> full", P.quick_check_ok(dict(r, exhausted=False), old, NOW)[0] is False)
+check("at the ceiling -> the deep re-walk rule, not this one",
+      P.quick_check_ok(dict(r, reviews={str(i): 0 for i in range(P.PER_GAME_CAP)}), old, NOW)[0] is False)
+check("never scraped -> full", P.quick_check_ok({}, old, NOW)[0] is False)
+
 print("\n== scraper: the REVIEW_FLOOR_DAYS floor under the review ladder ==")
 import scraper as S
 S.PICS_REV_DELTA = 0                       # keep the real pics.json out of it
 now = int(S.time.time())
 processed = {
-    "1": {"appid": 1, "release_ts": now - 800 * DAY, "scraped_at": now - 61 * DAY},  # old, past the floor
-    "2": {"appid": 2, "release_ts": now - 800 * DAY, "scraped_at": now - 59 * DAY},  # old, inside it
+    "1": {"appid": 1, "release_ts": now - 800 * DAY, "scraped_at": now - (S.REVIEW_FLOOR_DAYS + 1) * DAY},  # old, past the floor
+    "2": {"appid": 2, "release_ts": now - 800 * DAY, "scraped_at": now - (S.REVIEW_FLOOR_DAYS - 1) * DAY},  # old, inside it
     "3": {"appid": 3, "release_ts": now - 100 * DAY, "scraped_at": now - 8 * DAY},   # 90-180d tier (7d), due
     "4": {"appid": 4, "release_ts": now - 800 * DAY, "scraped_at": now - 2 * DAY},   # old, store page moved
     "5": {"appid": 5, "scraped_at": now - 90 * DAY},                                # no release date
