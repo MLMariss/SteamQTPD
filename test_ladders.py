@@ -312,8 +312,8 @@ import scraper as S
 S.PICS_REV_DELTA = 0                       # keep the real pics.json out of it
 now = int(S.time.time())
 processed = {
-    "1": {"appid": 1, "release_ts": now - 800 * DAY, "scraped_at": now - 61 * DAY},  # old, past the floor
-    "2": {"appid": 2, "release_ts": now - 800 * DAY, "scraped_at": now - 59 * DAY},  # old, inside it
+    "1": {"appid": 1, "release_ts": now - 800 * DAY, "scraped_at": now - (S.REVIEW_FLOOR_DAYS + 1) * DAY},  # old, past the floor
+    "2": {"appid": 2, "release_ts": now - 800 * DAY, "scraped_at": now - (S.REVIEW_FLOOR_DAYS - 1) * DAY},  # old, inside it
     "3": {"appid": 3, "release_ts": now - 100 * DAY, "scraped_at": now - 8 * DAY},   # 90-180d tier (7d), due
     "4": {"appid": 4, "release_ts": now - 800 * DAY, "scraped_at": now - 2 * DAY},   # old, store page moved
     "5": {"appid": 5, "scraped_at": now - 90 * DAY},                                # no release date

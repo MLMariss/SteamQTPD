@@ -63,7 +63,7 @@ FILES = ["games", "prices", "recent", "playtime", "ratings", "hltb", "tags", "tr
 # Files with a per-game timestamp, in the order of the row_p50 / row_p95 arrays. games_young /
 # games_old split games.json's scraped_at at the end of the scraper's review ladder: a game
 # released within YOUNG_DAYS is re-scraped on the age tiers (6h to 15d), an older or undated one
-# on store-page changes, PICS drift and the 60-day floor (scraper.py REVIEW_TIERS /
+# on store-page changes, PICS drift and the 30-day floor (scraper.py REVIEW_TIERS /
 # REVIEW_FLOOR_DAYS). One median over both described neither: on 26 Oct 2026 it read 109 days
 # while the young side was at 2. Appended 26 Oct 2026, so older snapshots carry shorter arrays;
 # the page reads a missing entry as no data.

@@ -1107,7 +1107,7 @@ prior 30 days had a **median scrape age of 13 days**. Four triggers now feed one
 | 1 | `last_modified` moved past `scraped_at` | store/depot edits (the original signal) |
 | 2 | **`REVIEW_TIERS`** — per-game cooldown widening with age since release | review score/count drift on everything under a year old |
 | 3 | **`PICS_REV_DELTA`** — `pics.json`'s `rev` % moved ≥3 pt since our last scrape (baseline: `catalog.json` `pics_seen`) | review movement on games of *any* age. Until Dec 2026 it compared `rev` with our `rating_pct`, a different measure, and re-queued the same ~19.5k games every run (§16) |
-| 4 | **`REVIEW_FLOOR_DAYS`** (60) — nothing re-scraped the game for that long | review **counts** on games past the ladder, which no other trigger reaches (Oct 2026) |
+| 4 | **`REVIEW_FLOOR_DAYS`** (30) — nothing re-scraped the game for that long | review **counts** on games past the ladder, which no other trigger reaches (Oct 2026) |
 
 Ahead of all three (Oct 2026): every stored game in `catalog["recheck"]` or marked `unknown` —
 Steam stopped answering for it — is asked again every run, first (§11 *Status unknown*).
@@ -1123,10 +1123,10 @@ whenever it was first scraped. The pipeline monitor showed the size of it on 26 
 out under a year had a median review age of 2.2 days, games over a year **109 days** — ~72k of
 them still on counts from the first full sweep in early July, the all-games median rising
 exactly a day per day. `REVIEW_FLOOR_DAYS` re-scrapes any stored game (undated ones too) not
-re-scraped for 60 days, ranked **behind every other trigger**, so it spends only the run time
-the real work leaves over. Steady state ~105k / 60 ≈ 1.75k refreshes a day (~3.5k storefront
-calls, under an hour of run time); the first pass drains the ~77k-game backlog oldest-first from
-spare capacity over a few days. New games keep their `NEW_RESERVE_FRAC` (25%) share of each
+re-scraped for 30 days (60 until 29 Dec 2026), ranked **behind every other trigger**, so it spends only the run time
+the real work leaves over. Steady state ~110k / 30 ≈ 3.7k refreshes a day (~2 h of run time), in
+waves rather than evenly while most games share a scrape date (mid-December 2026); the first pass
+drained the ~77k-game backlog oldest-first from spare capacity. New games keep their `NEW_RESERVE_FRAC` (25%) share of each
 run meanwhile — ~15 a run, done in its first minutes; only a flood of new apps would notice, held
 to that share rather than the whole run while the backlog lasts. `coverage.py` mirrors it (`schedule_scraper` scores older games
 against the floor, so FRESHNESS.md counts the backlog as *pending refresh* until it drains).
@@ -1156,7 +1156,7 @@ complements the tiers rather than replacing them. `scraper.py` reads `pics.json`
 **Queue order.** `select_work()` ranks every due game so the fastest-moving numbers go first
 and the one-time catch-up can't starve genuine work: forced re-scrapes (reserved share) →
 tiers `0-3d` / `3-10d` / `10-30d` → PICS drift → `last_modified` → tiers `30-60d` through
-`180-365d` → the 60-day floor. Within a rank, oldest-scraped first. Set `REVIEW_TIER_REFRESH=0`,
+`180-365d` → the 30-day floor. Within a rank, oldest-scraped first. Set `REVIEW_TIER_REFRESH=0`,
 `PICS_REV_DELTA=0` and `REVIEW_FLOOR_DAYS=0` to restore the old `last_modified`-only behaviour
 exactly.
 
@@ -3214,7 +3214,7 @@ something."
 
 | Frontend value(s) | Storage file | Scraper | Per-game staleness key | Refresh rule |
 |---|---|---|---|---|
-| name, appid, release, rating %, review count, `last_update_ts` | `games.json` | `scraper.py` | `scraped_at` | age-tiered by time since release (6h → 15d, `REVIEW_TIERS`, re-checked mid-run under 30d); plus Steam `last_modified`, PICS review-drift, and a 60-day floor for everything past the ladder (`REVIEW_FLOOR_DAYS`, §6) |
+| name, appid, release, rating %, review count, `last_update_ts` | `games.json` | `scraper.py` | `scraped_at` | age-tiered by time since release (6h → 15d, `REVIEW_TIERS`, re-checked mid-run under 30d); plus Steam `last_modified`, PICS review-drift, and a 30-day floor for everything past the ladder (`REVIEW_FLOOR_DAYS`, §6) |
 | price, discount, sale-end | `prices.json` | `price_and_sale.py` | `scraped_at` | no cooldown — whole non-free base re-batched hourly, on the hour |
 | tags | `tags.json` | `tags_refresh.py` | **none** | fetch-once, **no rescrape** ([ROADMAP.md](ROADMAP.md) §3.5) |
 | recent 30d % / count | `recent.json` | `recent_refresh.py` | `recent_scraped_at` | two-track: active 4d / dormant 30d |
@@ -3676,7 +3676,7 @@ Each job's knobs live at the top of its own script:
   cron grid are real rather than nominal (§6). Raising it widens the mid-run re-scan set.
 - **`PICS_REV_DELTA` (3)** (scraper) — percentage points `pics.json`'s `rev` must move from the
   value seen at our last scrape (`catalog.json` `pics_seen`) to queue a re-scrape (§6). `0` disables.
-- **`REVIEW_FLOOR_DAYS` (60)** (scraper; mirrored in `coverage.py`) — the longest any stored
+- **`REVIEW_FLOOR_DAYS` (30)** (scraper; mirrored in `coverage.py`) — the longest any stored
   game goes without a re-scrape; ranked behind all other refresh work (§6). `0` disables.
 - **`FORCE_RESERVE_FRAC` (0.5) / `NEW_RESERVE_FRAC` (0.25)** (scraper) — guaranteed minimum
   share of each run's pops for the forced-re-scrape drain and for new coverage, so neither
@@ -3911,6 +3911,10 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Review floor 60 → 30 days (29 Dec 2026).** With the drift loop fixed and the backlog drained,
+  scrape runs ended early on an empty queue (~6 h of work a day). `REVIEW_FLOOR_DAYS` is now 30 in
+  `scraper.py` and `coverage.py`: ~2 h a day more on average. ~100k games were last scraped
+  together in mid-December, so they come due in one wave in mid-January. §6; `test_ladders.py`.
 - **PICS: change-number sweep replaces the change feed (18 Dec 2026).** `--changes` used PICS's
   change feed, which lists changes only ~4 h back; with runs 5.5–12 h apart it answered about one
   run in ten since 2 Nov, so changed games waited for the 14-day backstop and `notices.py`'s

@@ -153,12 +153,13 @@ PICS_REV_DELTA = int(os.environ.get("PICS_REV_DELTA", "3"))
 # still carried counts from the first full sweep in early July, a median of 109 days old
 # (the pipeline monitor's per-game age chart). The floor re-scrapes any stored game whose
 # `scraped_at` is older than this, ranked BEHIND every other trigger, so it only spends run
-# time the real work left over. Steady state ~105k / 60 = ~1.75k refreshes/day (~3.5k
-# storefront calls, under an hour of run time); the first pass is the ~72k backlog, drained
+# time the real work left over. 30 days since 29 Dec 2026 (was 60): with the backlog gone runs
+# were ending early, ~6h of work a day. Steady state ~110k / 30 = ~3.7k refreshes/day (~2h of
+# run time), in waves while most games share a scrape date; the first pass was the ~72k backlog, drained
 # oldest-first from the spare capacity over a few days. New games keep their NEW_RESERVE_FRAC
 # share of every run meanwhile (~15 a run, done in its first minutes); only a flood of new
 # apps would notice, held to that share instead of the whole run. Set to 0 to disable.
-REVIEW_FLOOR_DAYS = float(os.environ.get("REVIEW_FLOOR_DAYS", "60"))
+REVIEW_FLOOR_DAYS = float(os.environ.get("REVIEW_FLOOR_DAYS", "30"))
 
 # TOP_TAGS / SteamSpy tags moved to tags_refresh.py (it was the slowest per-game call).
 COUNTRY = "us"                  # cc=us => USD prices

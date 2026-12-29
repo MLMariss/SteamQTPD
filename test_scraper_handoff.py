@@ -87,7 +87,7 @@ def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=
     return games, catalog, asked, gh
 
 
-old = NOW - 100 * D                        # past the 60-day floor
+old = NOW - 100 * D                        # past the 30-day floor
 shell = {"appid": 100, "title": "Shell", "review_count": 0, "release_date": "To be announced",
          "release_ts": None, "scraped_at": old}
 ninja = {"appid": 300, "title": "Mark of the Ninja", "review_count": 15873, "rating_pct": 95,
