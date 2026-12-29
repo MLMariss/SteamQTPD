@@ -556,7 +556,7 @@ shelves*).
 | `scraper.py`            | `games.json`, `catalog.json` | long runs, off-peak | The only finder of *new* games. |
 | `price_and_sale.py`     | `prices.json`       | hourly passes    | Fast-changing layer: price, discount, sale end. **Dispatches `pages.yml` after every pass** — the Pages cron alone left the 2026-10-01 sale unpublished for hours. |
 | `recent_refresh.py`     | `recent.json`       | rolling          | 30-day review score; offset cron for freshness. |
-| `playtime_refresh.py`   | `playtime_raw/NN.json` | overnight     | Per-review playtime, sharded (**up to 24 buckets/run, oldest-scraped first** — a staleness sweep that cycles all 64 shards in ~8 h, §9); commits every 30 min + per shard. |
+| `playtime_refresh.py`   | `playtime_raw/NN.json` | ~3 h runs, back to back while games are due | Per-review playtime, sharded (**longest-unswept bucket first**, ~3–10 a run, §9); commits every 30 min + per shard. |
 | `pics_refresh.py`     | `pics_raw/` (64 shards) + `pics_state.json` | daily full + 3× catch-up, time-budgeted | Anonymous Steam CM (PICS) session, NOT storefront HTTP; separate rate surface. Reads appids from `games.json`; fetches never-seen games, then every stored game whose PICS change number moved past its `_cn` (`--changes`), then the `--stale-days` backstop. Checkpoint-flushes every 15 min. |
 | `pics_summarize.py`   | `pics/` (64 shards)      | after refresh     | Derives frontend view from `pics_raw/`; stores IDs (decode via lookup maps). |
 | `trailers.py`         | `trailers.json`, `trailers_upcoming.json` | daily `13 5 * * *` | Batched `GetItems`; new games (released and upcoming) next run, misses after 30d, every hit re-checked every 60d (§2.1). + `trailers_state.json`. |
@@ -595,7 +595,7 @@ refit.
 
 **They run as chained steps at the end of `playtime-raw.yml`**, right after `playtime_refresh.py`
 commits the freshly-updated shards — so the lean frontend files refresh on *every* raw pass
-(`23 1,4,7,10,13,16,19,22 * * *`, ~8×/day), immediately tracking the shards instead of lagging
+(chained runs, with `23 1,4,7,10,13,16,19,22 * * *` as backstop), immediately tracking the shards instead of lagging
 them. Both steps use `if: always()`, so a soft-failing raw pass (e.g. a 403 storefront-budget
 wrap-up) still publishes summaries from whatever shards exist. Each summarizer still self-commits
 its one file through `gitsync.py`.
@@ -1543,9 +1543,8 @@ split into **64 shards under `playtime_raw/NN.json`**, keyed by
 `shard_of(appid) = (appid // 10) % 64`. The `// 10` is load-bearing: Steam appids are ~100%
 multiples of 10, so a plain `appid % 64` piles every game into the *even* buckets (odd buckets
 get ~nothing) — dividing by 10 first strips that factor and spreads them evenly (measured
-max/mean 1.06). Each run processes **one bucket**, chosen by `GITHUB_RUN_NUMBER % 64`,
-so it loads/commits only ~12 MB (measured median; max 13.27 MB — see `SHARDS.md`) and rotates
-through all 64 buckets over ~64 runs.
+max/mean 1.06). Shards are loaded and committed one at a time
+(sizes in `SHARDS.md`); which ones a run opens is the staleness sweep below.
 `ensure_sharding()` is idempotent and version-gated by `SHARD_KEY_VER`: on the first run it
 splits the legacy monolith and `git rm`s it; if `shard_of()` ever changes it reshards in place
 (a plain file upload is all it takes); otherwise it's a fast no-op.
@@ -1572,9 +1571,12 @@ ever touching them. A run now works up to `MAX_SHARDS_PER_RUN` (**24**) buckets:
    ~18 MB files must not cost ~1.1 GB of I/O. This over-counts slightly (a game whose stored
    record is already fresh still scores as due), which is fine — it only affects *which shards
    have work*, not the sweep order.
-2. **Select — oldest-scraped first (the sweep).** Buckets are ordered by their stored
-   `generated_at` (read from a ~200-byte file *header*, never the body), oldest first, so every
-   run drains whatever has waited longest. This bounds the full cycle to
+2. **Select — longest-unswept first (the sweep).** Buckets are ordered by their stored
+   `swept_at` (read from a ~200-byte file *header*), oldest first, so every run drains whatever
+   has waited longest. Only a pass that finishes the shard moves `swept_at`; one cut short by the
+   budget is resumed first by the next run. Until Dec 2026 the order used `generated_at`, which
+   the fast lane also moves when it adds one new game, so shards were sent to the back unworked:
+   on 29 Dec two had gone 50+ days without a pass and 13 over three weeks. This bounds the full cycle to
    `ceil(NSHARDS / (shards_per_run × runs_per_day))` — every shard swept on a predictable
    schedule instead of a hot core hogging the budget. Ties break by due-count (clear the most
    backlog per open). The `GITHUB_RUN_NUMBER % 64` anchor is kept only as a **floor** for the
@@ -1586,10 +1588,8 @@ ever touching them. A run now works up to `MAX_SHARDS_PER_RUN` (**24**) buckets:
    at ~one shard and an interrupted run has already persisted every completed shard. The exact
    eligibility gate is re-applied per shard once its bodies are in hand.
 
-The cap is 24, not 12, because it was free: measured runs cleared 12 shards in ~23 of their
-180-minute budget — 87% idle. At 24 shards × 8 runs/day = 192 shard-visits/day against 64 shards,
-a full sweep of *every* shard completes in **~8 h worst-case**, versus the old ~8-day tail, with
-the time budget still far from binding (raise the cap further for a faster cycle).
+The cap of 24 does not bind: runs stop on time after ~3–10 shards. `SHARDS.md` *Rotation* shows
+the real time since each shard's last full pass.
 
 **Robust commit.** Each shard commit hard-resets to `origin/main` and re-applies only this
 run's shard before pushing — since only this job writes a given shard, that can never conflict
@@ -1604,15 +1604,12 @@ git, not the browser.
 games-to-100 MB projection at full coverage — flagging any shard approaching the limit *before*
 it becomes a problem.
 
-**Eligibility floor.** A game must have **≥10 all-time reviews** (`MIN_REVIEWS_FLOOR`) to enter
-the scrape queue at all. Below the floor there aren't enough reviews to survive the summarizer's
-≥3-per-side split, so scraping them would spend storefront budget for a median that gets nulled
-out anyway. The gate is applied at candidate selection against the **live `review_count` from
+**Eligibility floor.** A game must have **≥5 all-time reviews** (`MIN_REVIEWS_FLOOR`) to enter
+the scrape queue at all. Five is the smallest count that always leaves one side with the 3 samples a
+median needs (it was 10 until Sep 2026). The gate is applied at candidate selection against the **live `review_count` from
 `games.json`**, so it's "skip for now," not permanent exclusion — a game re-qualifies the moment
-its review count crosses 10. Measured at the 2026-07-22 snapshot: the floor removes **45,312**
-games (~36% of the 124,210 catalog), leaving an addressable set of **78,898** — of which raw
-playtime already covers **78,796 (99.9% of addressable)**. The backfill is effectively done; the
-job's remaining work is re-walking covered games on their two-track cooldown, not filling.
+its review count crosses 5. `COVERAGE.md` has the live counts (Dec 2026: ~106k of ~145k games
+addressable, 99.9% covered), so the job's work is re-walking covered games, not filling.
 
 **Refresh ladder (Jul 2026) — replaces the flat 7 d / 30 d cooldown.** The old gate treated a
 game released yesterday the same as one from 2019, but review playtime moves fastest exactly
@@ -3234,7 +3231,7 @@ something."
 | recent 30d % / count | `recent.json` | `recent_refresh.py` | `recent_scraped_at` | two-track: active 4d / dormant 30d |
 | HLTB main/extra/complete/avg + `est` (**calibration only**, not shown) | `hltb.json` | `hltb_refresh.py` | `fetched_at` | partial 14d / full 365d; blank backoff 3→30→180d |
 | Length (hours, n_up, genre, raw/reason on adjusted rows) | `length.json` ← `playtime.json` + `length_coefs.json` | `length_model.py` (apply on every 2.3 pass; `--fit` weekly) | `generated_at` (file-level) | follows `playtime.json`; coefficients weekly |
-| median playtime ↑/↓ + n | `playtime.json` ← `playtime_raw/` | `playtime_refresh.py` → `playtime_summarize.py` | **none per-game** (proxy: newest review `ts`) | two-track: active 7d / dormant 30d; floor 10 reviews |
+| median playtime ↑/↓ + n | `playtime.json` ← `playtime_raw/` | `playtime_refresh.py` → `playtime_summarize.py` | `scraped_at` (last visit), `walk_at` (last full walk) | release-age ladder 1d → 30d, popular games sooner (§9); floor 5 reviews |
 | weighted rating (steam/raw/capped + n) | `ratings.json` ← `playtime_raw/` | `ratings_summarize.py` | inherits `playtime_raw/` | derived on every raw pass |
 | cadence badge `upd_c90` / `upd_c365`, `last_update_ts` backfill | `updates.json` ← `updates_raw/` | `updates_refresh.py` → `updates_summarize.py` | `scraped_at` (in `updates_raw/`) | two-track: active 7d / dormant 45d; floor 10 reviews |
 | header art, PICS tags, Deck/controller, EA / adult / VR-only flags, AI disclosure, EULA, family-share, Metacritic | `pics.json` ← `pics/` ← `pics_raw/` | `pics_refresh.py` → `pics_summarize.py` → `pics_merge.py` | `_ts` (in `pics_raw/`) | change-driven (`--changes`, daily + 3× catch-up) over a flat `--stale-days` (14) backstop; **no review floor** |
@@ -3274,13 +3271,9 @@ the top of the file) so the doc can't drift from the real `is_eligible()` gates.
 scrapers that don't fit the two-track shape (`games.json` core, `hltb.json`, `prices.json`) are
 reported as inline fresh/overdue lines rather than table rows.
 
-**Known approximation (playtime).** `playtime_raw/` stores a timestamp per *review*, not per
-*game*, so playtime staleness uses each game's **newest review `ts`** as a proxy. A game with
-no recent reviews reads as overdue even if freshly walked, so its `overdue` figure is an
-**upper bound** (marked `†` in the table), not exact backlog — unlike Update events, which has
-a real per-game `scraped_at`. An exact figure needs a per-game `scraped_at` added to the shard
-records. **Tags** have no timestamp at all and are Axis-1-only until one is added. Both are
-tracked in [ROADMAP.md](ROADMAP.md) §3.5.
+**Playtime** has been measured on each game's own `scraped_at` since Sep 2026 (before that, on its
+newest review's `ts`, which read quiet games as overdue). **Tags** have no timestamp at all and are
+Axis-1-only until one is added ([ROADMAP.md](ROADMAP.md) §3.5).
 
 **The newer layers (Oct 2026).** Axis 1 carries rows for store trailers, screenshots, demos and
 EA dates (the last two as incidence, not gaps), and a section for **the upcoming catalogue**:
@@ -3925,6 +3918,14 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Playtime sweep starved some shards (29 Dec 2026).** The rotation picked the shard with the
+  oldest `generated_at`, but the first-touch fast lane (Sep 2026) rewrites a shard to add one
+  game and moved that stamp too. Two shards had gone 50+ days without a pass, with ~1,640 of
+  ~1,660 games overdue, while `SHARDS.md` read a 19 h median. Shards now carry `swept_at`, set
+  only when the rotation finishes them; until a shard's first such pass the median `scraped_at` of
+  its games stands in, so `SHARDS.md` *Rotation* reads high for about the first cycle. §9; `test_ladders.py`. Same pass: `players.py` joined
+  FRESHNESS.md, and docs that still described the 8 h sweep, the 10-review floor and the
+  staleness proxy were corrected.
 - **Playtime: quick checks + chained runs (29 Dec 2026).** 51% of `playtime_raw/` rows were past
   their window: the ladder needed ~18 h of requests a day, and GitHub delivered ~3 of the 8 crons
   (~8.5 h). Fully-held games under the 3,000 ceiling get a one-page quick check between 30-day

@@ -44,7 +44,7 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 > **This is not the only backlog — check the other two before proposing something.**
 > `docs/ONBOARDING_PLAN.md` holds 18 scored solutions for the *learning curve* (S1–S18) with
 > its own build log; `INESKA_IMPROVEMENTS.md` holds an outside reviewer's cold-arrival findings
-> (23 items, all shipped). Items there are tracked by their own IDs and **do not appear in this
+> (35 items, all shipped). Items there are tracked by their own IDs and **do not appear in this
 > index**. Recently shipped from ONBOARDING_PLAN and therefore already answered: **preset
 > shelves** (S3, with the *Length range* and *Released within* filters they needed),
 > **tap-tooltips on touch** (S15), and **plain-word Length labels + an accessible colour
@@ -58,7 +58,6 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Update-events **precedence flip** | §3.1 / §9.5 | Re-scoped — needs a per-game preference or a lower review floor, not more coverage |
 | Mod support & mod count | §3.1 | Nothing; Workshop counts are retrievable |
 | Co-op max player count | §3.1 | Nothing; expect partial coverage |
-| Anti-cheat type | §3.1 | Encoding "invasive or not" as a judgement |
 | Min-reviews: single- vs multi-select | §3.2 | **A decision from you** — the request contradicts the current deliberate design |
 | **Weighted score / QTPD on the 30-day period** | §3.2 | A decision on the fall-back and on recomputing the weighted score from a 30-day input |
 | Mobile progressive disclosure | §3.2 / §3.4 | Nothing; partly addressed by Grid's tap-to-expand |
@@ -66,9 +65,8 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Playtime ladder ceiling 3,000 → 5,000 | §3.5 | Git-growth appetite (shipped at 3,000) |
 | `shard_health.py` covers only `playtime_raw/` | §3.5 | Nothing — cheap add |
 | `tags.json` has no timestamp or rescrape cadence | §3.5 | Needs a per-entry `scraped_at` first |
-| Exact playtime staleness (per-game `scraped_at`) | §3.5 | Needs a shard-record field added |
 | Scraper throughput levers (reviews-only pass) | §3.5 | Not needed today; documented for when it is |
-| Uniform-refresh review (dormant lanes) | §3.5 | Waiting for the fill frontier to fully drain |
+| Uniform-refresh review (dormant lanes) | §3.5 | Frontier drained. Started: the scraper's floor is 30 days since Dec 2026; the 30-day score and update-event lanes are not reviewed yet |
 | isthereanydeal · sequel graph · dev-team grouping · buzz metric · trading cards · studio health | §3.3 | Source feasibility, per item |
 | **Price history layer** (every game's prices and sales over time) | §3.1 | **Parked by the owner (Oct 2026) for a later update** — design only for now |
 
@@ -250,7 +248,8 @@ Each of these implies a new scrape and a new JSON file merged by `appid` in the 
   that a concrete max-player *number* is inconsistently exposed, so expect partial coverage.
   *Medium value, low-medium effort, partial-coverage caveat.*
 
-- **Anti-cheat type (not cheater volume).** Show *which* anti-cheat a multiplayer game uses so
+- **Anti-cheat type (not cheater volume). [Done — 2026-11-02:** Flags → *Kernel anti-cheat*, with
+  3rd-party DRM and 3rd-party account, from the store page's own notices (`notices.py`, 2.13).**]** Show *which* anti-cheat a multiplayer game uses so
   users can avoid kernel-level / invasive systems. *What to do:* scrape the store page's tech
   list / DRM-and-anti-cheat notes into a new file; classify by AC name. *Note:* the related
   "number of *active cheaters*" request has **no reliable public source** and is not pursued.
@@ -680,12 +679,8 @@ pointer back to this section.
   `COVERAGE.md` Axis 2 as a proper row instead of being Axis-1-only. (ARCHITECTURE §11.5;
   also in `COVERAGE.md` *Future work*.)
 
-- **Playtime staleness is a proxy, not a measurement.** `playtime_raw/` stores a timestamp per
-  *review*, not per *game*, so `coverage.py` uses each game's newest review `ts` as a staleness
-  proxy. A game with no recent reviews reads as overdue even if freshly walked, which is why its
-  `overdue` figure is reported as an **upper bound** (marked `†`). *Fix: add a per-game
-  `scraped_at` to the shard records — `updates_raw/` already has one and reports exact overdue.*
-  (ARCHITECTURE §11.5.)
+- ~~**Playtime staleness is a proxy, not a measurement.**~~ **✅ DONE (Sep 2026).** `coverage.py`
+  reads each game's `scraped_at` from the shards. (ARCHITECTURE §11.5.)
 
 - **Scraper throughput levers, if the review ladder ever needs to go faster.** Roughly a further
   2× fits inside the daily window before the scraper becomes the constraint — but the binding
@@ -726,7 +721,7 @@ pointer back to this section.
     each game's own `walk_at` anchor (no batch, no extra visits). See ARCHITECTURE §9 *Ceiling
     staleness* / §16.
   - **Summarizer parse cost roughly doubles.** `playtime_summarize.py` and `ratings_summarize.py`
-    read all 64 shards on every raw pass (~8×/day). Worth watching the raw job's runtime against
+    read all 64 shards on every raw pass. Worth watching the raw job's runtime against
     its `timeout-minutes: 330` as the ladder fills.
 
 - **IGDB revival (decided against, but the path is recorded).** Phase C was built, evaluated and

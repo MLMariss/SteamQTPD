@@ -359,9 +359,10 @@ calls/game). The catalog has now reached full coverage (**124,210 games stored**
 ~173k app universe), so finding *new* games takes `scraper.py` only ~7 minutes a run; the rest
 of its budget goes to the age-tiered review refresh (~7k re-scrapes/day, about a quarter of
 this scraper's demonstrated peak). To go faster on any job: raise `RUN_MINUTES`, or add more
-off-peak `cron` times. The playtime (review-time) pass runs on an expanded schedule — 8
-slots/day at a 1.5s delay — using the storefront headroom the now-quick main scrape leaves
-free; its backfill is essentially complete (99.9% of the games above its 10-review floor).
+off-peak `cron` times. The playtime (review-time) pass runs back to
+back while games are due: a run that uses its whole time budget starts the next one, and 8 cron
+slots a day (GitHub delivers about 3) restart it otherwise. It covers 99.9% of the games above
+its 5-review floor.
 Cost stays $0 — Actions is free and unlimited on public repos; the only ceiling is the 6-hour
 per-job limit. (Each daily commit also keeps the repo active, which matters — GitHub disables
 scheduled workflows after 60 days of no commits.)

@@ -3,24 +3,14 @@ name: 2.3 Game playtime raw -> playtime_raw/ shards
 on:
   workflow_dispatch:        # run manually (also used for deep passes via DEEPEN_TARGET)
   schedule:
-    # AGGRESSIVE 8-slot pass (was 4× at :23 of 2,8,14,20). Now :23 every 3h — hours
-    # 1,4,7,10,13,16,19,22 — i.e. near-continuous playtime scraping (~23h/day, up from
-    # ~12h/day) to backfill review times faster now that scrape.py finishes in ~7 min.
-    # Each run processes MANY shard buckets (up to MAX_SHARDS_PER_RUN), chosen by a
-    # STALENESS SWEEP: oldest-scraped shards first, so the whole 64-shard set cycles on a
-    # bounded schedule and no shard can starve. The earlier hot-first selection (rank by
-    # due-count) let a stable hot core monopolise the slots and stay fresh while every
-    # other shard fell back to the once-per-run anchor — i.e. the ~8-day tail that left
-    # Black Flag Resynced (shard 27) un-refreshed for 8 days. The GITHUB_RUN_NUMBER % 64
-    # anchor is retained only as a floor. Per-game priority still lives WITHIN a shard
-    # (the overdue-ratio ladder), so hot games are served first once their shard opens.
-    # Runs were finishing 12 shards in ~23 of 180 min, so the cap was raised 12 -> 24
-    # (the time was always there). NOTE the "~8 h full sweep" that used to be claimed here
-    # never happened: measured shard `generated_at` ages were median 46 h / worst 81 h,
-    # with only 7 of 64 shards inside 8 h. Two reasons, both now addressed — runs were
-    # overrunning the cron gap so only 4-5 of the 8 fires actually ran (see RUN_MINUTES
-    # below), and MAX_SHARDS_PER_RUN is never reached anyway because every run stops on
-    # TIME, not on work. Treat 24 as a ceiling that does not bind, not as a rate.
+    # :23 every 3h, but GitHub delivers ~3 of these 8 a day, 5-10 h apart (Dec 2026), so a run
+    # that stops on its time budget dispatches the next one itself (playtime_refresh.py
+    # chain_next_run). The cron is the backstop: it starts a pass when the last run finished
+    # its shards or failed.
+    # Each run works through shard buckets longest-unswept first (the header's `swept_at`), so
+    # the 64-shard set cycles and none can starve; the GITHUB_RUN_NUMBER % 64 anchor is only a
+    # floor. Per-game priority lives WITHIN a shard (the overdue-ratio ladder). Runs stop on
+    # time after ~3-10 shards, so MAX_SHARDS_PER_RUN is a ceiling, not a rate.
     # FORCE_SHARDS="27" (or a CSV) can pin specific buckets into a manual run to push a
     # known game through on demand. Shards are loaded, worked and committed ONE AT A TIME,
     # so commits stay small and peak memory stays at ~one shard. The ~200/5min storefront
@@ -29,9 +19,6 @@ on:
     # hourly passes from one long run). With STEAM_DELAY 1.5s this one job is at ~200/5min.
     # WATCH 403 rates: if they spike, raise the delay to 2.0 and/or drop to fewer slots.
     # The concurrency group below keeps raw runs from overlapping each other.
-    # Dec 2026: GitHub delivers ~3 of these 8 a day, 5-10 h apart, so a run that stops on its
-    # time budget now dispatches the next one itself (playtime_refresh.py chain_next_run). The
-    # cron is the backstop: it starts a pass when the last run finished its shards or failed.
     - cron: "23 1,4,7,10,13,16,19,22 * * *"
 
 permissions:

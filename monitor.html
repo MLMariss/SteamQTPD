@@ -226,16 +226,16 @@ const LABEL = {
 // What each number means, for the ⓘ popovers. Cadences are the workflows' crons (FRESHNESS.md).
 const TIP = {
   files: {
-    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~6 hours when GitHub skips a scheduled run.",
+    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~14 hours between runs, which stop as soon as nothing is due.",
     prices:"prices.json — the price and sale sweep (job 2.1), which saves as it goes and finishes a pass about every hour. Normal: under ~2 hours.",
     recent:"recent.json — 30-day review scores (job 2.2), scheduled every 6 hours. Normal: up to ~12 hours.",
-    playtime:"playtime.json — playtime medians (job 3.1), rebuilt after each playtime pass (job 2.3, scheduled every 3 hours; a pass can run for hours). Normal: up to ~8 hours.",
-    ratings:"ratings.json — playtime-weighted ratings (job 3.2), rebuilt with playtime after each pass. Normal: up to ~8 hours.",
+    playtime:"playtime.json — playtime medians (job 3.1), rebuilt after each playtime pass (job 2.3: ~3 hours, back to back while games are due). Normal: up to ~3 hours then; up to ~10 between scheduled runs.",
+    ratings:"ratings.json — playtime-weighted ratings (job 3.2), rebuilt with playtime after each pass. Normal: the same as playtime.json.",
     hltb:"hltb.json — HowLongToBeat times (job 2.5), scheduled every 2 hours. Normal: up to ~6 hours.",
     tags:"tags.json — SteamSpy tags (job 2.6), scheduled every 2 hours, but it writes only while some games still lack tags. Normal: up to ~7 hours; longer can be normal once every game has tags.",
     trailers:"trailers.json — store trailers (job 2.8), scheduled daily; GitHub starts it hours late. Normal: up to about a day and a half.",
-    length:"length.json — length estimates (job 3.4), rebuilt after each playtime pass. Normal: up to ~8 hours.",
-    updates:"updates.json — update history (job 3.3), rebuilt after each update-events pass (job 2.4, scheduled every 6 hours). Normal: up to ~6 hours.",
+    length:"length.json — length estimates (job 3.4), rebuilt after each playtime pass. Normal: the same as playtime.json.",
+    updates:"updates.json — update history (job 2.4), rebuilt after each update-events pass (scheduled every 6 hours). Normal: up to ~6 hours.",
     pics:"pics.json — Steam's own app metadata (job 2.7), daily at 03:20 UTC plus catch-up passes for new games three times a day. Normal: up to ~7 hours.",
     upcoming:"upcoming.json — unreleased games (job 2.11), scheduled daily; GitHub starts it hours late. Normal: up to about a day and a half.",
     demos:"demos.json — which games have a demo (job 2.10), one sweep of every game a day. Normal: up to about a day and a half.",
