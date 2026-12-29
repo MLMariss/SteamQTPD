@@ -1772,6 +1772,20 @@ cadence that is **~2 h/day (~8% of the playtime budget)** — affordable because
 frontier is essentially drained. Set `REWALK_DAYS=0` **or** `REWALK_DELTA=0` to disable a
 trigger; both off restores the pure top-100 behaviour.
 
+**Quick checks below the ceiling (Dec 2026).** Until then a game under 3,000 whose whole list we
+already held (`exhausted`) was walked to the end again on **every** visit, because its rung is
+always above what it holds. 1,000–2,999-review games are due every 5 days, so ~4,800 of them
+took ~9 of the ~18 h/day the ladder asked for. `quick_check_ok()` now gives such a game a **quick
+check** — stop once the newest reviews are ones we hold, usually one request — until
+`REWALK_DAYS` have passed since its last full walk. Games released within `QUICK_MIN_AGE_DAYS`
+(90) keep the full walk every visit: their reviewers' playtimes still climb fast. A quick check
+stores `walk_at` = the last full walk; a record without one was fully walked at `scraped_at`, so
+no cold start is needed. Demand falls to ~10 h/day.
+
+**Runs chain (Dec 2026).** A run that stops on its time budget dispatches the next
+(`chain_next_run()`, as in §6 item 5); one that runs out of shards leaves it to the cron. Off
+switch: repository variable `PLAYTIME_CHAIN` = `0`.
+
 **Sentiment split.** Data is split by the **thumbs-up/down recommendation** — ▲ recommended
 (green) vs ▼ not-recommended (red) — tied to the rating system itself, not persona labels
 like "fans/detractors."
@@ -3911,6 +3925,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Playtime: quick checks + chained runs (29 Dec 2026).** 51% of `playtime_raw/` rows were past
+  their window: the ladder needed ~18 h of requests a day, and GitHub delivered ~3 of the 8 crons
+  (~8.5 h). Fully-held games under the 3,000 ceiling get a one-page quick check between 30-day
+  full walks, and a run that ends on its time budget starts the next. §9 *Quick checks below the
+  ceiling*; `test_ladders.py`.
 - **Review floor 60 → 30 days (29 Dec 2026).** With the drift loop fixed and the backlog drained,
   scrape runs ended early on an empty queue (~6 h of work a day). `REVIEW_FLOOR_DAYS` is now 30 in
   `scraper.py` and `coverage.py`: ~2 h a day more on average. ~100k games were last scraped
