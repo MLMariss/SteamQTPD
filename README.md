@@ -389,13 +389,10 @@ hand-written numbers here or in ARCHITECTURE.md over that file.
   display — so both the price shown and the countdown stay honest between price refreshes.
 - **Dataset size**: four per-game working sets (`playtime_raw/`, `updates_raw/`, `pics_raw/`,
   `pics/`) are each sharded into 64 files to stay under GitHub's 100 MB per-file limit — the
-  biggest shard currently runs ~13 MB, so there's plenty of headroom (`SHARDS.md` watches it).
-  The largest *single* file is now `games.json` at ~62 MB; it grows with the catalog and is the
-  one to watch. Well past that, the fix is sharding it too and loading shards on demand.
+  biggest shard currently runs ~27 MB, so there's plenty of headroom. The largest *single* file is
+  `games.json` at ~48 MB; it grows with the catalog (`SHARDS.md` watches both). Well past that, the fix is sharding it too and loading shards on demand.
 
 ## One-off scripts
-`queue_null_updates.py` (queues every game with a null `last_update_ts` into
-`catalog["force_refresh"]` so the fixed scraper re-checks them) is an idempotent run-once
-utility, triggered by its own manual workflow. `cleanup_shells.py` removes unreleased
+`cleanup_shells.py` removes unreleased
 "empty shell" entries, filing them back into the waiting room. Run-once utilities can be
 deleted once drained.

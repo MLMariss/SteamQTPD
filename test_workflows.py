@@ -19,7 +19,6 @@ import ast, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 WF = HERE / ".github" / "workflows"
-RETIRED = {"hltb_igdb.py", "igdb_wipe.py", "igdb_probe.py", "igdb_probe2.py"}   # no workflow runs them
 fails = []
 
 
@@ -95,7 +94,7 @@ for wf in sorted(WF.glob("*.yml")):
            if not l.strip().startswith("#") and re.search(r"git (rebase|pull)\b|git fetch origin main", l)]
     check(f"{wf.name}: no git rebase / pull / plain fetch in its steps" + (f" — {bad}" if bad else ""), not bad)
 for py in sorted(HERE.glob("*.py")):
-    if py.name in RETIRED or py.name.startswith("test_"):
+    if py.name.startswith("test_"):
         continue
     src = py.read_text(encoding="utf-8")
     bad = re.findall(r'\[\s*"git",\s*"(rebase|pull|push|fetch)"', src)

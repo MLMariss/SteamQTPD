@@ -7,7 +7,7 @@ front page) gave no usable answer, and rating_from_reviews() returned the same (
 games, War Thunder's 792,828 reviews among them. The fetch now uses GetAppReviews, whose
 old-style parameter spellings Steam silently ignores. Pure logic only: Steam is stubbed, no
 network, no git. Also covers the adult flag build_record stores from appdetails."""
-import json, pathlib, sys, tempfile, types
+import json, sys, types
 
 # Stub `requests` so the module imports without the dependency present.
 if "requests" not in sys.modules:
@@ -121,29 +121,6 @@ for ids, want in (([1, 5], False), ([3, 5], True), ([4], True), (None, False)):
     S.get = steam(REAL, NEWS, descriptors=ids)
     rec = S.build_record(236390, prev=None)
     check(f"descriptors {ids} -> store_adult {want}", rec.get("store_adult", False) is want)
-
-print("\n== apply_review_restore: only zeros written by the wipe come back ==")
-WIPE = 1792710300
-tmp = pathlib.Path(tempfile.mkdtemp()) / "reviews_restore.json"
-tmp.write_text(json.dumps({"wiped_from": WIPE, "games": {
-    "1": [71, 792828], "2": [92, 26], "3": [80, 500], "4": [55, 40]}}), encoding="utf-8")
-S.REVIEW_RESTORE_FILE = tmp
-processed = {
-    "1": {"rating_pct": None, "review_count": 0, "scraped_at": WIPE + 60},     # wiped
-    "2": {"rating_pct": None, "review_count": 0, "scraped_at": WIPE + 9000},   # wiped
-    "3": {"rating_pct": 81, "review_count": 520, "scraped_at": WIPE + 9000},   # later good fetch
-    "4": {"rating_pct": None, "review_count": 0, "scraped_at": WIPE - 60},     # zero before the wipe
-    "5": {"rating_pct": None, "review_count": 0, "scraped_at": WIPE + 60},     # new, no pre-wipe data
-}
-check("two wiped records restored", S.apply_review_restore(processed) == 2)
-check("War Thunder back to 792,828",    processed["1"]["review_count"] == 792828)
-check("its rating back to 71",          processed["1"]["rating_pct"] == 71)
-check("a newer real count is not overwritten", processed["3"]["review_count"] == 520)
-check("a zero from before the wipe is left alone", processed["4"]["review_count"] == 0)
-check("a game with no pre-wipe data stays 0", processed["5"]["review_count"] == 0)
-check("a second pass changes nothing",  S.apply_review_restore(processed) == 0)
-S.REVIEW_RESTORE_FILE = tmp.with_name("missing.json")
-check("no file -> nothing restored, no error", S.apply_review_restore(processed) == 0)
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILED: " + ", ".join(fails)))
 sys.exit(1 if fails else 0)

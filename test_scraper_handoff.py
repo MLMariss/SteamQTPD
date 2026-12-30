@@ -56,7 +56,7 @@ def run(answers, *, processed, pending, master, upcoming_after=None, stop_after=
     run hits its time budget. Returns (games, catalog, appids asked in order, gh calls)."""
     d = pathlib.Path(tempfile.mkdtemp())
     for name in ("GAMES_FILE", "CATALOG_FILE", "SEEDS_FILE", "SEEDS_LOG_FILE", "PICS_FILE",
-                 "UPCOMING_FILE", "REVIEW_RESTORE_FILE"):
+                 "UPCOMING_FILE"):
         setattr(S, name, d / pathlib.Path(getattr(S, name)).name)
     S.GAMES_FILE.write_text(json.dumps({"games": list(processed.values())}))
     S.CATALOG_FILE.write_text(json.dumps({"pending": {str(k): v for k, v in pending.items()},
@@ -142,6 +142,15 @@ check("PICS moved 3+ points since our scrape -> re-scraped", 900 in asked)
 check("a scrape stores this run's PICS % as the new baseline",
       catalog["pics_seen"].get("200") == 70 and catalog["pics_seen"].get("900") == 90)
 check("an untouched game keeps its baseline", catalog["pics_seen"].get("800") == 95)
+
+print("\n== the forced queue holds only games that can be re-scraped ==")
+fresh = dict(record(400), scraped_at=NOW - 60)
+gone = dict(record(600), scraped_at=old, unknown=NOW - D)
+_, cat, asked, _ = run({400: record(400), 600: "recheck", 800: ("pending", "Coming soon", None)},
+                       processed={"400": fresh, "600": gone}, pending={800: None}, master=[400, 600, 800],
+                       extra={"force_refresh": [400, 600, 800, 900]})
+check("a stored game is re-scraped though nothing else made it due", 400 in asked)
+check("...and the queue ends empty: unreleased, unanswered and unlisted games are dropped", cat["force_refresh"] == [])
 
 print("\n== strikes count once per STRIKE_HOURS, however often the scraper runs ==")
 def recheck_after(strikes_at, strikes):

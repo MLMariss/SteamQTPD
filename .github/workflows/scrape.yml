@@ -48,7 +48,6 @@ jobs:
             /pics.json
             /seeds.txt
             /seeds_log.txt
-            /reviews_restore.json
             /gitsync.py
 
       - uses: actions/setup-python@v6

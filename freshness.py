@@ -508,8 +508,8 @@ def main():
                   f"**Fill-only**: `tags_refresh.py` resolves games that have no entry yet and "
                   f"commits nothing when it finds none, so a quiet run is expected behaviour, "
                   f"not a miss — which is why this row is exempt from the missed-fire gate. "
-                  f"Per-game freshness is unmeasurable until a `scraped_at` is stored "
-                  f"(COVERAGE.md → Future work)."),
+                  f"Never re-checking them costs little: the page shows Steam's own tags "
+                  f"(2.7, refreshed) and uses these only for games Steam lists none for."),
         dict(key="2.7", kind="data", wf="pics.yml", label="PICS metadata", script="pics_refresh.py",
              owns="pics_raw/", stamp=pics_new, ts_map=pics_ts,
              cov=(pics_cov, b_pics["fresh"], b_pics["overdue"], BASE - len(pics_have), 0),
@@ -657,14 +657,7 @@ def main():
     alerts = []
     for t in tasks:
         if t.get("fill_only"):
-            alerts.append(f"🔵 **{t['key']} {t['label']} has no refresh cycle at all** — "
-                          f"`{t['owns']}` is written only while unresolved games remain "
-                          f"({t['unresolved']:,} left of {BASE:,}); once that frontier drains "
-                          f"the file stops changing and its data quietly freezes. Last write "
-                          f"{dur(t['age'])} ago. This is the pipeline's structural freshness "
-                          f"gap — not a broken run — and closing it needs a per-entry "
-                          f"`scraped_at` plus a rescrape cadence (COVERAGE.md → Future work).")
-            continue
+            continue                       # quiet by design; its task note says why that is fine
         if t["sev"] == 2:
             alerts.append(f"🔴 **{t['key']} {t['label']} is not writing** — {t['missed']} scheduled "
                           f"fires have passed with no new `{t['owns']}`; last write was "
@@ -757,8 +750,7 @@ def main():
              f"after its cron). 🟢 0 · 🟡 {LATE_MISSES} · 🔴 {STALLED_MISSES}+. This is a truer "
              f"gate than an age-vs-cadence ratio, which lets a daily job skip a whole run and "
              f"still look fine. 🔵 **fill-only** marks a task that writes only while unfilled "
-             f"rows remain — silence there is expected, so it is exempt from the gate and "
-             f"called out in Alerts instead.")
+             f"rows remain — silence there is expected, so it is exempt from the gate.")
     L.append("")
     L.append("*Caveat: a file is only re-stamped when its task actually writes it. Every scraper "
              "here rewrites its `generated_at` on each successful pass, so a miss really does "

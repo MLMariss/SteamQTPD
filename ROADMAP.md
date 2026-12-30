@@ -62,7 +62,7 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Mobile progressive disclosure | §3.2 / §3.4 | Nothing; partly addressed by Grid's tap-to-expand |
 | Short-link encoder for filter URLs | §3.4 | Choosing client-side compression vs a stateful Worker+KV |
 | Playtime ladder ceiling 3,000 → 5,000 | §3.5 | Git-growth appetite (shipped at 3,000) |
-| `tags.json` has no timestamp or rescrape cadence | §3.5 | Needs a per-entry `scraped_at` first |
+| `tags.json` has no timestamp or rescrape cadence | §3.5 | Low value: only 79 games show these tags |
 | Scraper throughput levers (reviews-only pass) | §3.5 | Not needed today; documented for when it is |
 | Uniform-refresh review (dormant lanes) | §3.5 | Frontier drained. Started: the scraper's floor is 30 days since Dec 2026; the 30-day score and update-event lanes are not reviewed yet |
 | isthereanydeal · sequel graph · dev-team grouping · buzz metric · trading cards · studio health | §3.3 | Source feasibility, per item |
@@ -658,11 +658,9 @@ pointer back to this section.
   every data file over 10 MB, and its workflow fails from 80 MB. (ARCHITECTURE §15.)
 
 - **`tags.json` has no per-entry timestamp and no rescrape cadence.** Tags are fetched once and
-  left. They do drift (Steam user-tag votes shift, new tags appear), so a light periodic
-  re-check — weekly/monthly, oldest-first, small budget — is worth adding. **Ordering matters:**
-  a per-entry `scraped_at` has to land in `tags.json` first, after which tags can join
-  `COVERAGE.md` Axis 2 as a proper row instead of being Axis-1-only. (ARCHITECTURE §11.5;
-  also in `COVERAGE.md` *Future work*.)
+  left. **Low value:** the page shows Steam's own tags from PICS, which are refreshed, and falls
+  back to `tags.json` only for games Steam lists none for (79 of 145k in Dec 2026). A re-check
+  would need a per-entry `scraped_at` first. (ARCHITECTURE §11.5.)
 
 - ~~**Playtime staleness is a proxy, not a measurement.**~~ **✅ DONE (Sep 2026).** `coverage.py`
   reads each game's `scraped_at` from the shards. (ARCHITECTURE §11.5.)
@@ -711,8 +709,8 @@ pointer back to this section.
 
 - **IGDB revival (decided against, but the path is recorded).** Phase C was built, evaluated and
   retired — IGDB's `game_time_to_beats` table holds only ~8,829 records total, yielding 1,471
-  matches (1,007 net-new), too small a ceiling for a standing job. The files remain in-repo and
-  unreferenced. **Do not revive without a reason to expect that ceiling has moved.** The full
+  matches (1,007 net-new), too small a ceiling for a standing job. The files were deleted on
+  30 Dec 2026 (git history has them). **Do not revive without a reason to expect that ceiling has moved.** The full
   record, the two bugs fixed during bring-up, and the four concrete revival steps are in
   ARCHITECTURE §8.1 — deliberately left there, since it documents a retirement rather than a
   plan.
