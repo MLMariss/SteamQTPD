@@ -133,6 +133,41 @@ check(await junk.evaluate(() => {      // the tag panel's own "+N more" buttons,
 }), "the tag panel's '+N more' button is not hidden by the table's styles");
 await junk.close();
 
+console.log("\n== price labels and the Lowest price filter ==");
+const p = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+p.on("pageerror", e => errs.push(String(e)));
+await p.route(u => !u.href.startsWith("http://127.0.0.1:8097/"), r => r.abort());
+await p.route("**/price_low.json", r => r.fulfill({ json: { from: 20000, ids: [105600, 307550], low: [499, 899], day: [5, 100] } }));
+await p.goto(URL0, { waitUntil: "networkidle" });
+await p.waitForFunction(() => typeof state !== "undefined" && state.data && state.data.games.length > 0);
+same(await p.evaluate(() => [105600, 413150].map(id => { const g = state.data.games.find(x => x.appid === id); return [g.low, g.low_day]; })),
+  [[4.99, 20005], [8.99, 20100]], "price_low.json's columns reach the right games");
+await p.evaluate(() => {
+  // [price now, % off, lowest before] — 1 new low, 2 same low, 3 was cheaper, 4 full price, 5 first
+  // sale, 6 never on sale, 7 full price cut to its low, 8 nothing on file, 9 free
+  const G = { 1: [5, 50, 6], 2: [6, 40, 6], 3: [7, 30, 6], 4: [10, 0, 6], 5: [8, 20, 0], 6: [10, 0, 0], 7: [6, 0, 6], 8: [9, 10], 9: [null, 0, 6] };
+  state.data.games = Object.entries(G).map(([id, [price, pct, low]]) => ({ appid: +id, title: "Game " + id, url: "#", release_ts: 1600000000,
+    rating_pct: 90, review_count: 5000, price_initial: 10, price_final: price, discount_pct: pct, discount_end: pct ? NOW() + 9999 : null,
+    is_free: +id === 9, len: 20, len_n: 100, tags: ["War"], ...(low === undefined ? {} : { low, low_day: Math.floor(NOW() / 86400) - 185 }) }));
+  update();
+});
+same(await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("tbody tr")].map(r => [r.querySelector("[data-hide]").dataset.hide, (r.querySelector(".plow") || {}).textContent || ""]))),
+  { 1: "★new low", 2: "✓at its low", 3: "▲was $6.00", 4: "low $6.00", 5: "1st in 6 mo", 6: "no sale seen", 7: "✓at its low", 8: "", 9: "" }, "each price gets its label");
+const tap = sel => p.evaluate(s => document.querySelector(s).click(), sel);
+await tap('[data-low="at"]'); same(await ids(p), [1, 2, 7], "At its low includes new lows and full prices at their low");
+await tap('[data-low="new"]'); same(await ids(p), [1], "New low");
+check(p.url().includes("low=new") && /new low/.test(await text(p)), "...is in the link and the Showing line");
+await tap(".sumreset"); same(await ids(p), [1, 2, 3, 4, 5, 6, 7, 8, 9], "Reset clears it");
+same(await p.evaluate(() => { const g = state.data.games[0]; g.discount_end = NOW() - 5; expireSaleIfEnded(g, NOW()); return [g.price_final, g.low, lowKind(g)]; }),
+  [10, 5, "low"], "a sale that ends while the page is open becomes the low");
+await p.evaluate(() => { window.HAS_LOWS = false; state.flags.low = "at"; update(); });
+check((await ids(p)).length === 9, "without price_low.json the filter hides nothing");
+await p.evaluate(() => { window.HAS_LOWS = true; state.flags.low = "any"; [...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Grid").click(); });
+await p.waitForTimeout(200);
+await p.evaluate(() => { state.data.games.forEach(g => { if (g.appid === 2) g.low = 7; }); update(); });
+same(await p.evaluate(() => [...document.querySelectorAll(".gcard")].filter(c => c.querySelector(".glow")).map(c => +c.dataset.gappid)), [2], "in Grid view only a new low is on the art");
+await p.close();
+
 console.log("\n== phone: the shelves are one line ==");
 const phone = await open({ width: 412, height: 839 });
 const bar = () => phone.evaluate(() => { const h = document.querySelector("#presetBar"), lit = h.querySelector('[aria-pressed="true"]');

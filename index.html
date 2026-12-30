@@ -994,6 +994,11 @@
      Dashed underline marks it as explained-on-hover rather than just missing data. */
   .nosale.avail{font-family:var(--mono); font-size:12px; cursor:help;
     border-bottom:1px dotted var(--muted-2); padding-bottom:1px}
+  /* How the price compares with the game's price history (lowHTML). */
+  .plow{font-family:var(--mono); font-size:11.5px; color:var(--muted); white-space:nowrap; cursor:help; margin-top:1px}
+  .plow b{font-weight:600; color:var(--text)}
+  .plow i{font-style:normal; margin-right:4px; color:var(--teal)}
+  .plow i.was{color:var(--gold)}
   .disc{font-family:var(--mono); font-size:13px; color:#0e1320; background:var(--coral); padding:1px 5px; border-radius:5px; font-weight:700}
   /* Split "Price / Sale" header: two independently-clickable sort targets in one <th>. */
   thead th.th-split{gap:5px}
@@ -1391,6 +1396,9 @@
         font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.01em;
         font-variant-numeric:tabular-nums; padding:2px 7px; border-radius:6px;
         box-shadow:0 1px 6px #0008}
+  .glow{position:absolute; top:36px; right:7px; z-index:5; background:rgba(14,19,32,.88); color:var(--text);
+        font-family:var(--mono); font-size:11.5px; padding:2px 6px; border-radius:6px; cursor:help}
+  .glow i{font-style:normal; margin-right:4px; color:var(--teal)}
   /* Info panel — deliberately darker than --panel so the title reads clean off the art.
      Scoped to .gcard: bare .gmeta is also the table's title cell (see ~L293), and the dark
      background was bleeding behind table titles as a black block. */
@@ -2284,6 +2292,14 @@ try{
             <button id="sale-up" type="button" title="Raise the floor by 5 points. Disabled at the deepest discount in the current results — above that nothing is left.">+5%</button>
           </div>
         </div>
+        <div class="field" title="Lowest price — compares today's price with every price we have on file for the game, on Steam in the US, since 29 June 2026. At its low = it has not been cheaper in that time. New low = on sale for less than ever before in that time. Games with no earlier sale on file are left out of both.">
+          <label>Lowest price</label>
+          <div class="seg" role="group" aria-label="Lowest price">
+            <button data-low="any" aria-pressed="true">Any</button>
+            <button data-low="at"  aria-pressed="false" title="At its low — as cheap as we have seen it, or cheaper">At its low</button>
+            <button data-low="new" aria-pressed="false" title="New low — on sale, and cheaper than we have seen it before">New low</button>
+          </div>
+        </div>
         <div class="field rangefield">
           <label class="rangelabel" title="QTPD range — keep only games within this value band. Log scale, and it auto-fits the ends to whatever the current filters return.">QTPD range <span class="rangevals"><b id="qminv">0</b> to <b id="qmaxv">∞</b></span></label>
           <div class="rangewrap">
@@ -2894,10 +2910,11 @@ const state = { data:null, q:"", co:"", coSugIdx:-1, tagQuery:"", similarTo:null
                 //   ea/eula/fse/vrOnly/demo/iap/online/drm/acct/kac/xplat/ws : "any" | "hide" (flag absent) | "only" (flag present)
                 //   ai       : "any" | "hide" (exclude disclosed) | "only" (require disclosed)
                 //   coop     : "any" | "online" | "couch" (shared/split screen)
+                //   low      : "any" | "at" | "new" (Value → Lowest price; not a PICS flag, same machinery)
                 //   ctrl     : "any" | "full" | "partial"
                 //   deck     : "any" | "verified" | "playable" (verified+playable) | "unsupported"
                 //   adultF   : "any" | "hide" (exclude adult) | "only". Defaults to ADULT_DEFAULT.
-                flags:{ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT } };
+                flags:{ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT } };
 
 // ----- helpers -----
 const $ = s => document.querySelector(s);
@@ -3056,6 +3073,38 @@ function noPriceTip(g){
          + (g.only_price != null ? `, at $${g.only_price.toFixed(2)}` : "")
          + " — which is why QTPD leaves this one unscored.";
   return "No price from Steam for this app.";
+}
+// How today's price compares with the lowest one before it (price_low.json, built from price_log/
+// at publish time). low is in dollars: 0 = no earlier sale on file, absent = we can't say.
+//   "new" on sale below it · "at" not above it · "was" on sale above it · "low" full price above it
+//   "first" its first sale on file · "none" no sale on file
+function lowKind(g){
+  if(g.low == null || g.is_free || g.price_final == null) return null;
+  const sale = g.discount_pct > 0;
+  if(!g.low) return sale ? "first" : "none";
+  const d = Math.round(g.price_final * 100) - Math.round(g.low * 100);
+  return d < 0 && sale ? "new" : d <= 0 ? "at" : sale ? "was" : "low";
+}
+function lowLabel(g){                    // [label markup, tooltip], or null
+  const k = lowKind(g);
+  if(!k) return null;
+  const usd = `$${g.low.toFixed(2)}`;
+  const on = new Date(g.low_day * 864e5).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"});
+  const last = `${usd}, last on ${on}`;
+  const months = Math.floor((NOW() / 86400 - g.low_day) / 30.4);
+  const [text, tip] = {
+    new:  [`<i>★</i><b>new low</b>`,       `New low — the lowest price we have seen. Before this it was ${last}.`],
+    at:   [`<i>✓</i>at its low`,           `At its low — we have not seen it cheaper. Lowest before: ${last}.`],
+    was:  [`<i class="was">▲</i>was <b>${usd}</b>`, `Was cheaper — ${last}.`],
+    low:  [`low <b>${usd}</b>`,            `Lowest price we have seen — ${last}.`],
+    first:[months > 1 ? `1st in ${months} mo` : `1st sale`,              `First sale — the first we have seen since ${on}.`],
+    none: [`no sale seen`,                 `No sale — not one since ${on}.`],
+  }[k];
+  return [text, tip + " Steam's US price; our price history starts on 29 June 2026, so it may have been cheaper before."];
+}
+function lowHTML(g){
+  const l = lowLabel(g);
+  return l ? `<span class="plow" title="${esc(l[1])}">${l[0]}</span>` : "";
 }
 function noPriceHTML(g){
   const known = g.avail === "notsold" || g.avail === "only";
@@ -3608,6 +3657,10 @@ function passNonRange(x){
   }
   // Demo (demos.json — its own layer, so its own guard, for the same reason as HAS_PICS below:
   // without the file every game reads "no demo", and Only would empty the list).
+  if(window.HAS_LOWS && state.flags.low !== "any"){       // Value → Lowest price
+    const k = lowKind(x);
+    if(k !== "new" && !(k === "at" && state.flags.low === "at")) return false;
+  }
   if(window.HAS_DEMOS){
     const m = state.flags.demo;
     if((m === "only" && !x.demo) || (m === "hide" && x.demo)) return false;
@@ -3935,8 +3988,8 @@ function render(){
     else if(g.discount_pct > 0)
       price = `<div class="pricebox"><span class="price-init">$${g.price_initial.toFixed(2)}</span>`
             + `<span class="price-line">${from}<span class="price-final">$${g.price_final.toFixed(2)}</span>`
-            + `<span class="disc">-${g.discount_pct}%</span></span></div>`;
-    else price = `${from}<span class="price-final">$${g.price_final.toFixed(2)}</span>`;
+            + `<span class="disc">-${g.discount_pct}%</span></span>${lowHTML(g)}</div>`;
+    else price = `<div class="pricebox"><span class="price-line">${from}<span class="price-final">$${g.price_final.toFixed(2)}</span></span>${lowHTML(g)}</div>`;
 
     let sale;
     if(g.discount_pct > 0 && g.discount_end){
@@ -6070,8 +6123,12 @@ function gridCardHTML(g){
   // have been opened by the user before a re-render threw it away (see state.openCards).
   const cls = "gcard" + (isAdult(g) ? " adult" : "") + (onSale ? " sale" : "") + (hi ? " hi" : "")
             + (state.openCards.has(String(g.appid)) ? " open" : "");   // String: the set is fed from data-gappid, which is always a string
+  // The card shows no price, so only the rarest price label goes on the art; the others are the
+  // Price row's tooltip (a fourth row does not fit a phone's card).
+  const lowL = lowLabel(g);
   const disc = onSale
     ? `<span class="gdisc" title="On sale — ${g.discount_pct}% off right now. Discounted games also carry the gold card edge.">-${g.discount_pct}%</span>`
+      + (lowKind(g) === "new" ? `<span class="glow" title="${esc(lowL[1])}">${lowL[0]}</span>` : "")
     : "";
   // On a pointer device the ▶ appears during the hover-dwell (armMedia adds it), the way it does
   // on a table row. On touch there IS no hover to reveal it, and the badge is doing double duty —
@@ -6177,7 +6234,7 @@ function gridCardHTML(g){
     <div class="ginfo">
       <button type="button" class="gi-close" data-gclose="1" aria-label="Close details" title="Close — or tap anywhere on the card">✕</button>
       <div class="gi-title" title="${esc(g.title)}">${esc(g.title)}</div>
-      <div class="gi-row"><span>Price</span><b>${priceTxt}</b></div>
+      <div class="gi-row"${lowL ? ` title="${esc(lowL[1])}"` : ""}><span>Price</span><b>${priceTxt}</b></div>
       <div class="gi-row" title="${esc(lengthTip(g))} This is the length QTPD divides the price by."><span>Length <i>est.</i></span><b>${hStr}</b></div>
       <div class="gi-row" title="${esc(ptTip)}"><span>Playtime <i>median</i></span><b>${ptStr}</b></div>
       <div class="gi-actions">
@@ -6286,7 +6343,7 @@ function sectionActiveCounts(){
     value: (state.qBasis !== "after" ? 1 : 0)
          + ((state.minPrice != null || state.maxPrice != null) ? 1 : 0) + (state.priceClass.size < 3 ? 1 : 0)
          + ((state.minHours != null || state.maxHours != null) ? 1 : 0)
-         + (state.minSale != null ? 1 : 0) + (state.qRangeTouched ? 1 : 0),
+         + (state.minSale != null ? 1 : 0) + (state.flags.low !== "any" ? 1 : 0) + (state.qRangeTouched ? 1 : 0),
     // Quality now also carries the merged Activity controls (updated-within, playtime-sort).
     quality: (state.minScore > 0 ? 1 : 0) + (state.ratingSource !== "recent" ? 1 : 0)
          + ((state.trendSet.size > 0 && state.trendSet.size < 3) ? 1 : 0) + revActive
@@ -6337,6 +6394,7 @@ function markChangedControls(){
     setGroup("[data-ai]",    F.ai !== "any");
     setGroup("[data-ctrl]",  F.ctrl !== "any");
     setGroup("[data-coop]",  F.coop !== "any");
+    setGroup("[data-low]",   F.low !== "any");
     setGroup('[data-flag="xplat"]', F.xplat !== "any");
     setGroup('[data-flag="ws"]',    F.ws    !== "any");
     setGroup("[data-deck]",  F.deck !== "any");
@@ -6410,6 +6468,8 @@ function typoMsg(){
 // drives the panel exactly as every other summary editor does.
 const FLAG_TRI = [["Any","any"],["Exclude","hide"],["Only","only"]];
 const FLAG_SUM = [
+  {key:"low",    title:"Lowest price",       seg:"low",  opts:[["Any","any"],["At its low","at"],["New low","new"]],
+                 text:{at:"at its lowest price", new:"new low"}},
   {key:"ai",     title:"AI disclosure",      seg:"ai",   opts:FLAG_TRI, text:{hide:"no AI", only:"AI disclosed"}},
   {key:"ea",     title:"Early Access",                   opts:FLAG_TRI, text:{hide:"no Early Access", only:"Early Access"}},
   {key:"demo",   title:"Demo",                           opts:FLAG_TRI, text:{hide:"no demo", only:"has a demo"}},
@@ -7161,7 +7221,7 @@ function syncFlagsUI(){
   const F = state.flags;
   const seg = (attr, val) => document.querySelectorAll(`[data-${attr}]`).forEach(o =>
     o.setAttribute("aria-pressed", o.dataset[attr] === val));
-  seg("ai", F.ai); seg("coop", F.coop); seg("ctrl", F.ctrl); seg("deck", F.deck); seg("adult", F.adultF);
+  seg("ai", F.ai); seg("coop", F.coop); seg("low", F.low); seg("ctrl", F.ctrl); seg("deck", F.deck); seg("adult", F.adultF);
   const tri = (key, val) => document.querySelectorAll(`[data-flag="${key}"]`).forEach(o =>
     o.setAttribute("aria-pressed", o.dataset.val === val));
   tri("ea", F.ea); tri("vrOnly", F.vrOnly); tri("fse", F.fse); tri("eula", F.eula); tri("demo", F.demo);
@@ -7251,6 +7311,7 @@ function syncURL(){
     if(off.length) p.set("noflags", off.join(","));
     if(F.ai !== "any")   p.set("ai", F.ai);
     if(F.coop !== "any") p.set("coop", F.coop);
+    if(F.low !== "any")  p.set("low", F.low);
     if(F.ctrl !== "any") p.set("ctrl", F.ctrl);
     if(F.deck !== "any") p.set("deck", F.deck);
     if(F.adultF !== ADULT_DEFAULT) p.set("adult", F.adultF);   // `adult=any` opts back in
@@ -7337,6 +7398,7 @@ function loadFromURL(){
     readTri("noflags", "hide"); }
   setIf("ai",    v => { if(["hide","only"].includes(v)) state.flags.ai = v; });
   setIf("coop",  v => { if(["online","couch"].includes(v)) state.flags.coop = v; });
+  setIf("low",   v => { if(["at","new"].includes(v)) state.flags.low = v; });
   setIf("ctrl",  v => { if(["full","partial"].includes(v)) state.flags.ctrl = v; });
   setIf("deck",  v => { if(["verified","playable","unsupported"].includes(v)) state.flags.deck = v; });
   setIf("adult", v => { if(["any","hide","only"].includes(v)) state.flags.adultF = v; });
@@ -7436,7 +7498,7 @@ function init(data){
     state.release=RELEASE_DEFAULT; state.preUpSort=null;
     state.minSale=null; state.minSaleForcedFull=false;
     state.tagMode="and"; state.wishOnly=false; state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; state.ratingSource="recent"; state.ptMetric="up"; state.qRangeTouched=false;
-    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
+    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     ratingScheme = RATING_SCHEME_DEFAULT;
     loadFromURL();
     syncRelUI();     // loadFromURL only touches the buttons when the link carries rel=
@@ -7624,6 +7686,7 @@ function init(data){
   };
   segGroup("ai", "ai");
   segGroup("coop", "coop");
+  segGroup("low", "low");
   segGroup("ctrl", "ctrl");
   segGroup("deck", "deck");
   segGroup("adult", "adultF");
@@ -7760,7 +7823,7 @@ function init(data){
     document.querySelectorAll("[data-ptmetric]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ptmetric==="up")); syncPtHeader();
     syncRevButtons();
     document.querySelectorAll("[data-upd]").forEach(o => o.setAttribute("aria-pressed", o.dataset.upd==="any"));
-    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
+    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     syncFlagsUI();
     state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
     state.openCards.clear();                                    // nothing was flipped open at the start either
@@ -8191,6 +8254,9 @@ function initScrollReveal(){
 function expireSaleIfEnded(game, now){
   if(game.discount_end && game.discount_end <= now && game.discount_pct > 0){
     game.discount_pct = 0;
+    if(game.low != null && game.price_final != null){      // the price that just ended is history now
+      if(!game.low || game.price_final <= game.low){ game.low = game.price_final; game.low_day = Math.floor(game.discount_end / 86400); }
+    }
     if(game.price_initial != null) game.price_final = game.price_initial;
     game._expired_sale = true;     // marks "sale just ended" for display until reload
     game.discount_end = null;
@@ -8332,7 +8398,10 @@ Promise.all([
   // Store notices (notices.py): {appid: {d: DRM, a: account, k: kernel / c: other anti-cheat}}, games WITH one only
   // (a few thousand rows). Additive: absent or still empty, the two flags stay inert.
   loadLayer("notices.json"),
-]).then(([g, pj, lj, tj, rj, ptj, ratj, uj, picsj, tagLk, genreLk, catLk, trlj, presetj, dj, eaj, ntj]) => {
+  // Lowest earlier price per game (price_history.py --site), built when the site is published and
+  // not in the repository. Additive: absent, there are no price labels and the filter stays inert.
+  loadLayer("price_low.json"),
+]).then(([g, pj, lj, tj, rj, ptj, ratj, uj, picsj, tagLk, genreLk, catLk, trlj, presetj, dj, eaj, ntj, lowj]) => {
   PRESETS = (presetj && Array.isArray(presetj.presets)) ? presetj.presets : null;
   const data = (g && g.games && g.games.length) ? g : SAMPLE;
   const priceMap  = (pj && pj.prices) ? pj.prices : null;
@@ -8393,6 +8462,10 @@ Promise.all([
   // so a small game sampled completely is untouched. Defaults mirror the summarizer.
   window.PT_SLIVER_N = (ratj && ratj.sliver_n) ? ratj.sliver_n : 250;
   window.PT_SLIVER_FRAC = (ratj && ratj.sliver_frac) ? ratj.sliver_frac : 0.02;
+  // price_low.json: three columns — appids as steps from the one before, cents, days since `from`.
+  const lowMap = new Map();
+  if(lowj && lowj.ids){ let id = 0; lowj.ids.forEach((step, i) => lowMap.set(id += step, [lowj.low[i] / 100, lowj.from + lowj.day[i]])); }
+  window.HAS_LOWS = lowMap.size > 0;
   const now = NOW();
   // One game's merge across every layer. Kept (MERGE_GAME) so the upcoming rows fetched later by
   // ensureUpcoming() go through exactly this path; `pmap` is the PICS map to read — pics.json at
@@ -8534,6 +8607,7 @@ Promise.all([
     // vague period's last day. Every row gets it; only upcoming ones read it.
     const due = dueOf(game);
     game.due_ts = due ? due[0] : null; game.due_p = due ? due[1] : 0;
+    { const l = lowMap.get(game.appid); if(l){ game.low = l[0]; game.low_day = l[1]; } }
     reconcilePriceFlags(game);        // undo a fossilised free-weekend snapshot
     expireSaleIfEnded(game, now);     // offline collapse of any already-ended sale
   };

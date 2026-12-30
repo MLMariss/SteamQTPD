@@ -31,6 +31,7 @@ on:
       - players.html              # player counts (its data, players.json, rides the same republish)
       - .github/workflows/pages.yml   # a change to WHAT gets published should publish it
       - seo_snapshot.py               # changes what the published page contains
+      - price_history.py              # builds price_low.json, below
       - sitemap.xml
       - og-image.png
       - favicon.svg
@@ -77,6 +78,7 @@ jobs:
           sparse-checkout: |
             lookups
             shots
+            price_log
 
       # Stage exactly what the browser fetches: index.html, the root data layers, and the
       # SUBDIRECTORIES it also reads. `cp *.json` copies root files only, so any served
@@ -123,6 +125,15 @@ jobs:
           cp stats.html _site/
           cp players.html _site/
           for f in *.txt; do [[ "$f" =~ ^[0-9a-f]{32}\.txt$ ]] && cp "$f" _site/; done; true
+
+      # The lowest price behind each price label, built from price_log/ (ARCHITECTURE §7.1) and never
+      # committed. Fails soft: an empty file means no labels, not a stale site.
+      - name: Build price_low.json
+        run: |
+          python3 price_history.py --site _site/price_low.json || {
+            echo "::warning::price_low.json could not be built; publishing without price labels"
+            echo '{}' > _site/price_low.json
+          }
 
       # Stamp today's date (UTC) as <lastmod> on the tool's own URL in the PUBLISHED sitemap.
       # Honest because the page's data really does change every day (prices, sales, reviews).
