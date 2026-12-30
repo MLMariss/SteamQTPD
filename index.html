@@ -1330,6 +1330,7 @@
   .ppop .ph-x:hover{color:var(--text); border-color:var(--muted-2)}
   .ppop .ph-read{font-size:13.5px; min-height:20px; margin-bottom:6px}
   .ppop svg{display:block; touch-action:pan-y; border-radius:6px}
+  .ppop svg:focus{outline:none}                       /* a click focuses it too; the ring is for the keyboard */
   .ppop svg:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
   .ppop svg text{font-family:var(--mono); font-size:10.5px; fill:var(--muted-2)}
   .ppop svg .ph-low{font-family:var(--sans); font-size:12px; font-weight:600; fill:var(--text);
@@ -1340,7 +1341,8 @@
   .ppop summary{cursor:pointer}
   .ppop ul{list-style:none; margin:6px 0 0; padding:0; font-family:var(--mono); font-size:12px}
   .ppop li{display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-top:1px solid var(--line)}
-  .ppop li b{font-weight:500; color:var(--text)}
+  .ppop li span{white-space:nowrap}
+  .ppop li b{font-weight:500; color:var(--text); text-align:right}
   .popover.relpop{max-width:none; width:min(352px, calc(100vw - 16px)); box-sizing:border-box}
   .relpop .rp-win{margin-bottom:11px}
   .relpop .rp-h{font-family:var(--mono); font-size:11px; color:var(--muted-2); margin:0 1px 8px}
@@ -3165,22 +3167,37 @@ function phRuns(g, doc){
     last.to = from - 1;
     runs.push({from, to:today, price:live, full:Math.round((g.price_initial ?? g.price_final) * 100), pct:g.discount_pct || 0});
   }
-  return runs.filter(r => r.price >= 0 && r.to >= r.from);
+  return phEditions(runs.filter(r => r.price >= 0 && r.to >= r.from));
+}
+// Steam quotes the cheapest edition on offer. While only a bigger one is discounted that is the one
+// ("$59.99, 40% off $99.99" for a game that costs $69.99), so its cut and its full price are not the
+// game's. Such a run is marked `other`: the full price differs from the one before the sale and is
+// back to it after. One still running can't be told from a real price change yet.
+function phEditions(runs){
+  runs.forEach((r, i) => {
+    if(!r.pct) return;
+    const before = runs.slice(0, i).reverse().find(x => !x.pct), after = runs.slice(i + 1).find(x => !x.pct);
+    r.usual = (before || after || r).full;
+    r.other = !!before && !!after && r.full !== before.full && after.full === before.full;
+  });
+  return runs;
 }
 function phFacts(runs){
   const sales = [];
-  for(const r of runs) if(r.pct > 0){
+  for(const r of runs) if(r.pct > 0 && !r.other){
     const s = sales[sales.length - 1];
     if(s && s.to === r.from - 1){ s.to = r.to; s.pct = Math.max(s.pct, r.pct); } else sales.push({from:r.from, to:r.to, pct:r.pct});
   }
   const span = (a) => a.reduce((n, r) => n + r.to - r.from + 1, 0);
-  const now = runs[runs.length - 1], moved = [...runs].reverse().find(r => r.full !== now.full);
+  // The full price's last change, read from the days it was actually charged.
+  const now = runs[runs.length - 1], moved = [...runs].reverse().find(r => !r.pct && r.full !== now.full);
+  const since = moved && runs.find(r => r.from > moved.from && !r.other && r.full === now.full);
   const paid = runs.filter(r => r.price > 0), low = paid.length ? Math.min(...paid.map(r => r.price)) : null;
-  return {sales, share:Math.round(100 * span(sales) / span(runs)), deepest:Math.max(0, ...sales.map(s => s.pct)), now, moved, low,
+  return {sales, share:Math.round(100 * span(sales) / span(runs)), deepest:Math.max(0, ...sales.map(s => s.pct)), now, moved, since, low,
           lowRun:paid.filter(r => r.price === low).pop()};
 }
 function phSvg(runs, f, W){
-  const H = 156, top = Math.max(...runs.map(r => Math.max(r.price, r.full)), 1);
+  const H = 156, top = Math.max(...runs.map(r => r.other ? r.price : Math.max(r.price, r.full)), 1);
   const step = [10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(v => top / v <= 4) || Math.ceil(top / 4);
   const max = Math.ceil(top / step) * step, tick = v => "$" + (step % 100 ? (v / 100).toFixed(2) : v / 100);
   const ml = 10 + 6.4 * tick(max).length, mr = 8, mt = 12, mb = 20, x0 = runs[0].from, x1 = runs[runs.length - 1].to + 1;
@@ -3199,12 +3216,13 @@ function phSvg(runs, f, W){
     if(x < ml + 10 || x > W - mr - 12) continue;
     axis += `<text x="${n(x)}" y="${H - 5}" text-anchor="middle">${at.getUTCMonth() ? at.toLocaleDateString("en-GB", {month:"short", timeZone:"UTC"}) : at.getUTCFullYear()}</text>`;
   }
-  let line = "", area = "";
+  let line = "", dash = "", area = "";                 // dash: another edition's price
   runs.forEach((r, i) => {
     const joined = i && runs[i - 1].to === r.from - 1;
     if(!joined && i) area += `V${n(Y(0))}Z`;
     const start = joined ? `V${n(Y(r.price))}` : `M${n(X(r.from))} ${n(Y(r.price))}`, end = `H${n(X(r.to + 1))}`;
-    line += start + end;
+    if(r.other){ dash += `M${n(X(r.from))} ${n(Y(r.price))}${end}`; line += joined ? `${start}M${n(X(r.to + 1))} ${n(Y(r.price))}` : `M${n(X(r.to + 1))} ${n(Y(r.price))}`; }
+    else line += start + end;
     area += (joined ? start : `M${n(X(r.from))} ${n(Y(0))}V${n(Y(r.price))}`) + end;
   });
   let low = "";
@@ -3216,7 +3234,7 @@ function phSvg(runs, f, W){
   }
   return {X, html:`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="Price over time. The left and right arrow keys step through the changes; the list below has them all.">
     ${axis}<path d="${area}V${n(Y(0))}Z" fill="#3987e5" opacity=".1"/><path d="${line}" fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round"/>
-    ${low}<line class="ph-hair" y1="${mt}" y2="${H - mb}" stroke="var(--muted)" visibility="hidden"/></svg>`,
+    ${dash ? `<path class="ph-dash" d="${dash}" fill="none" stroke="#3987e5" stroke-width="2" stroke-dasharray="3 3"/>` : ""}${low}<line class="ph-hair" y1="${mt}" y2="${H - mb}" stroke="var(--muted)" visibility="hidden"/></svg>`,
     at:px => { const day = x0 + (px - ml) / (W - ml - mr) * (x1 - x0); return runs.reduce((b, r, i) => day >= r.from ? i : b, 0); }};
 }
 async function openPrice(appid, anchor){
@@ -3234,26 +3252,32 @@ async function openPrice(appid, anchor){
   if(PH_OPEN !== appid || !pop.classList.contains("ppop")) return;       // closed or replaced meanwhile
   const runs = phRuns(g, doc);
   if(!runs || !runs.length){ pop.innerHTML = head + `<div class="ph-s">The price history couldn't be loaded. Try again in a moment.</div>`; return; }
-  const f = phFacts(runs), first = runs[0].from, kind = lowKind(g), off = r => r.pct ? ` (−${r.pct}%)` : "";
-  const dates = r => r.from === r.to ? phDate(r.from) : `${phDate(r.from)} – ${r === f.now ? "now" : phDate(r.to)}`;
+  const f = phFacts(runs), first = runs[0].from, kind = lowKind(g), off = r => !r.pct ? "" : r.other ? ` (another edition, −${r.pct}% of ${phUsd(r.full)})`
+        : r.full !== r.usual ? ` (−${r.pct}% of ${phUsd(r.full)})` : ` (−${r.pct}%)`;
+  const dates = r => {
+    const a = phDate(r.from), b = r === f.now ? "now" : phDate(r.to);
+    return a === b ? a : `${a.slice(-4) === b.slice(-4) ? a.slice(0, -5) : a} – ${b}`;      // one year is enough
+  };
   const lead = `<b>${phUsd(f.now.price)}</b> now${off(f.now)}.` + (kind === "was" || kind === "low" ? ` It was <b>${phUsd(Math.round(g.low * 100))}</b>, last on ${phDate(g.low_day)}.`
              : kind === "new" ? ` That is a new low.` : "");
-  const moved = f.moved ? `, ${f.now.full > f.moved.full ? "up" : "down"} from ${phUsd(f.moved.full)} on ${phDate(f.moved.to + 1)}` : "";
+  const moved = f.now.pct && f.now.full !== f.now.usual ? `, usually ${phUsd(f.now.usual)}`
+              : f.moved ? `, ${f.now.full > f.moved.full ? "up" : "down"} from ${phUsd(f.moved.full)} on ${phDate((f.since || f.now).from)}` : "";
   const chart = phSvg(runs, f, Math.floor(pop.clientWidth - 32));
   pop.innerHTML = head + `<div class="ph-s">Steam's US price since ${phDate(first, true)}</div>
     <div class="ph-read" aria-live="polite">${lead}</div>${chart.html}
     <div class="ph-f"><div><b>${f.sales.length || "No"} sale${f.sales.length === 1 ? "" : "s"}</b>${f.sales.length ? `on sale ${f.share}% of days` : "in that time"}</div>
       <div><b>${f.deepest ? `−${f.deepest}%` : "—"}</b>deepest cut</div><div><b>${phUsd(f.now.full)}</b>full price${moved}</div></div>
     <details><summary>All ${runs.length} price${runs.length === 1 ? "" : "s"}</summary><ul>${[...runs].reverse().map(r => `<li><span>${dates(r)}</span><b>${phUsd(r.price)}${off(r)}</b></li>`).join("")}</ul></details>
-    <div class="ph-s" style="margin:8px 0 0">It may have been cheaper before that date.</div>`;
+    <div class="ph-s" style="margin:8px 0 0">${runs.some(r => r.other) ? "Dashed: a bigger edition was on sale for less than the game itself, so Steam quoted that one. " : ""}It may have been cheaper before ${phDate(first)}.</div>`;
   // Point, touch or arrow along the line: the readout names that price and its dates.
   const svg = pop.querySelector("svg"), read = pop.querySelector(".ph-read"), hair = pop.querySelector(".ph-hair");
+  read.style.minHeight = read.offsetHeight + "px";      // a shorter line must not move the chart under the pointer
   let cur = runs.length;
   const show = (i, px) => {
     cur = i;
     const r = runs[i], x = px ?? (chart.X(r.from) + chart.X(r.to + 1)) / 2;
     hair.setAttribute("x1", x); hair.setAttribute("x2", x); hair.setAttribute("visibility", "visible");
-    read.innerHTML = `<b>${phUsd(r.price)}</b>${off(r)} · ${dates(r)}`;
+    read.innerHTML = `<b>${phUsd(r.price)}</b>${r.other ? " (another edition)" : off(r)} · ${dates(r)}`;   // short: one line
   };
   const clear = () => { cur = runs.length; hair.setAttribute("visibility", "hidden"); read.innerHTML = lead; };
   const point = e => {

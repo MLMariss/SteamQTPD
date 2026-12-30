@@ -30,6 +30,8 @@ const GAMES = {
   30:  { log: [0, 1000, 1000, 0, 183, 1000, 1000, 0], live: [4, 10, 60, 0] },                          // a sale the log has not seen yet
   40:  { log: [0, 1000, 1000, 0, 50, -1, 0, 0, 100, 800, 800, 0], live: [8, 8, 0, 0] },                // not sold for 100 days
   50:  { log: [0, 1000, 1000, 0], live: [10, 10, 0, 0] },                                              // never moved
+  60:  { log: [0, 7000, 7000, 0, 20, 6000, 10000, 40, 10, 7000, 7000, 0, 50, 3500, 7000, 50, 14, 7000, 7000, 0], live: [70, 70, 0, 35] },   // the Deluxe on sale, then the game
+  70:  { log: [0, 2000, 2000, 0, 170, 1800, 3000, 40], live: [18, 30, 40, 0] },                        // a different full price, sale still on
 };
 const browser = await chromium.launch();
 const errs = [];
@@ -99,6 +101,19 @@ await page.keyboard.press("Escape");
 await click(page, 50); c = await panel(page);
 check(/^No sales/.test(c.facts[0]) && c.low === undefined && c.list.length === 1, "a price that never moved: a flat line, no low");
 await page.keyboard.press("Escape");
+await click(page, 60); c = await panel(page);
+same(c.list, ["$70.00", "$35.00 (−50%)", "$70.00", "$60.00 (another edition, −40% of $100.00)", "$70.00"], "a bigger edition's sale is named as one");
+check(/^1 sale/.test(c.facts[0]) && c.facts[0].includes("on sale 8% of days") && c.facts[1] === "−50%deepest cut" && c.facts[2] === "$70.00full price", "...and counts neither as the game's sale nor as its full price");
+check(await page.evaluate(() => (document.querySelector(".ph-dash").getAttribute("d").match(/M/g) || []).length) === 1 && /Dashed: a bigger edition/.test(c.text), "...it is dashed, and the panel says why");
+const s60 = await page.locator("#popover svg").boundingBox();
+await page.mouse.click(s60.x + 200, s60.y + 60);
+check(await page.evaluate(() => getComputedStyle(document.querySelector("#popover svg")).outlineStyle) === "none", "a click on the chart draws no frame around it");
+await page.keyboard.press("ArrowLeft");
+check(await page.evaluate(() => getComputedStyle(document.querySelector("#popover svg")).outlineStyle) === "solid", "...the keyboard still gets one");
+await page.keyboard.press("Escape");
+await click(page, 70); c = await panel(page);
+check(c.list[0] === "$18.00 (−40% of $30.00)" && c.facts[2] === "$30.00full price, usually $20.00", "while such a sale runs, both full prices are shown");
+await page.keyboard.press("Escape");
 broken = true;
 await page.evaluate(() => PH_CACHE.clear());
 await click(page, 20);
@@ -119,6 +134,14 @@ await phone.locator("#popover summary").tap(); await phone.waitForTimeout(150); 
 await phone.locator("#popover .ph-x").tap(); check(!(await up(phone)), "✕ closes it");
 await phone.locator('.gcard[data-gappid="20"] .gmeta').tap(); await phone.locator('.gcard[data-gappid="20"] .gi-ph').tap(); await phone.waitForSelector("#popover .ph-f");
 check((await panel(phone)).title === "Game <20>" && await phone.evaluate(() => document.querySelector('.gcard[data-gappid="20"]').classList.contains("open")), "the Price row of an opened card opens it, and the card stays open");
+const top = () => phone.evaluate(() => Math.round(document.querySelector("#popover svg").getBoundingClientRect().top));
+const steady = [];
+for (const id of [20, 60]) {
+  await phone.evaluate(id => openPrice(id, document.querySelector(`[data-ph="${id}"]`)), id); await phone.waitForTimeout(200);
+  const t0 = await top(), box = await phone.locator("#popover svg").boundingBox();
+  for (const x of [0.15, 0.3, 0.6, 0.9]) { await phone.touchscreen.tap(box.x + box.width * x, box.y + 60); await phone.waitForTimeout(40); steady.push(await top() - t0); }
+}
+check(steady.every(d => d === 0), `the chart stays put while a finger moves along it (${steady})`);
 await phone.close();
 
 check(errs.length === 0, `no uncaught JS errors (${errs.join(" | ") || 0})`);
