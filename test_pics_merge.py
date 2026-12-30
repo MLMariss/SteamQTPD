@@ -52,6 +52,11 @@ with tempfile.TemporaryDirectory() as t:
         seen.append((json.dumps(apps), (t / "pics_upcoming.json").read_text(), (t / "companies.json").read_text()))
     check("pics.json records, pics_upcoming.json, companies.json", seen[0] == seen[1] == seen[2])
     check("only the page's fields are kept", list(apps["10"]) == list(P.FRONTEND_KEYS))
+    (t / "games.json").write_text(json.dumps({"games": [{"appid": 20}]}))
+    subprocess.run([sys.executable, str(HERE / "pics_merge.py")], cwd=t, check=True, capture_output=True)
+    check("a stored game stays in pics.json though upcoming.json still lists it",
+          "20" in json.loads((t / "pics.json").read_text())["apps"]
+          and not json.loads((t / "pics_upcoming.json").read_text())["apps"])
     (t / "companies.json").write_text("not json")
     subprocess.run([sys.executable, str(HERE / "pics_merge.py")], cwd=t, check=True, capture_output=True)
     check("an unreadable companies.json is rebuilt", decoded(json.loads((t / "companies.json").read_text()))["dev"]["10"] == ["D1", "D2"])

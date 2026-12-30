@@ -11,6 +11,8 @@ on:
     # 17:00 UTC discount flip. Firing every hour means a dropped or delayed event costs
     # an hour instead of most of a day; the concurrency group below collapses the ones
     # that arrive while a run is still going (they queue, they don't pile up).
+    # Since Dec 2026 a run also starts the next one as it ends (price_and_sale.py
+    # chain_next_run): even hourly crons left 2-4 h gaps. The cron restarts a broken chain.
     - cron: "0 * * * *"
 
 permissions:
@@ -64,9 +66,9 @@ jobs:
           # 300min budget = ~5 hourly passes per run. A full sweep of the ~110k non-free
           # catalog takes ~52min wall (1,107 batches x 1.6s + the on-sale end-date pass),
           # so a 60min pass window fits with slack and the next pass starts on the hour.
-          # The run ends when it can't fit another whole pass; the cron above starts the
-          # next one, and the concurrency group means a queued event takes over
-          # immediately rather than waiting for its own slot.
+          # The run ends when it can't fit another whole pass and starts the next one.
           RUN_MINUTES: "300"
+          # Off switch for the chain, no code change: set the repository variable PRICE_CHAIN to 0.
+          PRICE_CHAIN: ${{ vars.PRICE_CHAIN }}
           PASS_ALIGN_MINUTE: "0"
         run: python price_and_sale.py

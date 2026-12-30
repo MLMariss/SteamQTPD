@@ -227,7 +227,7 @@ const LABEL = {
 // What each number means, for the ⓘ popovers. Cadences are the workflows' crons (FRESHNESS.md).
 const TIP = {
   files: {
-    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~2 hours between runs, which stop as soon as nothing is due, and up to ~6 when GitHub leaves the price job, which wakes it, idle too.",
+    games:"games.json — the catalog scraper (job 1). Each run lasts up to 5.5 hours and saves every ~30 minutes. Normal: under an hour while a run is going; up to ~2 hours between runs, which stop as soon as nothing is due, woken by the hourly price job.",
     prices:"prices.json — the price and sale sweep (job 2.1), which saves as it goes and finishes a pass about every hour. Normal: under ~2 hours.",
     recent:"recent.json — 30-day review scores (job 2.2), scheduled every 6 hours. Normal: up to ~12 hours.",
     playtime:"playtime.json — playtime medians (job 3.1), rebuilt after each playtime pass (job 2.3: ~3 hours, back to back while games are due). Normal: up to ~3 hours then; up to ~10 between scheduled runs.",

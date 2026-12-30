@@ -8297,6 +8297,7 @@ Promise.all([
     // --- PICS metadata merge (Valve-authoritative) ---
     if(pmap && pmap[key]){
       const p = pmap[key];
+      if(!game.title && p.name) game.title = p.name;   // the store sends one game's name empty (396420)
       // Tags: PICS ranked IDs -> names (primary). Fall back to SteamSpy if PICS empty.
       if(Array.isArray(p.tags) && p.tags.length){
         const names = p.tags.map(id => window.PICS_TAG_LK[String(id)] || window.PICS_TAG_LK[id]).filter(Boolean);

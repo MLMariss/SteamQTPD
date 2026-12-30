@@ -307,5 +307,21 @@ check("playtime saves once per ~2.8 h pass: 2 h old is not idle", dispatched({"p
 check("an indented file reads the same", dispatched({"recent.json": 2 * H}, indent=2) == ["recent.yml"])
 check("a missing file starts nothing", dispatched({}) == [])
 
+print("\n== a price run starts the next one ==")
+def chained(chain, in_actions=True):
+    sent, real = [], P.subprocess.run
+    P.subprocess.run = lambda cmd, **k: sent.append(cmd[3]) or types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    P.IN_ACTIONS, P.RUN_MINUTES, P.load_appids = in_actions, 0, lambda: [10]     # no budget: straight to the end
+    P.os.environ["PRICE_CHAIN"] = chain
+    try:
+        P.main()
+    finally:
+        P.subprocess.run, P.IN_ACTIONS = real, False
+        P.os.environ.pop("PRICE_CHAIN")
+    return sent
+check("a finished run dispatches prices.yml once", chained("") == ["prices.yml"])
+check("PRICE_CHAIN=0 switches it off", chained("0") == [])
+check("nothing is sent outside Actions", chained("", in_actions=False) == [])
+
 print("\nALL PASS" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)
