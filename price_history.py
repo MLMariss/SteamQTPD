@@ -30,11 +30,12 @@ the first full pass after 19:00 sees the whole day's change settled. A sale that
 between two of those passes is missed.
 
 price_and_sale.py calls record() after every pass and is the only writer. pages.yml builds
-price_low.json from the log each time it publishes: the lowest price behind the label under each
-price on the page. It is never committed.
+what the page needs from the log each time it publishes, and none of it is ever committed:
+price_low.json, the lowest price behind the label under each price, and price_hist/, every game's
+changes for the chart that opens from the label.
 
-  python price_history.py 292030                      print one game's history
-  python price_history.py --site _site/price_low.json   write the page's file
+  python price_history.py 292030         print one game's history
+  python price_history.py --site _site   write the page's files into that folder
 """
 
 import json
@@ -48,6 +49,7 @@ DAY = 86400
 DAY_STARTS = 19 * 3600             # UTC, see above
 COMPLETE = 0.95                    # share of prices read since then before the day is written
 NO_SALE_DAYS = 90                  # "no sale seen" needs this long a look at the game
+CHART_FILES = 256                  # price_hist/<n>.json, n = appid // 10 % 256 (index.html PH_FILES)
 
 
 def day_of(ts):
@@ -172,11 +174,11 @@ def history(root=ROOT):
     return out
 
 
-def lows(prices, root=ROOT):
+def lows(prices, games):
     """{appid: (low, day)} for the games priced in prices.json: the lowest price in cents that
     came before the current one, and the last day it held. low is 0 when the log has no earlier
-    sale to compare with, and day is then the first day on file. Giveaways don't count."""
-    games = history(root)
+    sale to compare with, and day is then the first day on file. Giveaways don't count. `games` is
+    history()."""
     last = max((rows[-1][0] for rows in games.values()), default=0)
     out = {}
     for a, rows in games.items():
@@ -203,19 +205,39 @@ def lows(prices, root=ROOT):
     return out
 
 
-def site_file(prices, root=ROOT):
+def low_file(prices, games):
     """price_low.json: lows() as three columns (appids as steps, cents, days since `from`),
     which is half the size of a row per game."""
-    found = sorted(lows(prices, root).items())
+    found = sorted(lows(prices, games).items())
     first = min((day for _, (_, day) in found), default=0)
     return json.dumps({"from": first, "ids": pack([a for a, _ in found]), "low": [v[0] for _, v in found],
                        "day": [v[1] - first for _, v in found]}, separators=(",", ":"))
 
 
+def chart_files(games):
+    """{n: text} for price_hist/<n>.json: {from, to, g: {appid: [step, price, full price, pct, ...]}},
+    four numbers per change, step = days since the one before (the first: since `from`). Cents;
+    price -1 = not sold from that day. `to` is the last day on file."""
+    first = min((rows[0][0] for rows in games.values()), default=0)
+    last = max((rows[-1][0] for rows in games.values()), default=0)
+    out = {n: {} for n in range(CHART_FILES)}
+    for a, rows in games.items():
+        flat, before = [], first
+        for day, price, full, pct in rows:
+            flat += [day - before, -1 if price is None else price, full or 0, pct]
+            before = day
+        out[a // 10 % CHART_FILES][a] = flat
+    return {n: json.dumps({"from": first, "to": last, "g": g}, separators=(",", ":")) for n, g in out.items()}
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "--site":
+        site, games = Path(sys.argv[2]), history()
         prices = json.loads((ROOT.parent / "prices.json").read_text(encoding="utf-8"))["prices"]
-        Path(sys.argv[2]).write_text(site_file(prices), encoding="utf-8")
+        (site / "price_hist").mkdir(exist_ok=True)
+        for n, text in chart_files(games).items():
+            (site / "price_hist" / f"{n}.json").write_text(text, encoding="utf-8")
+        (site / "price_low.json").write_text(low_file(prices, games), encoding="utf-8")   # last: no labels without charts
         sys.exit(0)
     for day, price, full, pct in history().get(int(sys.argv[1]), []):
         date = datetime.fromtimestamp(day * DAY, timezone.utc).date()
