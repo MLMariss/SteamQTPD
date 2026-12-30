@@ -98,6 +98,43 @@ for a in random.sample(sorted(big), 65000):
 size = len(zlib.compress(H.dump(1, H.changes(state, big)).encode(), 6))
 check(f"65,000 games going on sale in one day take {size / 1024:.0f} KB (150 or less)", size <= 150 * 1024)
 
+print("\n== the lowest price behind the labels ==")
+root = Path(tempfile.mkdtemp())
+(root / "2026").mkdir()
+state = {}
+
+
+def day(d, **prices):                                    # one log day: g1=(full, price, pct), a sold-out game = None
+    rows = {k[1:]: row(*v) if v else dict(GONE, avail="notsold") for k, v in prices.items()}
+    line = H.changes(state, rows)
+    H.apply(state, line)
+    with (root / "2026" / "x.jsonl").open("a") as f:
+        f.write(H.dump(d, line))
+
+
+day(1000, g1=(20, 20, 0), g2=(20, 10, 50), g3=(20, 20, 0), g4=(20, 20, 0), g5=(10, 10, 0), g6=(20, 5, 75), g7=(20, 20, 0))
+day(1010, g1=(20, 10, 50), g2=(20, 20, 0), g6=None, g7=(20, 0, 100))
+day(1020, g1=(20, 20, 0), g5=(30, 30, 0), g7=(20, 20, 0))
+day(1100, g1=(20, 8, 60), g2=(20, 10, 50), g3=(20, 15, 25), g5=(30, 15, 50), g6=(20, 10, 50), g8=(20, 18, 10))
+now = {"1": row(20, 8, 60), "2": row(20, 10, 50), "3": row(20, 15, 25), "4": row(20, 20, 0), "5": row(30, 15, 50),
+       "6": row(20, 10, 50), "7": row(20, 20, 0), "8": row(20, 18, 10), "9": row(5, 5, 0)}
+low = H.lows(now, root)
+check("a sale is compared with the ones before it, not with itself", low[1] == (1000, 1019))
+check("the same low again", low[2] == (1000, 1009))
+check("a first sale has nothing to compare with", low[3] == (0, 1000))
+check("nor has a game never on sale in 100 days", low[4] == (0, 1000))
+check("an old full price counts", low[5] == (1000, 1019))
+check("time off sale does not stretch the last day of a low", low[6] == (500, 1009))
+check("a giveaway is not a low", low[7] == (0, 1000))
+check("a game first seen on sale, or not on file, says nothing", 8 not in low and 9 not in low)
+ended = H.lows({**now, "1": row(20, 20, 0)}, root)
+check("a sale over since the last file is history already", ended[1] == (800, 1100))
+site, a, back = json.loads(H.site_file(now, root)), 0, {}
+for step, cents, d in zip(site["ids"], site["low"], site["day"]):
+    a += step
+    back[a] = (cents, site["from"] + d)
+check("price_low.json holds exactly that", back == low)
+
 print("\n== the price job ==")
 tmp = Path(tempfile.mkdtemp())
 P.HERE = tmp

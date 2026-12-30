@@ -834,8 +834,13 @@ doesn't carry them. Fetched together with `upcoming.json` and merged into the sa
 `misses` is when a game was last asked and had nothing (retried after 30 days), `checked` when
 Steam last confirmed a stored hit (re-checked after 60). §2.1, §2.2.
 
-**`price_log/<year>/<month>-<day>.jsonl`** (not served yet) — every price change since 29 Jun
+**`price_log/<year>/<month>-<day>.jsonl`** (not served) — every price change since 29 Jun
 2026, one file a day, written once. Format and reasons: §7.1.
+
+**`price_low.json`** (~1.1 MB, 290 KB sent; **built by `pages.yml`, never committed**) — `{ from,
+ids, low, day }`, three columns with one entry per game: appid as the step from the one before, the
+lowest price before the current one in cents (0 = no earlier sale on file), and the last day it held,
+counted from `from`. §7.1.
 
 **`prices.json`** — `{ generated_at, country, count, "prices": { "<appid>": { price_initial,
 price_final, discount_pct, discount_end, scraped_at } } }`. The fast-changing layer;
@@ -1339,9 +1344,24 @@ games, 744,231 changes, three big sales):
   alert when the last day is two behind (§11.6).
 - **Not saved, on purpose:** announced sale ends. 13% of sales had theirs moved, and logging one entry
   with its end instead of two saved only 2%.
-- **For the pages (stages 2 and 3):** anything they load (a lowest price per game, a chart's data) is
-  to be built from the log by `pages.yml` while it assembles the site, and never committed. It can be
-  reshaped at any time without touching the log. `price_history.history()` is the reader (~2 s).
+- **What the pages load is built from the log** by `pages.yml` while it assembles the site, and
+  never committed, so it can be reshaped at any time without touching the log. Today that is
+  `price_low.json` (`--site`, ~3 s); stage 3's chart data will be the same. If the build fails, the
+  site is published without price labels. `price_history.history()` is the reader.
+
+**The lowest price (`lows()`, stage 2, 30 Dec 2026).** For each game priced in `prices.json`: the
+lowest price it had before the current one. A sale is compared with what came before it, never with
+itself; giveaways don't count; an earlier *full* price does. The current price comes from
+`prices.json`, so a label is as fresh as the price even while the log is a day behind. The page
+(`lowKind()`) turns it into one label under the price: **★ new low** · **✓ at its low** · **▲ was
+$3.99** (on sale, but it was cheaper) · **low $8.99** (full price) · **1st in 6 mo** (first sale on
+file) · **no sale seen** (90+ days watched). On 30 Dec 2026, of 27,061 priced games with 100+ reviews:
+4,384 / 14,507 / 3,690 / 1,545 / 416 / 2,445, and 74 with nothing to say. The tooltip gives the last
+day of the low and says the history starts on 29 June 2026. Grid cards show no price, so there only
+★ new low appears, on the art; the rest is the Price row's tooltip (a fourth row overflows a phone's
+card). When a sale ends while the page is open, `expireSaleIfEnded()` turns its price into the low.
+**Value → Lowest price** filters on it (`low=at`, which includes new lows, or `low=new`);
+`presets.py` `low_kind()` mirrors it for the *At its lowest price* shelf.
 
 `python price_history.py 292030` prints one game's history.
 
@@ -2516,10 +2536,10 @@ range slider all read, so the swap is consistent everywhere. Any other price-typ
 uses the normal price-based score.
 
 **Preset shelves (`#presetBar` / `presets.json`, Sep 2026).** A row of one-click chips above the
-results — *No AI, no strings* · *Best deals under $10* · *Half off or better* · *Long games,
-highly rated* · *Short and cheap* · *Co-op picks* · *New and well-reviewed* · *Try before you
-buy* · *Hidden gems* · *Under-the-radar indie* — labelled **"Start with"**. Ten shelves in two
-tones: `popular` (the first eight) and `niche` (the last two), styled apart because they answer
+results — *No AI, no strings* · *Best deals under $10* · *Half off or better* · *At its lowest
+price* · *Long games, highly rated* · *Short and cheap* · *Co-op picks* · *New and well-reviewed* ·
+*Try before you buy* · *Hidden gems* · *Under-the-radar indie* — labelled **"Start with"**. Eleven
+shelves in two tones: `popular` (the first nine) and `niche` (the last two), styled apart because they answer
 opposite questions. The row wraps to two lines below ~2000px wide.
 
 - **A preset is a querystring and nothing else.** `applyPreset()` opens a history entry
@@ -2706,7 +2726,8 @@ after Reviews — it's derived from them — and **Price + Discount are merged**
   (`updatedStr()`, e.g. "upd 3mo" / "no upd", full date on hover) — both derived client-side
   from `release_ts` / `last_update_ts`, not separate stored fields.
 - **Price / Sale** is one merged column: struck full price on top, sale price below with the
-  discount badge inline to its right. Its **header is split** into two independently-clickable
+  discount badge inline to its right, and how the price compares with the game's history under it
+  (§7.1). Its **header is split** into two independently-clickable
   sort targets — "Price" (sorts by current price) and "Sale" (sorts by discount depth) — and the
   sort arrow hops to whichever half is active. **Sale ends** is a live countdown that
   collapses offline when a sale has expired (honest between price refreshes). Two offline
@@ -3006,13 +3027,13 @@ Two selector toggles live in the filter bar and do **not** sort on their own:
 **State in the URL.** Every filter/sort choice is serialized to the querystring by `syncURL()`
 and restored by `loadFromURL()`, so any view is a shareable link. Defaults are omitted (e.g.
 `adult` only appears when not `hide`, `pt` only when not `up`), which keeps shared links short and
-means a bare URL is the default view. **The full set is 33 params** (`hltb` and `hq` were retired
+means a bare URL is the default view. **The full set is 34 params** (`hltb` and `hq` were retired
 with HLTB in Sep 2026 — read and ignored, never written):
 
 | Group | Params |
 |---|---|
 | Search & tags | `q`, `inc`, `exc`, `tagmode` |
-| Value | `pc`, `basis`, `pmin`, `pmax`, `minsale`, `qmin`, `qmax`, `hmin`, `hmax` |
+| Value | `pc`, `basis`, `pmin`, `pmax`, `minsale`, `low`, `qmin`, `qmax`, `hmin`, `hmax` |
 | Quality | `minscore`, `rev`, `trend`, `upd`, `rel`, `ratesrc`, `pt` |
 | Flags (PICS, §9.6) | `flags`, `noflags`, `ai`, `adult`, `coop`, `ctrl`, `deck` |
 | Display | `scheme` |
@@ -3974,6 +3995,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Price history, stage 2: labels, filter, shelf (30 Dec 2026).** Under each price, how it compares
+  with the lowest one on file; **Value → Lowest price**; the *At its lowest price* shelf (on sale,
+  80%+, 5,000+ reviews, biggest first: 1,685 games in the winter sale, 207–339 on quiet days). The
+  data, `price_low.json`, is built at publish time and not committed. §7.1; `test_price_history.py`,
+  `test_filters.mjs`.
 - **Sales show up within ~25 min (30 Dec 2026).** An hour after the winter sale began, 5,847 of 22,830
   popular games on sale still showed the old price, and 2,028 did two hours after. Steam was slow to
   switch and those games were read first. `price_and_sale.py` now reads popular games from :10 and

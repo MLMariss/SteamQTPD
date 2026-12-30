@@ -29,9 +29,12 @@ A "day" runs from 19:00 UTC to 19:00 UTC. Steam changes prices at 17:00 UTC (18:
 the first full pass after 19:00 sees the whole day's change settled. A sale that starts and ends
 between two of those passes is missed.
 
-price_and_sale.py calls record() after every pass and is the only writer.
+price_and_sale.py calls record() after every pass and is the only writer. pages.yml builds
+price_low.json from the log each time it publishes: the lowest price behind the label under each
+price on the page. It is never committed.
 
-  python price_history.py 292030      print one game's history
+  python price_history.py 292030                      print one game's history
+  python price_history.py --site _site/price_low.json   write the page's file
 """
 
 import json
@@ -44,6 +47,7 @@ ROOT = Path(__file__).resolve().parent / "price_log"
 DAY = 86400
 DAY_STARTS = 19 * 3600             # UTC, see above
 COMPLETE = 0.95                    # share of prices read since then before the day is written
+NO_SALE_DAYS = 90                  # "no sale seen" needs this long a look at the game
 
 
 def day_of(ts):
@@ -168,7 +172,51 @@ def history(root=ROOT):
     return out
 
 
+def lows(prices, root=ROOT):
+    """{appid: (low, day)} for the games priced in prices.json: the lowest price in cents that
+    came before the current one, and the last day it held. low is 0 when the log has no earlier
+    sale to compare with, and day is then the first day on file. Giveaways don't count."""
+    games = history(root)
+    last = max((rows[-1][0] for rows in games.values()), default=0)
+    out = {}
+    for a, rows in games.items():
+        row = prices.get(str(a)) or {}
+        if not row.get("price_final"):
+            continue
+        now, on_sale = round(row["price_final"] * 100), (row.get("discount_pct") or 0) > 0
+        runs = []                                      # [price, last day, was it a sale]
+        for (day, price, _, pct), after in zip(rows, [r[0] for r in rows[1:]] + [last + 1]):
+            if not price:
+                continue
+            if runs and runs[-1][0] == price and runs[-1][1] == day - 1:
+                runs[-1][1:] = [after - 1, runs[-1][2] or pct > 0]
+            else:
+                runs.append([price, after - 1, pct > 0])
+        if runs and runs[-1][0] == now and runs[-1][1] == last:
+            runs.pop()                                 # the current price is not its own history
+        low = min((r[0] for r in runs), default=None)
+        # An earlier full price counts too, but the same full price again is no low.
+        if any(r[2] for r in runs) or (low is not None and (low < now or on_sale and low == now)):
+            out[a] = (low, max(r[1] for r in runs if r[0] == low))
+        elif (on_sale and runs) or (not on_sale and last - rows[0][0] >= NO_SALE_DAYS):
+            out[a] = (0, rows[0][0])
+    return out
+
+
+def site_file(prices, root=ROOT):
+    """price_low.json: lows() as three columns (appids as steps, cents, days since `from`),
+    which is half the size of a row per game."""
+    found = sorted(lows(prices, root).items())
+    first = min((day for _, (_, day) in found), default=0)
+    return json.dumps({"from": first, "ids": pack([a for a, _ in found]), "low": [v[0] for _, v in found],
+                       "day": [v[1] - first for _, v in found]}, separators=(",", ":"))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--site":
+        prices = json.loads((ROOT.parent / "prices.json").read_text(encoding="utf-8"))["prices"]
+        Path(sys.argv[2]).write_text(site_file(prices), encoding="utf-8")
+        sys.exit(0)
     for day, price, full, pct in history().get(int(sys.argv[1]), []):
         date = datetime.fromtimestamp(day * DAY, timezone.utc).date()
         print(date, "not sold" if price is None else f"${price / 100:.2f}" + (f"  -{pct}% of ${full / 100:.2f}" if pct else ""))

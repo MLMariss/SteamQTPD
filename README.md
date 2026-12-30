@@ -58,7 +58,7 @@ frontend merges every file by appid in the browser and computes QTPD client-side
 |-------------------------|----------------------|-----------------------------------------------------|
 | `scraper.py`            | `games.json`         | Catalog: title, rating, reviews, release, genres, `last_update_ts` (News-API heuristic; the accurate event-typed history lives in `updates.json`). + `catalog.json` (scraper state, including the `pending` list of games not out yet). |
 | `upcoming_refresh.py`   | `upcoming.json`      | Store details of every game not out yet (title, date, preorder price, tags, adult descriptors), refreshed daily in one batched `GetItems` pass (~26 min), plus the list of pending games Steam says have released — which the scraper then scrapes first. |
-| `price_and_sale.py`     | `prices.json`        | Live price, discount %, sale end-date (the fast-changing layer). + `price_log/`: every price change since 29 Jun 2026, one small file a day (`price_history.py`). |
+| `price_and_sale.py`     | `prices.json`        | Live price, discount %, sale end-date (the fast-changing layer). + `price_log/`: every price change since 29 Jun 2026, one small file a day (`price_history.py`), from which each publish builds `price_low.json`. |
 | `hltb_refresh.py`       | `hltb.json`          | HowLongToBeat completion times. **Calibration input only** since Sep 2026 — the page no longer loads it; `length_model.py --fit` reads its real `extra` values weekly. |
 | `tags_refresh.py`       | `tags.json`          | SteamSpy user tags.                                 |
 | `recent_refresh.py`     | `recent.json`        | 30-day rolling review score (recent-vs-all-time trend). |
@@ -146,9 +146,10 @@ goes straight back to hidden. Each row also has a slim `[x]` to hide that game f
   signal. Hover for the sample size.
 
 ## Start with a shelf
-Above the results is a row of one-click **preset shelves** — *Best deals under $10* · *Half off
-or better* · *Long games, highly rated* · *Short and cheap* · *Co-op picks* · *New and
-well-reviewed* · *Hidden gems* · *Under-the-radar indie*. Each one is just a set of filters, so
+Above the results is a row of one-click **preset shelves** — *No AI, no strings* · *Best deals
+under $10* · *Half off or better* · *At its lowest price* · *Long games, highly rated* · *Short and
+cheap* · *Co-op picks* · *New and well-reviewed* · *Try before you buy* · *Hidden gems* ·
+*Under-the-radar indie*. Each one is just a set of filters, so
 after you click it the summary line shows you exactly which controls it moved and you can edit
 or clear any of them. Click the lit shelf again to clear it.
 
@@ -166,7 +167,8 @@ you've touched.
 - **Value** — **QTPD price basis** (Sale / Full) · **price type**
   (All / Full / Sale / Free — from All, pick one to see only that kind, then add others back) · min & max price · **min sale %** (a −5 / +5
   stepper that drops shallow discounts; its resting value is read from the current results, not
-  hard-coded) · **length range in hours** (the twin of price range; a max of 0 counts as no limit) · **QTPD range** (log-scale slider that fits the current results).
+  hard-coded) · **lowest price** (Any / At its low / New low, against every price on file since
+  29 June 2026; the same comparison is the small label under each price) · **length range in hours** (the twin of price range; a max of 0 counts as no limit) · **QTPD range** (log-scale slider that fits the current results).
 - **Quality** — minimum rating (any / 60+ / 70+ / 80+ / 90+) · **Review period** (30-day /
   all-time — it drives both the rating floor and the score sort) · review trend (improving /
   stable / declining) · minimum reviews (0 / 10 / 100 / 1k / 5k+ bands) · updated-within

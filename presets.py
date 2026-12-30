@@ -2,7 +2,7 @@
 """presets.py -> presets.json — the landing-page preset shelves, validated against live data.
 
 A preset is nothing but a querystring: the same params `syncURL()` writes and `loadFromURL()`
-reads. `syncURL()` writes 34; KNOWN_PARAMS below allows 32 of them. Two are deliberately out:
+reads. `syncURL()` writes 35; KNOWN_PARAMS below allows 33 of them. Two are deliberately out:
 `scheme`, a colour-scheme display preference no shelf sets, and `release` (the Released /
 Upcoming / All toggle) — shelves list released games only, this script measures them against
 games.json alone, and a shelf is an unrequested surface (CLAUDE.md), so one naming `release=`
@@ -39,6 +39,8 @@ gaps allowed), so a ceiling costs no new filter: it is simply not selecting the 
 """
 
 import json, os, time, urllib.parse
+
+import price_history
 
 OUT = "presets.json"
 
@@ -166,6 +168,15 @@ PRESETS = [
          blurb="50% or more off, 80%+ positive, and thousands of people have played it.",
          q="pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1",
          rev=(5000, None), minscore=80, on_sale=True, minsale=50),
+    # Not "deals" again: that one asks for value under $10, this one asks "is now the time to buy
+    # it", at any price, so it opens on the biggest names rather than the best QTPD. Low = since
+    # 29 Jun 2026, when price_log/ starts. Measured 2026-12-30: 1,685 games in the winter sale,
+    # 207 on 18 Nov and 339 on 15 Dec with no big sale on. New lows alone: 319, 36 and 92.
+    dict(id="lowest", label="At its lowest price", tone="popular",
+         blurb="On sale, and as cheap as we have seen it since June 2026 — 80%+ positive, "
+               "5,000+ reviews, biggest games first.",
+         q="pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1",
+         rev=(5000, None), minscore=80, on_sale=True),
     dict(id="long", label="Long games, highly rated", tone="popular",
          blurb="40 hours or more, 80%+ positive, with an actual ending.",
          q="hmin=40&minscore=80&rev=4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
@@ -203,7 +214,7 @@ PRESETS = [
 # the user in a state the page silently ignores, so it is a build error, not a warning.
 KNOWN_PARAMS = {"q", "inc", "exc", "tagmode", "pc", "basis", "pmin", "pmax",
                 "minsale", "qmin", "qmax", "hmin", "hmax", "minscore", "rev", "trend", "upd",
-                "rel", "ratesrc", "pt", "flags", "noflags", "ai", "adult", "coop", "ctrl", "deck",
+                "rel", "ratesrc", "pt", "flags", "noflags", "ai", "adult", "coop", "low", "ctrl", "deck",
                 "sort", "dir", "per", "wishonly"}
 
 # The tri-state Flags tokens, in the order index.html's syncURL() writes them (its TRI list).
@@ -220,9 +231,18 @@ def load(name, key):
         return json.load(fh)[key]
 
 
+def low_kind(price, disc, low):
+    """"new", "at" or None: index.html's lowKind(), the two answers the Lowest price filter uses."""
+    if price is None or not low or not low[0]:
+        return None
+    gap = round(price * 100) - low[0]
+    return "new" if gap < 0 and disc > 0 else "at" if gap <= 0 else None
+
+
 def build():
     games = load("games.json", "games")
     prices = load("prices.json", "prices")
+    lows = price_history.lows(prices)          # what pages.yml builds price_low.json from
     tags = load("tags.json", "tags")
     # Length is the review-based figure from length_model.py — the same one the page reads.
     # hltb.json is calibration-only since Sep 2026 and must not feed a shelf.
@@ -300,6 +320,7 @@ def build():
                       kac=bool(ac and (ac.get(a) or {}).get("k")),
                       xplat=27 in (pi.get("cats") or []), ws=30 in (pi.get("cats") or [])),
             coop=dict(online=38 in (pi.get("cats") or []), couch=39 in (pi.get("cats") or [])),
+            low=low_kind(price, pr.get("discount_pct") or 0, lows.get(int(a))) if not g.get("is_free") else None,
             no_end=bool(set(NO_ENDING) & tg),   # kept for the report; matches() reads exc=
             tags=tg,
         ))
@@ -333,6 +354,9 @@ def build():
             return False
         coop = (parsed.get("coop") or [""])[0]
         if coop and not r["coop"][coop]:
+            return False
+        low = (parsed.get("low") or [""])[0]
+        if low and r["low"] != "new" and not (r["low"] == "at" and low == "at"):
             return False
         for param, want in (("flags", True), ("noflags", False)):
             for tok in (parsed.get(param) or [""])[0].split(","):
