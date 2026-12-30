@@ -83,7 +83,7 @@ import json, pathlib, tempfile
 tmp = pathlib.Path(tempfile.mkdtemp()) / "games.json"
 tmp.write_text(json.dumps(GAMES), encoding="utf-8")
 P.GAMES_FILE = tmp
-ids = P.load_appids()
+ids, _ = P.load_appids()
 check("paid game is refreshed",             1 in ids)
 check("genuine free game is still skipped", 2 not in ids)
 check("promo residue is refreshed (this is what let it fossilise)", 3 in ids)
