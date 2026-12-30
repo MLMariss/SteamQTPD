@@ -82,3 +82,15 @@ jobs:
           STOREFRONT_MIN_INTERVAL: "0.9"                # shared storefront pace (was effective ~3s/game)
           FORCE_RESERVE_FRAC: "0.5"                     # min share of each run for the forced drain
         run: python scraper.py
+
+      # The coverage report, the preset shelves and a monitor snapshot follow every finished scrape.
+      # They used to listen for it with `workflow_run`, but GitHub starts nothing off a run that
+      # GITHUB_TOKEN started, and since Dec 2026 most scrapes are (chain_next_run, the price job's
+      # wake-up): 17 of 17 such scrapes were followed by none of the three. A dispatch does work.
+      - name: Start the jobs that follow a scrape
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run coverage.yml --ref main || echo "::warning::coverage.yml not started"
+          gh workflow run presets.yml --ref main -f after=scrape || echo "::warning::presets.yml not started"
+          gh workflow run monitor.yml --ref main -f src=scrape || echo "::warning::monitor.yml not started"

@@ -638,14 +638,16 @@ function render(){
     ageTile(tiles, last, gy, "Reviews · released < 1 yr", TIP.rows.games_young);
     ageTile(tiles, last, go, "Reviews · released > 1 yr", TIP.rows.games_old);
   }
-  // Growth per day over the last week or so: from the newest point at least 7 days old, else the oldest.
+  // Growth per day over the last week or so. Not over less: GitHub stores whole copies of pushed files until it
+  // tidies up, so the figure jumps by 100+ MB within hours and only a week's change means anything.
   const repo = M.repo || [], rl = repo[repo.length - 1];
   if(rl){
-    const from = repo.filter(p => p[0] <= rl[0] - 7 * DAY).pop() || repo[0], d = (rl[0] - from[0]) / DAY;
+    const from = repo.filter(p => p[0] <= rl[0] - 7 * DAY).pop(), d = from ? (rl[0] - from[0]) / DAY : 0;
     tile(tiles, "Repository size", (rl[1] / 1048576).toFixed(1) + " GB",
-         d >= 1 ? `${rl[1] >= from[1] ? "+" : "−"}${fmtInt(Math.round(Math.abs(rl[1] - from[1]) / 1024 / d))} MB a day over ${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}` : "growth shows after a day",
+         from ? `${rl[1] >= from[1] ? "+" : "−"}${fmtInt(Math.round(Math.abs(rl[1] - from[1]) / 1024 / d))} MB a day over ${Math.round(d)} days` : "growth shows after a week",
          false, "The git repository on GitHub, all its history included. Every data save stays in it for good, so it " +
-                "only grows; what matters is how fast. GitHub recommends staying under 10 GB but does not enforce it.");
+                "grows over time; what matters is how fast. Read it over a week: GitHub tidies its storage now and then, " +
+                "so the figure jumps from day to day. It recommends staying under 10 GB but does not enforce it.");
   }
 
   // Catalog

@@ -600,9 +600,8 @@ def main():
         dict(key="4.2", kind="monitor", wf="coverage.yml", label="Coverage doc", script="coverage.py",
              owns="COVERAGE.md", stamp=md_stamp("COVERAGE.md"), ts_map={}, cov=None,
              follows="scrape.yml", window="n/a (monitor)",
-             note="Triggered by `workflow_run` after task 1 succeeds — its cadence IS the "
-                  "scrape cadence. A stalled row here usually means the `workflow_run` name "
-                  "link broke, not that the scrape stopped (that exact bug bit once — §4)."),
+             note="Started by task 1's last step — its cadence IS the scrape cadence. A stalled row "
+                  "here while task 1 is on time means that step stopped starting it (§4)."),
         dict(key="4.3", kind="monitor", wf="freshness.yml", label="Freshness doc (this file)",
              script="freshness.py", owns="FRESHNESS.md", stamp=md_stamp("FRESHNESS.md"),
              ts_map={}, cov=None, window="n/a (monitor)",
@@ -611,12 +610,12 @@ def main():
         dict(key="4.4", kind="monitor", wf="presets.yml", label="Preset shelves", script="presets.py",
              owns="presets.json", stamp=json_stamp("presets.json"), ts_map={}, cov=None,
              follows="scrape.yml", window="n/a (monitor)",
-             note="Triggered by `workflow_run` after task 1 succeeds, like 4.2; the only "
+             note="Started by task 1's last step, like 4.2; the only "
                   "generated file the page downloads."),
         dict(key="4.5", kind="monitor", wf="monitor.yml", label="Pipeline monitor history",
              script="monitor.py", owns="monitor.json", stamp=json_stamp("monitor.json"),
              ts_map={}, cov=None, window="n/a (monitor)",
-             note="After every scrape (`workflow_run`) and every price pass (dispatched by "
+             note="After every scrape and every price pass (dispatched by 1 and "
                   "2.1), with a 2-hourly backstop cron; charted by monitor.html (§11.7)."),
         dict(key="4.6", kind="monitor", wf="stats.yml", label="Steam by the numbers",
              script="stats.py", owns="stats.json", stamp=json_stamp("stats.json"),
@@ -636,7 +635,7 @@ def main():
         t["crons"] = crons
         t["grace"] = timeout_min
         if t.get("follows"):
-            # workflow_run: fires when the upstream job *finishes*, so it inherits the
+            # Started by the upstream job when it *finishes*, so it inherits the
             # upstream cron AND owes it the upstream's whole runtime as extra grace.
             _, up_crons, up_timeout = read_workflow(t["follows"])
             t["crons"] = up_crons

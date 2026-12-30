@@ -11,6 +11,9 @@
   * Every job sets timeout-minutes: without one a stuck job holds its queue for GitHub's 6 h.
   * The price job checks out every file it reads to see which jobs have gone idle, and each of
     those jobs can be dispatched (price_and_sale.py WAKE); a missing file would just never wake it.
+  * Nothing listens with `workflow_run`: GitHub doesn't fire it for a run GITHUB_TOKEN started,
+    which most scrapes are (Dec 2026: 17 such scrapes, no coverage, shelves or snapshot after
+    any). scrape.yml dispatches the three itself.
 No network, no YAML library: the workflow files are read as text."""
 import ast, pathlib, re, sys
 
@@ -115,6 +118,17 @@ check("WAKE was read", len(entries) >= 3)
 for name, wf in entries:
     check(f"{name} is in prices.yml's sparse list", covered(name, listed))
     check(f"{wf} takes workflow_dispatch", "workflow_dispatch" in (WF / wf).read_text(encoding="utf-8"))
+
+print("\n== the jobs that follow a scrape ==")
+listening = [wf.name for wf in WF.glob("*.yml") if re.search(r"^  workflow_run:", wf.read_text(encoding="utf-8"), re.M)]
+check(f"no workflow listens with workflow_run {listening or ''}", not listening)
+started = re.findall(r"^\s+gh workflow run (\S+\.yml) --ref main(?: -f (\w+)=)?", (WF / "scrape.yml").read_text(encoding="utf-8"), re.M)
+check("scrape.yml starts coverage, presets and monitor",
+      [w for w, _ in started] == ["coverage.yml", "presets.yml", "monitor.yml"])
+for wf, field in started:
+    text = (WF / wf).read_text(encoding="utf-8")
+    check(f"{wf} can be dispatched" + (f" with `{field}`" if field else ""),
+          "  workflow_dispatch:" in text and (not field or re.search(rf"^      {field}:$", text, re.M) is not None))
 
 print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED'}")
 sys.exit(1 if fails else 0)
