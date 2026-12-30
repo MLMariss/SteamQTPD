@@ -1208,6 +1208,14 @@ found:
   that is **not free, plus any free-flagged one that still carries a price** (§15): skipping
   free games wholesale is what let promo snapshots fossilise, since the stale flag itself
   suppressed the re-check that would have disproved it.
+  **A sale reaches the page in ~25 min, not 1–3 h.** Steam changes prices at 17:00 UTC (18:00 in
+  winter), and a pass starts on the hour, but a full sweep takes most of an hour and was published
+  only at its end. So each pass reads the ~27k games with 100+ reviews (the page's default list)
+  as one block, and when at least `WAVE` of their prices changed it saves and publishes right then.
+  The block starts 10 min past the hour: when a Steam-wide sale starts, Steam gives the old prices
+  for a few more minutes. Less-known games fill that wait, and are the first the next pass reads.
+  New sales of popular games also get their end dates first. The early save keeps last pass's
+  package prices and "not sold" verdicts, which are only re-checked later in the pass.
 - **`tags_refresh.py` → `tags.json`.** SteamSpy tags (SteamSpy, not Steam).
 - **`recent_refresh.py` → `recent.json`.** The 30-day rolling review score, on an offset
   cron so it stays fresh; `RECENT_COOLDOWN_DAYS` controls how stale a score must be to
@@ -3754,6 +3762,10 @@ Each job's knobs live at the top of its own script:
   `IDLE_DRAIN_SKIP_FROZEN` (True)** — the never-idle drain's per-run cap and frozen-tier skip.
 - **`PRICE_BATCH` (100) / `GETITEMS_BATCH` (50)** — appids per batched `appdetails` price call
   and per `IStoreBrowseService/GetItems` sale-end call.
+- **`POPULAR_REVIEWS` (100) / `SETTLE_SECONDS` (600) / `WAVE` (100)** (prices) — which games are
+  read as one block, how long past the hour that block waits, and how many of their prices must
+  have changed to publish at once. The daily change moves 90–600 of them, any other pass about 1
+  (109 passes, Oct 2026). §7.
 - **`PASS_ALIGN_MINUTE` (0) / `MIN_PASS_MINUTES` (55) / `MIN_CHUNK_MINUTES` (15)** (prices) —
   the pass loop's clock. A run repeats full sweeps until its `RUN_MINUTES` budget is gone,
   each starting at `PASS_ALIGN_MINUTE` past the hour; it ends rather than begin a sweep with
@@ -3962,6 +3974,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Sales show up within ~25 min (30 Dec 2026).** An hour after the winter sale began, 5,847 of 22,830
+  popular games on sale still showed the old price, and 2,028 did two hours after. Steam was slow to
+  switch and those games were read first. `price_and_sale.py` now reads popular games from :10 and
+  publishes as soon as it sees a sale start or end. That evening replayed on a fake clock: 0 popular
+  games wrong at 18:22, against 5,570 at 18:59 with the old code. One extra save on such a pass. §7.
 - **Price history, stage 1: the log (30 Dec 2026).** `price_and_sale.py` keeps every price change in
   `price_log/`, one file a day that is never rewritten, starting with six months replayed from git.
   About 3 MB of repository a year; one history file saved with `prices.json` would have been ~17 GB.

@@ -231,9 +231,78 @@ check("...and wraps round to the head", sorted(a for b in seen for a in b) == CA
 
 
 # --------------------------------------------------------------------------- #
+print("\n== run_pass: popular games first, and published early when a sale starts ==")
+
+POPULAR = set(range(11, 21))                 # 10 of the 20 games = 2 of the 4 batches
+real_save, real_checkpoint, real_dispatch = P.save_prices, P.git_checkpoint, P.dispatch
+P.WAVE = 3
+
+
+def sale_pass(start_min, new_price, resume=0, minutes=60, old=None):
+    """One pass on a fake clock: each batch takes 5 minutes from <start_min> past the hour.
+    Returns the batches read, the saves as (minute, rows), the dispatches and the resume index."""
+    clock, read, saves, sent = {"t": 1789390800 + start_min * 60}, [], [], []
+    rows = {str(a): {"price_initial": 10.0, "price_final": 10.0, "discount_pct": 0,
+                     "discount_end": None, "scraped_at": 100} for a in CATALOG}
+    rows.update(old or {})
+    P.PRICES_FILE.write_text(json.dumps({"generated_at": 1, "country": "US", "count": 20, "prices": rows}))
+
+    def fetch(chunk):
+        read.append(chunk[:])
+        clock["t"] += 300
+        return {a: new_price(a) for a in chunk}
+
+    P.fetch_prices = fetch
+    P.save_prices = lambda p: saves.append((int(clock["t"] - 1789390800) // 60, json.loads(json.dumps(p))))
+    P.git_checkpoint, P.dispatch = lambda msg: None, lambda jobs: sent.append([j[0] for j in jobs])
+    P.time.time = lambda: clock["t"]
+    try:
+        resume = P.run_pass(CATALOG, clock["t"] + minutes * 60, "test-g", resume, POPULAR)
+    finally:
+        P.time.time = real_time
+        P.save_prices, P.git_checkpoint, P.dispatch = real_save, real_checkpoint, real_dispatch
+    return read, saves, sent, resume
+
+
+half = lambda a: {"price_initial": 10.0, "price_final": 5.0, "discount_pct": 50}
+same = lambda a: {"price_initial": 10.0, "price_final": 10.0, "discount_pct": 0}
+A, B, C, D = (CATALOG[i:i + 5] for i in (0, 5, 10, 15))      # A, B others; C, D popular
+
+read, saves, sent, resume = sale_pass(0, half)
+check("on the hour: others until :10, then the popular ones", read == [A, B, C, D])
+read, saves, sent, resume = sale_pass(0, half, resume=5)
+check("...the others from where the last pass stopped", read == [B, A, C, D] and resume == 0)
+read, saves, sent, resume = sale_pass(20, half)
+check("later in the hour the popular ones go straight first", read == [C, D, A, B])
+check("a sale: one early save and publish as soon as they are read", sent == [["pages.yml"]] and [m for m, _ in saves] == [30, 40])
+check("...holding every game, the popular ones at the new price",
+      len(saves[0][1]) == 20 and all(saves[0][1][str(a)]["price_final"] == (5.0 if a in POPULAR else 10.0) for a in CATALOG))
+read, saves, sent, resume = sale_pass(20, lambda a: half(a) if a in (11, 12) else same(a))
+check("2 changed prices are not a sale: nothing early", sent == [] and len(saves) == 1)
+read, saves, sent, resume = sale_pass(20, lambda a: same(a) if a in POPULAR else half(a))
+check("changes among the other games alone don't publish early", sent == [])
+
+gone = lambda a: {"price_initial": None, "price_final": None, "discount_pct": 0} if a in (11, 12) else half(a)
+known = {"11": {"price_initial": 60.0, "price_final": 60.0, "discount_pct": 0, "price_src": "package", "scraped_at": 100},
+         "12": {"price_initial": None, "price_final": None, "discount_pct": 0, "avail": "notsold", "avail_at": 55, "scraped_at": 100}}
+read, saves, sent, resume = sale_pass(20, gone, old=known)
+check("the early save keeps a package price and a 'not sold' verdict not re-checked yet",
+      saves[0][1]["11"] == known["11"] and saves[0][1]["12"] == known["12"])
+
+read, saves, sent, resume = sale_pass(20, half, minutes=15)      # time for three batches
+check("cut short: the popular ones are done, the others resume where they stopped", read == [C, D, A] and resume == 5)
+
+P.GETITEMS_BATCH, dated = 1, []
+P.fetch_end_dates = lambda chunk: (dated.append(chunk[0]), {})[1]
+sale_pass(20, half)
+check("their sale end-dates are read first too", set(dated[:10]) == POPULAR and len(dated) == 20)
+P.fetch_end_dates, P.GETITEMS_BATCH = lambda chunk: {}, 50
+
+
+# --------------------------------------------------------------------------- #
 print("\n== main: the loop keeps its own hourly clock ==")
 
-P.load_appids = lambda: CATALOG
+P.load_appids = lambda: (CATALOG, set())
 real_gmtime = time.gmtime
 
 
@@ -242,7 +311,7 @@ def drive(start_at, budget_min, pass_min=52):
     clock = {"t": start_at}
     starts = []
 
-    def run(appids, deadline, label, resume):
+    def run(appids, deadline, label, resume, popular):
         starts.append(real_gmtime(clock["t"]))
         clock["t"] = min(clock["t"] + pass_min * 60, deadline)
         return 0
@@ -313,7 +382,7 @@ print("\n== a price run starts the next one ==")
 def chained(chain, in_actions=True):
     sent, real = [], P.subprocess.run
     P.subprocess.run = lambda cmd, **k: sent.append(cmd[3]) or types.SimpleNamespace(returncode=0, stdout="", stderr="")
-    P.IN_ACTIONS, P.RUN_MINUTES, P.load_appids = in_actions, 0, lambda: [10]     # no budget: straight to the end
+    P.IN_ACTIONS, P.RUN_MINUTES, P.load_appids = in_actions, 0, lambda: ([10], set())     # no budget: straight to the end
     P.os.environ["PRICE_CHAIN"] = chain
     try:
         P.main()

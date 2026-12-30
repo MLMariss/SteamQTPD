@@ -84,6 +84,14 @@ CHECKPOINT_SECONDS = 1800                 # was 600, before that 300: a checkpoi
                                           # (ARCHITECTURE §4). Pass ends still commit and publish.
 TIME_BUFFER = 45
 
+# Popular games first, and published early when a sale starts or ends (run_pass, step 1).
+POPULAR_REVIEWS = 100                     # the page's default list starts at this many reviews
+SETTLE_SECONDS = 600                      # popular games are read from this long past the hour:
+                                          # when a Steam-wide sale starts, Steam itself gives the
+                                          # old prices for a while (6.6 min on 17 Dec 2026)
+WAVE = 100                                # this many popular prices changed = publish now. The
+                                          # daily change brings 90-600, any other pass ~1
+
 PRICE_BATCH = 100                         # appids per batched price-only appdetails call
 GETITEMS_BATCH = 50                       # appids per GetItems call (sale end dates)
 STORE_DELAY = 1.6                         # between storefront calls (~200/5min budget)
@@ -456,17 +464,20 @@ def load_appids():
     stale free-to-keep-promo snapshot (see scraper.py's reconcile_price_flags), and both
     need the live price. Excluding them wholesale is what let promo snapshots fossilise:
     the record said "free", so this job never re-checked the price that would have
-    disproved it. The set is a handful of games, so it costs nothing to carry them."""
+    disproved it. The set is a handful of games, so it costs nothing to carry them.
+
+    Returns (appids, the popular ones among them as a set)."""
     if not GAMES_FILE.exists():
-        return []
+        return [], set()
     try:
         d = json.loads(GAMES_FILE.read_text(encoding="utf-8"))
     except ValueError:
-        return []
+        return [], set()
     if d.get("sample"):
-        return []
-    return [int(g["appid"]) for g in d.get("games", [])
-            if not g.get("is_free") or g.get("price_initial")]
+        return [], set()
+    games = [g for g in d.get("games", []) if not g.get("is_free") or g.get("price_initial")]
+    return ([int(g["appid"]) for g in games],
+            {int(g["appid"]) for g in games if (g.get("review_count") or 0) >= POPULAR_REVIEWS})
 
 
 def load_update_signal():
@@ -564,6 +575,13 @@ def trigger_deploy():
             ("monitor.yml", ["-f", "src=prices"], "monitor snapshot"),
             ("stats.yml", [], "stats rebuild"),
             ("players.yml", [], "player-count snapshot")] + idle_jobs(time.time())
+    dispatch(jobs)
+
+
+def dispatch(jobs):
+    """Start each (workflow, extra arguments, what to call it in the log)."""
+    if not IN_ACTIONS:
+        return
     for wf, extra, what in jobs:
         try:
             r = subprocess.run(["gh", "workflow", "run", wf, "--ref", "main", *extra],
@@ -675,11 +693,12 @@ def load_seed(appids):
 # --------------------------------------------------------------------------- #
 # One full refresh pass
 # --------------------------------------------------------------------------- #
-def run_pass(appids, deadline, label, resume_at):
+def run_pass(appids, deadline, label, resume_at, popular=frozenset()):
     """Refresh every price once, then the sale end-dates for whatever came back on sale.
-    Wraps up early if `deadline` is close. Returns the index to resume from next pass: a
-    pass that ran out of time hands the next one the rest of the catalog instead of
-    restarting at appid 0 and starving the tail forever."""
+    Wraps up early if `deadline` is close. Every pass reads the `popular` games. Returns the
+    index among the others to resume from next pass: a pass that ran out of time hands the
+    next one the rest of the catalog instead of restarting at appid 0 and starving the tail
+    forever."""
     pass_start = time.time()
     now = int(pass_start)
     total = len(appids)
@@ -693,29 +712,49 @@ def run_pass(appids, deadline, label, resume_at):
     touched = []               # appids this pass actually re-priced
 
     # --- pass 1: batched prices for the whole catalog ---
-    order = appids[resume_at:] + appids[:resume_at]
-    done = 0
-    for i in range(0, total, PRICE_BATCH):
+    # Popular games go first, but not before SETTLE_SECONDS past the hour; others fill the wait,
+    # and the next pass starts with those same ones, so an old price they got is re-read soonest.
+    head = [a for a in appids if a in popular]
+    rest = [a for a in appids if a not in popular]
+    rest = rest[resume_at:] + rest[:resume_at]
+    n_rest = len(rest)
+    # Rows whose price or verdict comes from steps 1b/1c, as the last pass left them.
+    settled = {k: r for k, r in prices.items() if r.get("avail") or r.get("price_src")}
+    done = n_batch = changed = 0
+    while head or rest:
         if deadline - time.time() < TIME_BUFFER:
             log("Time budget reached during price pass; wrapping up.")
             break
-        chunk = order[i:i + PRICE_BATCH]
+        queue = head if head and (not rest or time.time() % 3600 >= SETTLE_SECONDS) else rest
+        chunk = queue[:PRICE_BATCH]
+        del queue[:PRICE_BATCH]
         got = fetch_prices(chunk)
         time.sleep(STORE_DELAY)
         for aid, p in got.items():
-            prices[str(aid)] = {**p, **carry_sale(prices.get(str(aid)), p, now),
-                                "scraped_at": now}
+            old = prices.get(str(aid))
+            if queue is head and old and old.get("price_final") != p["price_final"]:
+                changed += 1
+            prices[str(aid)] = {**p, **carry_sale(old, p, now), "scraped_at": now}
             touched.append(aid)
             if (p.get("discount_pct") or 0) > 0:
                 onsale.append(aid)
-        done = i + len(chunk)
-        if i % (PRICE_BATCH * 5) == 0:
+        done += len(chunk)
+        if n_batch % 5 == 0:
             log(f"  [prices {done}/{total}] {len(onsale)} on sale so far")
-        if time.time() - last_commit > CHECKPOINT_SECONDS:
+        n_batch += 1
+        if queue is head and not head and changed >= WAVE:
+            # A sale started or ended: visitors get the games they see now, not at the pass end.
+            log(f"  {changed} popular prices changed; publishing now")
+            save_prices({**prices, **{k: r for k, r in settled.items()
+                                      if prices[k].get("price_final") is None}})
+            git_checkpoint(f"prices: {changed} popular prices changed, {done}/{total} swept (early)")
+            dispatch([("pages.yml", [], "deploy")])
+            last_commit = time.time()
+        elif time.time() - last_commit > CHECKPOINT_SECONDS:
             save_prices(prices)
             git_checkpoint(f"prices: {len(prices)} priced, {done}/{total} swept (checkpoint)")
             last_commit = time.time()
-    resume_next = 0 if done >= total else (resume_at + done) % total
+    resume_next = (resume_at + n_rest - len(rest)) % n_rest if rest else 0
 
     # --- pass 1b: package prices + availability for apps appdetails gave no price for ---
     # ~450 of the catalog: package-only storefronts (the CoD launcher) mixed with delisted
@@ -794,12 +833,16 @@ def run_pass(appids, deadline, label, resume_at):
     log(f"  confirmed {n_notsold} not sold, {stale - n_notsold} still buyable some other way")
 
     # --- pass 2: sale end-dates only for the on-sale subset ---
-    # Undated games first, then dates that need re-reading (date_priority). During a
-    # storewide sale this pass is ~1,300 calls and the hour mark cuts it off around 37k of
-    # 63k; the games it never reaches should be ones whose known date is still good.
+    # Undated games first, popular ones ahead, then dates that need re-reading (date_priority).
+    # During a storewide sale this pass is ~1,300 calls and the hour mark cuts it off around 37k
+    # of 63k; the games it never reaches should be ones whose known date is still good.
     updated = load_update_signal()
-    onsale = sorted(set(onsale), key=lambda a: date_priority(prices[str(a)],
-                                                             updated.get(str(a)), now))
+
+    def date_order(a):
+        tier, read_at = date_priority(prices[str(a)], updated.get(str(a)), now)
+        return (tier, tier == 0 and a not in popular, read_at)
+
+    onsale = sorted(set(onsale), key=date_order)
     log(f"Fetching sale end-dates for {len(onsale)} on-sale games "
         f"({math.ceil(len(onsale)/GETITEMS_BATCH)} batches)")
     n_dated = 0
@@ -848,7 +891,7 @@ def run_pass(appids, deadline, label, resume_at):
 def main():
     run_start = time.time()
     run_deadline = run_start + RUN_MINUTES * 60
-    appids = load_appids()
+    appids, popular = load_appids()
     if not appids:
         log("No priced games in games.json (or only sample data). Writing empty prices.json.")
         save_prices({})
@@ -878,7 +921,7 @@ def main():
             time.sleep(min(wait, left))
             continue
         passes += 1
-        resume_at = run_pass(appids, time.time() + window, passes, resume_at)
+        resume_at = run_pass(appids, time.time() + window, passes, resume_at, popular)
 
     log(f"\nDone. {passes} pass(es) in {(time.time() - run_start)/60:.0f} min"
         f"{'; prices.json updated.' if passes else ' — prices.json left as it was.'}")
