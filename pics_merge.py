@@ -59,8 +59,10 @@ OUT_FORMAT = "pics_v2_frontend"
 
 # The ONLY keys shipped to the browser. Everything else in the summarized record
 # is parked backend-only and dropped here. Keep this list in sync with what
-# index.html actually reads.
-FRONTEND_KEYS = frozenset({
+# index.html actually reads. A TUPLE, so each game's fields are written in this order every
+# time: as a frozenset their order changed from run to run, which rewrote all ~145k records when
+# ~700 had changed and added ~9 MB to git history per save (Dec 2026).
+FRONTEND_KEYS = (
     "name", "type",
     "tags", "genres", "pgenre", "cats",   # decode via lookup maps client-side
     "rev",                                 # [score_1_9, pct]
@@ -72,7 +74,7 @@ FRONTEND_KEYS = frozenset({
     "released", "mc",                      # scalars
     "ea", "adult", "vr_only",              # derived filter flags (pics_v2)
     "art",                                 # store header path; index.html builds the URL
-})
+)
 
 
 def shard_path(in_dir, shard):
@@ -113,10 +115,27 @@ def merge(in_dir):
     return apps, companies, missing
 
 
-def intern_companies(companies):
+def load_company_names(path):
+    """The name table of the companies.json already there; empty when absent or unreadable."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh).get("names") or []
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def intern_companies(companies, old_names=()):
     """{role: {appid: [name]}} -> {names, pub: {appid: [idx]}, dev: {appid: [idx]}}.
-    Names sorted so the table (and the committed diff) is stable run to run."""
-    names = sorted({n for role in companies.values() for ns in role.values() for n in ns})
+    A name keeps the position it had in `old_names`; a new one takes the place of a name no game
+    uses any more, else goes on the end. The table used to be sorted, so one new name moved every
+    later one and renumbered nearly all 210k games: ~3 MB of git history per save (Dec 2026)."""
+    used = {n for role in companies.values() for ns in role.values() for n in ns}
+    names = list(old_names)
+    new = sorted(used.difference(names))
+    free = [i for i, n in enumerate(names) if n not in used]
+    for i, n in zip(free, new):
+        names[i] = n
+    names += new[len(free):]
     idx = {n: i for i, n in enumerate(names)}
     out = {"_format": "companies_v1", "names": names}
     for role, by_app in companies.items():
@@ -162,7 +181,7 @@ def main():
     print(f"  {len(up_apps):,} upcoming games (of {len(upcoming_ids):,} in {args.upcoming_path}) "
           f"-> {args.upcoming_out} ({size_mb:.1f} MB raw)")
 
-    co = intern_companies(companies)
+    co = intern_companies(companies, load_company_names(args.companies_path))
     write_json(args.companies_path, co)
     size_mb = os.path.getsize(args.companies_path) / 1024 / 1024
     print(f"  {len(co['names']):,} publisher/developer names "

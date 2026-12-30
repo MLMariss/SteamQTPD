@@ -74,6 +74,7 @@ jobs:
 
       - name: Record snapshot
         env:
+          GH_TOKEN: ${{ github.token }}   # reads the repository's size; unauthenticated calls hit a shared limit
           MONITOR_SRC: ${{ github.event_name == 'workflow_run' && 'scrape' || github.event_name == 'schedule' && 'cron' || inputs.src || 'manual' }}
         run: python monitor.py
 

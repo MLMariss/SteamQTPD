@@ -8,6 +8,9 @@
   * Nothing commits by rebasing onto a plain fetch any more. In a shallow clone that fetch
     downloads the whole history of any old-based PR merged since the clone, and price, HLTB
     and coverage runs hung on it until their timeouts (Oct 2026; gitsync.py).
+  * Every job sets timeout-minutes: without one a stuck job holds its queue for GitHub's 6 h.
+  * The price job checks out every file it reads to see which jobs have gone idle, and each of
+    those jobs can be dispatched (price_and_sale.py WAKE); a missing file would just never wake it.
 No network, no YAML library: the workflow files are read as text."""
 import ast, pathlib, re, sys
 
@@ -97,6 +100,21 @@ for py in sorted(HERE.glob("*.py")):
         continue
     check(f"{py.name}: commits only through gitsync" + (f" — runs git {sorted(set(bad))}" if bad else ""),
           not bad)
+
+print("\n== every job has a time limit ==")
+for wf in sorted(WF.glob("*.yml")):
+    text = wf.read_text(encoding="utf-8")
+    jobs, limits = len(re.findall(r"^    runs-on:", text, re.M)), len(re.findall(r"^    timeout-minutes:", text, re.M))
+    check(f"{wf.name}: timeout-minutes on {limits} of {jobs} job(s)", limits == jobs)
+
+print("\n== the jobs the price pass wakes ==")
+wake = re.search(r"^WAKE = \[(.*?)\]$", (HERE / "price_and_sale.py").read_text(encoding="utf-8"), re.M | re.S)
+entries = re.findall(r'\("([^"]+)", [^"]+"([^"]+\.yml)"', wake.group(1))
+listed = sparse_list((WF / "prices.yml").read_text(encoding="utf-8"))
+check("WAKE was read", len(entries) >= 3)
+for name, wf in entries:
+    check(f"{name} is in prices.yml's sparse list", covered(name, listed))
+    check(f"{wf} takes workflow_dispatch", "workflow_dispatch" in (WF / wf).read_text(encoding="utf-8"))
 
 print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED'}")
 sys.exit(1 if fails else 0)

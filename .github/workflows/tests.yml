@@ -1,0 +1,64 @@
+name: "0.7 Tests (pull requests)"
+
+# Until Dec 2026 the test files ran only when someone remembered to: the deploy runs one of them
+# (test_ways_to_use.py) and nothing checked a pull request before it was merged into the live main.
+# No test reads the data files, so the checkout leaves them out (~3 MB instead of ~2.3 GB).
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true    # a newer push to the same PR replaces the run in progress
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15        # ~2 min of tests plus the browser download
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          # Everything except the data: the root *.json files and the sharded folders. A new data
+          # folder goes here too, or every PR downloads it.
+          sparse-checkout: |
+            /*
+            !/*.json
+            !/playtime_raw/
+            !/updates_raw/
+            !/pics_raw/
+            !/pics/
+            !/players_raw/
+            !/shots/
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      # Every file runs even after one fails, so a run shows all the failures at once.
+      # GITHUB_ACTIONS is unset because the scripts take it as "this is a real job": gitsync.py
+      # would try to commit to main and the wake-ups would be sent. Tests run as on a laptop.
+      - name: Run every test file
+        run: |
+          unset GITHUB_ACTIONS
+          failed=0
+          for t in test_*.py test_*.mjs worker/test.mjs; do
+            echo "::group::$t"
+            case "$t" in *.py) python "$t" ;; *) node "$t" ;; esac
+            rc=$?
+            echo "::endgroup::"
+            if [ $rc -ne 0 ]; then echo "::error::$t failed (exit $rc)"; failed=1; fi
+          done
+          exit $failed
+        shell: bash {0}       # no -e: a failing test must not stop the loop

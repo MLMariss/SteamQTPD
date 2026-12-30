@@ -19,6 +19,8 @@ Each snapshot records, at time t:
                            games_old), which the scraper refreshes on different rules
   * coverage   per layer   how many catalog games carry it (reviews, price, 30-day score,
                            playtime, weighted rating, HLTB, tags, trailer, length, PICS)
+the size of the git repository on GitHub, one point a day (`repo`), because every data commit
+stays in history for good and GitHub recommends staying under 10 GB (18.4 GB on 30 Dec 2026),
 and the scraper's per-run lines (catalog.json `runs`: new / refreshed / pending and the
 review fetches answered vs failed) are carried over as they are.
 
@@ -76,6 +78,8 @@ COVERAGE = ["reviews", "prices", "recent", "playtime", "ratings", "hltb", "tags"
 # would add ~130 MB for coverage alone, so history has their file age (from git) but no counts.
 BACKFILL_FILES = ["games", "prices", "recent", "playtime", "ratings", "hltb", "length"]
 
+# Changing either format starts monitor.json again from nothing (load_monitor): anything new goes
+# in a list of its own, like `repo`, never in these.
 SNAP_FORMAT = ["t", "src", "games", "pending", "file_age", "row_p50", "row_p95", "coverage"]
 RUN_FORMAT = ["start", "saved", "stored", "new", "refreshed", "pending",
               "reviews_answered", "reviews_failed", "reviews_zero_kept", "final"]
@@ -219,7 +223,7 @@ def save_monitor(m):
                     "Ages are seconds before t; coverage counts catalog games.",
            "generated_at": int(time.time()), "files": FILES, "row_ages": ROW_AGES,
            "coverage": COVERAGE, "_snap": SNAP_FORMAT, "_run": RUN_FORMAT,
-           "snaps": snaps[-MAX_SNAPS:], "runs": runs}
+           "snaps": snaps[-MAX_SNAPS:], "runs": runs, "repo": m.get("repo") or []}
     OUT_FILE.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
     return out
 
@@ -263,6 +267,26 @@ def read_local(name):
         return None
 
 
+def repo_size_kb():
+    """The repository's size as GitHub reports it (KB), or None. Never worth failing a snapshot."""
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}")
+    if os.environ.get("GH_TOKEN"):
+        req.add_header("Authorization", f"Bearer {os.environ['GH_TOKEN']}")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return _int(json.load(r).get("size"))
+    except (OSError, ValueError) as e:
+        log(f"  repository size not read: {e}")
+        return None
+
+
+def add_repo_size(points, t, kb):
+    """`points` ([t, KB], one per UTC day) with today's latest reading in place."""
+    if not kb:
+        return points
+    return [p for p in points if p[0] // 86400 != t // 86400] + [[t, kb]]
+
+
 def live():
     t = int(time.time())
     src = os.environ.get("MONITOR_SRC", "manual")
@@ -272,6 +296,7 @@ def live():
         return 1
     m = load_monitor()
     m["snaps"].append(row)
+    m["repo"] = add_repo_size(m.get("repo") or [], t, repo_size_kb())
     catalog = read_local("catalog") or {}
     m["runs"] = merge_runs(m["runs"], [run_row(r) for r in catalog.get("runs") or []])
     out = save_monitor(m)

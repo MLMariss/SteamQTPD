@@ -68,7 +68,7 @@
   .tiles{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:22px}
   @media (max-width:719px){ .tiles > .tile:last-child:nth-child(odd){grid-column:1 / -1} }
   @media (min-width:720px){ .tiles{grid-template-columns:repeat(3, minmax(0, 1fr))} }
-  @media (min-width:1100px){ .tiles{grid-template-columns:repeat(5, minmax(0, 1fr))} }
+  @media (min-width:1400px){ .tiles{grid-template-columns:repeat(6, minmax(0, 1fr))} }
   .tile{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0}
   .tile .k{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted-2)}
   .tile .v{font-size:24px; font-weight:600; color:var(--title); margin-top:2px; font-variant-numeric:tabular-nums}
@@ -637,6 +637,15 @@ function render(){
     const gy = idx(M.row_ages, "games_young"), go = idx(M.row_ages, "games_old");
     ageTile(tiles, last, gy, "Reviews · released < 1 yr", TIP.rows.games_young);
     ageTile(tiles, last, go, "Reviews · released > 1 yr", TIP.rows.games_old);
+  }
+  // Growth per day over the last week or so: from the newest point at least 7 days old, else the oldest.
+  const repo = M.repo || [], rl = repo[repo.length - 1];
+  if(rl){
+    const from = repo.filter(p => p[0] <= rl[0] - 7 * DAY).pop() || repo[0], d = (rl[0] - from[0]) / DAY;
+    tile(tiles, "Repository size", (rl[1] / 1048576).toFixed(1) + " GB",
+         d >= 1 ? `${rl[1] >= from[1] ? "+" : "−"}${fmtInt(Math.round(Math.abs(rl[1] - from[1]) / 1024 / d))} MB a day over ${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}` : "growth shows after a day",
+         false, "The git repository on GitHub, all its history included. Every data save stays in it for good, so it " +
+                "only grows; what matters is how fast. GitHub recommends staying under 10 GB but does not enforce it.");
   }
 
   // Catalog
