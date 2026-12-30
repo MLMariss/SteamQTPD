@@ -3,8 +3,8 @@ name: 2.2 30-day review scores -> recent.json
 on:
   workflow_dispatch:        # run manually from the Actions tab
   schedule:
-    # offset from the main scrape (17 7,13,18) so the two jobs don't run together and
-    # fight the storefront rate limit; also avoids :00 and the 22:00-02:00 UTC congestion
+    # Now a backstop: the hourly price pass starts a run when recent.json has not been saved for
+    # an hour (price_and_sale.py idle_jobs), because GitHub delivers ~3 of these 4 a day.
     - cron: "41 4,10,16,22 * * *"
 
 permissions:

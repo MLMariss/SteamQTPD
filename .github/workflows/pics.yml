@@ -25,6 +25,7 @@ concurrency:
 jobs:
   pics:
     runs-on: ubuntu-latest
+    timeout-minutes: 330     # the 240-min fetch budget + summaries; ~8 min in practice
     steps:
       # v5/v6 deliberate: checkout v5 preserves the credential-persistence the
       # fetch -> reset -> push commit pattern (gitsync.py) relies on (v6/v7 changed it).

@@ -96,7 +96,12 @@ AVAIL_TTL = 7 * 86400                     # re-confirm a "not sold" verdict afte
 AVAIL_MAX_PER_RUN = 60                    # cap on the per-app availability calls (§1c)
 
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
-SCRAPER_IDLE_SECONDS = 3600      # no games.json save for this long = no scrape is running (scraper_idle)
+# Jobs a finished price pass starts when they have gone quiet (idle_jobs): the file each one
+# writes, how old it may get, the workflow. The scraper and the 30-day scores save every ~30 min
+# while they run; the playtime files are written only at the end of a ~2.8 h pass.
+WAKE = [("games.json", 3600, "scrape.yml", "catalog scrape"),
+        ("recent.json", 3600, "recent.yml", "30-day scores"),
+        ("playtime.json", 3 * 3600, "playtime-raw.yml", "playtime pass")]
 HEADERS = {"User-Agent": "Mozilla/5.0 (steam-qhpp price/sale refresher; github pages dataset builder)",
            "Accept-Language": "en-US,en;q=0.9"}
 SESSION = requests.Session()
@@ -507,17 +512,21 @@ def git_checkpoint(msg):
     gitsync.commit(["prices.json"], msg)
 
 
-def scraper_idle(now):
-    """True when the catalog scraper has saved nothing for SCRAPER_IDLE_SECONDS. It saves
-    games.json every ~30 min while it runs, and this pass's commit has just brought main's
-    copy into the working tree, so the file's own stamp answers without an API call. A run too
-    young to have saved reads as idle; the extra dispatch waits its turn and finds little due."""
-    try:
-        with GAMES_FILE.open(encoding="utf-8") as fh:
-            m = re.search(r'"generated_at"\s*:\s*(\d+)', fh.read(200))
-    except OSError:
-        return False
-    return bool(m) and now - int(m.group(1)) >= SCRAPER_IDLE_SECONDS
+def idle_jobs(now):
+    """The WAKE entries whose file is older than its limit. This pass's commit has just brought
+    main's copies into the working tree, so the files' own `generated_at` answers without an API
+    call. A run too young to have saved reads as idle; the extra dispatch waits its turn in the
+    job's concurrency group and finds little due."""
+    out = []
+    for name, limit, wf, what in WAKE:
+        try:
+            with (HERE / name).open(encoding="utf-8") as fh:
+                m = re.search(r'"generated_at"\s*:\s*(\d+)', fh.read(200))
+        except OSError:
+            continue
+        if m and now - int(m.group(1)) >= limit:
+            out.append((wf, [], f"{what} (it was idle)"))
+    return out
 
 
 def trigger_deploy():
@@ -532,17 +541,15 @@ def trigger_deploy():
     2-hourly cron fired 3 times in 8 on 25-26 Oct 2026, and a pass is a steady ~hourly clock.
     And it rebuilds Steam by the numbers (stats.yml), which records this pass's discounts
     into the sale history (stats.py), and takes the hourly player-count snapshot (players.yml).
-    Last, it wakes the catalog scraper when that has gone idle: a scrape run ends as soon as
-    nothing is due, and the next cron then came ~7 h later on average (Dec 2026), up to 12 h,
-    while new releases waited and the 6-hour review tier could not be kept."""
+    Last, it wakes the jobs in WAKE that have gone idle: they end when their queue or their time
+    runs out, and the next cron then came ~7 h later on average (Dec 2026), up to 12 h, while
+    new releases, 30-day scores and playtimes waited."""
     if not IN_ACTIONS:
         return
     jobs = [("pages.yml", [], "deploy"),
             ("monitor.yml", ["-f", "src=prices"], "monitor snapshot"),
             ("stats.yml", [], "stats rebuild"),
-            ("players.yml", [], "player-count snapshot")]
-    if scraper_idle(time.time()):
-        jobs.append(("scrape.yml", [], "catalog scrape (it was idle)"))
+            ("players.yml", [], "player-count snapshot")] + idle_jobs(time.time())
     for wf, extra, what in jobs:
         try:
             r = subprocess.run(["gh", "workflow", "run", wf, "--ref", "main", *extra],

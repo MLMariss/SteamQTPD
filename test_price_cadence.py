@@ -281,10 +281,14 @@ check("a budget shorter than a pass runs none", drive(on_hour, 1) == [])
 check("a budget for one pass runs exactly one", drive(on_hour, 60) == [(13, 0)])
 
 
-print("\n== the price pass wakes an idle catalog scraper, and only an idle one ==")
+print("\n== the price pass wakes the jobs that went idle, and only those ==")
 import types
-def dispatched(age, indent=None):
-    P.GAMES_FILE.write_text(json.dumps({"generated_at": int(time.time()) - age, "count": 0, "games": []}, indent=indent))
+P.HERE = tmp
+def dispatched(ages, indent=None):
+    for name in ("games.json", "recent.json", "playtime.json"):
+        (tmp / name).unlink(missing_ok=True)
+    for name, age in ages.items():
+        (tmp / name).write_text(json.dumps({"generated_at": int(time.time()) - age, "games": []}, indent=indent))
     sent, real = [], P.subprocess.run
     P.subprocess.run = lambda cmd, **k: sent.append(cmd[3]) or types.SimpleNamespace(returncode=0, stdout="", stderr="")
     P.IN_ACTIONS = True
@@ -292,12 +296,16 @@ def dispatched(age, indent=None):
         P.trigger_deploy()
     finally:
         P.subprocess.run, P.IN_ACTIONS = real, False
-    return sent
-check("no save for 2 h -> scrape.yml dispatched, after the others", dispatched(7200)[-1] == "scrape.yml")
-check("saved 30 min ago (a run is going) -> not dispatched", "scrape.yml" not in dispatched(1800))
-check("the old indented file reads the same", "scrape.yml" in dispatched(7200, indent=2))
-P.GAMES_FILE.unlink()
-check("no games.json -> not dispatched", P.scraper_idle(time.time()) is False)
+    return sent[4:]                         # after deploy, monitor, stats, players
+H = 3600
+check("all three quiet -> all three started, scraper first",
+      dispatched({"games.json": 2 * H, "recent.json": 2 * H, "playtime.json": 4 * H})
+      == ["scrape.yml", "recent.yml", "playtime-raw.yml"])
+check("saved 30 min ago (a run is going) -> none started",
+      dispatched({"games.json": H // 2, "recent.json": H // 2, "playtime.json": H // 2}) == [])
+check("playtime saves once per ~2.8 h pass: 2 h old is not idle", dispatched({"playtime.json": 2 * H}) == [])
+check("an indented file reads the same", dispatched({"recent.json": 2 * H}, indent=2) == ["recent.yml"])
+check("a missing file starts nothing", dispatched({}) == [])
 
 print("\nALL PASS" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

@@ -5,8 +5,8 @@ on:
   schedule:
     # :23 every 3h, but GitHub delivers ~3 of these 8 a day, 5-10 h apart (Dec 2026), so a run
     # that stops on its time budget dispatches the next one itself (playtime_refresh.py
-    # chain_next_run). The cron is the backstop: it starts a pass when the last run finished
-    # its shards or failed.
+    # chain_next_run). When the last run finished its shards or failed, the hourly price pass
+    # starts one once playtime.json is 3 h old (price_and_sale.py idle_jobs), or this cron does.
     # Each run works through shard buckets longest-unswept first (the header's `swept_at`), so
     # the 64-shard set cycles and none can starve; the GITHUB_RUN_NUMBER % 64 anchor is only a
     # floor. Per-game priority lives WITHIN a shard (the overdue-ratio ladder). Runs stop on

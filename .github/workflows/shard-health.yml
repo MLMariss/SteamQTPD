@@ -17,6 +17,7 @@ concurrency:
 jobs:
   shard-health:
     runs-on: ubuntu-latest
+    timeout-minutes: 20        # ~6 min in practice, nearly all of it the full checkout
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

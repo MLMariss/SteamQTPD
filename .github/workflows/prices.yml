@@ -15,7 +15,7 @@ on:
 
 permissions:
   contents: write           # commits prices.json as it runs
-  actions: write            # dispatches pages / monitor / stats / players after each pass, and an idle scrape.yml (trigger_deploy)
+  actions: write            # dispatches pages / monitor / stats / players after each pass, and idle scrape / recent / playtime-raw (trigger_deploy)
 
 concurrency:
   group: steam-prices       # never overlap price runs (separate from scraper/recent/hltb)
@@ -40,6 +40,8 @@ jobs:
             /games.json
             /prices.json
             /updates.json
+            /recent.json
+            /playtime.json
             /gitsync.py
 
       - uses: actions/setup-python@v6

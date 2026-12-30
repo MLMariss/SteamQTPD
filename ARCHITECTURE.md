@@ -520,15 +520,16 @@ pipeline hierarchy:
 | `0.4` | Manual diagnostic: can the batched `GetItems` lookup replace per-game storefront calls (same branch trigger) | `batch-probe.yml` |
 | `0.5` | Manual diagnostic: an Early Access game's EA start and planned 1.0 date (same branch trigger) | `ea-dates-probe.yml` |
 | `0.6` | Manual diagnostic: where Steam states Denuvo-style DRM, a required 3rd-party account and kernel anti-cheat (same branch trigger) | `notices-probe.yml` |
+| `0.7` | Tests — every `test_*.py`, `test_*.mjs` and `worker/test.mjs` on every pull request, over a checkout without the data files | `tests.yml` |
 | `1.` | The catalog scraper — the only finder of new games | `scrape.yml` |
 | `2.x` | Refreshers — enrich games the scraper already found | prices (2.1), recent (2.2), playtime-raw (2.3), updates (2.4), hltb (2.5), tags (2.6), pics (2.7), pics-new (2.7b), trailers (2.8), shots (2.9), demos (2.10), upcoming (2.11), ea-dates (2.12), notices (2.13), players (2.14) |
 | `3.x` | Summarizers — pure local recompute, `[2.3 / manual]` marks that job 2.3 is their real trigger | playtime-summary (3.1), playtime-ratings (3.2), length-fit (3.3, weekly), length-apply (3.4) |
 | `4.x` | Monitors / generated files | shard-health (4.1), coverage (4.2), freshness (4.3), presets (4.4), monitor (4.5), stats (4.6) |
 | `[ONE-OFF]` | Run-once utilities, deletable when drained | `queue-null-updates.yml` |
 
-**34 workflow files, 33 numbered** — only the `[ONE-OFF]` sits outside the sequence, which is
-deliberate: it isn't part of the standing pipeline. **23 of the 34 are cron-scheduled** (monitor
-4.5 also fires on `workflow_run`; monitor 4.5, stats 4.6 and players 2.14 are also dispatched by the price job); the rest fire on `workflow_run` (coverage 4.2, presets 4.4) or by hand (review-probe 0.1, demo-probe 0.3, batch-probe 0.4,
+**35 workflow files, 34 numbered** — only the `[ONE-OFF]` sits outside the sequence, which is
+deliberate: it isn't part of the standing pipeline. **23 of the 35 are cron-scheduled** (monitor
+4.5 also fires on `workflow_run`; monitor 4.5, stats 4.6 and players 2.14 are also dispatched by the price job); the rest fire on pull requests (tests 0.7), on `workflow_run` (coverage 4.2, presets 4.4) or by hand (review-probe 0.1, demo-probe 0.3, batch-probe 0.4,
 ea-dates-probe 0.5, notices-probe 0.6, playtime-summary 3.1, playtime-ratings 3.2, length-apply 3.4, queue-null-updates). Numbering is cosmetic —
 nothing keys off it — with one exception: the `workflow_run` triggers in `coverage.yml`,
 `presets.yml` and `monitor.yml` match the scrape workflow's **exact `name:` string**, so renaming
@@ -1089,9 +1090,11 @@ The only job that discovers new games. Each run:
    time budget dispatches the next one itself (`chain_next_run()`: `gh workflow run scrape.yml`,
    `actions: write` + `GH_TOKEN` in `scrape.yml`); the `steam-scrape` group queues it behind
    the run's last seconds. A run that runs out of work does not, so an empty queue can't spin.
-   **Since Dec 2026 the hourly price pass wakes it** (`price_and_sale.py` `trigger_deploy()`) when
+   **Since Dec 2026 the hourly price pass wakes it** (`price_and_sale.py` `WAKE`) when
    `games.json` has not been saved for an hour: runs had begun to finish their queue in 1–3 h, and
-   the next cron then came ~7 h later (up to 12), while new releases waited.
+   the next cron then came ~7 h later (up to 12), while new releases waited. The same list wakes the
+   30-day scores (`recent.json`, 1 h) and the playtime pass (`playtime.json`, 3 h: it is written only
+   at the end of a pass). `prices.yml`'s sparse list must carry each file (`test_workflows.py`).
    Off switch without a code change: the repository variable `SCRAPE_CHAIN` = `0`. The cron
    stays as the backstop that restarts a broken chain. Until Dec 2026 an *unset* variable also
    meant off (a `null`-vs-`'0'` comparison in `scrape.yml`), so no run chained before then (§16).
@@ -3905,6 +3908,12 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Tests on every pull request, two more jobs woken, time limits (30 Dec 2026).**
+  - `tests.yml` (0.7) runs all 23 test files on each PR; before, only `test_ways_to_use.py` ever ran
+    on its own, inside the deploy. The checkout leaves the data out, so a test must not read it.
+  - The price pass also wakes the 30-day scores and playtime when they go idle. §6 item 5.
+  - `pages.yml` (35 min), `pics.yml` (330) and `shard-health.yml` (20) had no `timeout-minutes`, so
+    a stuck run could hold its queue for GitHub's 6-hour default. `test_workflows.py` now requires one.
 - **Smaller games.json, a scraper that doesn't sit idle, newest update date (29 Dec 2026).**
   - `games.json` is saved without indentation: 69.5 → 48 MB, against GitHub's 100 MB limit.
     `SHARDS.md` now lists every data file over 10 MB, and its workflow fails from 80 MB. §15.
