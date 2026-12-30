@@ -105,6 +105,18 @@ out = M.save_monitor({"snaps": [row, row, [T - D] + row[1:]], "runs": runs})
 check("snaps deduped by t and sorted", [s[0] for s in out["snaps"]] == [T - D, T])
 back = M.load_monitor()
 check("formats written, so the page can read by name", back["_snap"] == M.SNAP_FORMAT and back["files"] == M.FILES)
+check("the formats are unchanged: load_monitor() drops the whole history when they differ",
+      M.SNAP_FORMAT == ["t", "src", "games", "pending", "file_age", "row_p50", "row_p95", "coverage"]
+      and M.RUN_FORMAT == ["start", "saved", "stored", "new", "refreshed", "pending",
+                           "reviews_answered", "reviews_failed", "reviews_zero_kept", "final"])
+check("a file from before the repository size loads, with none yet", "repo" not in M.load_monitor() or M.load_monitor()["repo"] == [])
+pts = M.add_repo_size([], T - D, 100)
+pts = M.add_repo_size(pts, T, 200)
+check("one point a day, the day's latest reading", M.add_repo_size(pts, T + 60, 210) == [[T - D, 100], [T + 60, 210]])
+check("no reading keeps what is there", M.add_repo_size(pts, T, None) == pts)
+M.save_monitor({"snaps": [row], "runs": runs, "repo": pts})
+check("the sizes survive the round trip, history untouched",
+      M.load_monitor()["repo"] == pts and len(M.load_monitor()["snaps"]) == 1)
 M.OUT_FILE.write_text(json.dumps({"_snap": ["old"], "snaps": [[1]]}), encoding="utf-8")
 check("a different format is not misread", M.load_monitor() == {"snaps": [], "runs": []})
 M.MAX_SNAPS, keep = 2, M.MAX_SNAPS

@@ -725,7 +725,8 @@ keys on disk.
 **`monitor.json`** — `{ generated_at, files, row_ages, coverage, _snap, _run, "snaps": [...],
 "runs": [...] }`, positional rows: a snapshot is `[t, src, games, pending, file_age[], row_p50[],
 row_p95[], coverage[]]`, each array in the order its name list gives (`files`, `row_ages`,
-`coverage`); ages are seconds before `t`, coverage counts catalog games, `null` = not measured.
+`coverage`). `repo` is `[[t, KB], ...]`, the git repository's size, one point a day. Never change
+`_snap` / `_run`: `load_monitor()` starts again from nothing when they differ. Ages are seconds before `t`, coverage counts catalog games, `null` = not measured.
 `src` is `scrape` / `cron` / `manual` / `backfill`. Runs follow `catalog.json` `runs`; lines
 rebuilt from commit messages have `start: null` and no review counts. Written only by
 `monitor.py`, read only by `monitor.html` (§11.7).
@@ -1960,7 +1961,8 @@ shards into one file (format `pics_v2_frontend`) keeping **only the keys in its
 `FRONTEND_KEYS` set**. Everything else stays backend-only in `pics/`. The 19 keys that
 reach the browser are: `name`, `type`, `tags`, `genres`, `pgenre`, `cats`, `rev`,
 `deck`, `ai`, `fse`, `eula`, `controller`, `state`, `released`, `mc`, `ea`, `adult`,
-`vr_only`, `art`. **The records of games listed in `upcoming.json` go to `pics_upcoming.json`
+`vr_only`, `art`. The set is a tuple, so fields are always written in that order: as a frozenset
+it changed every run and rewrote every record (Dec 2026). **The records of games listed in `upcoming.json` go to `pics_upcoming.json`
 instead** (2026-10-21), which the page fetches only when upcoming games are asked for; a game
 moves back into `pics.json` on the first merge after the scraper promotes it. The worklist is
 `--catalog games.json --catalog upcoming.json` in both `pics.yml` and `pics-new.yml`, so upcoming
@@ -2082,7 +2084,8 @@ Full record in `PICS_METADATA_PIPELINE.md §11`. Data flows from one slim merged
   staleness / review bombing).
 - **Publisher / dev filter (2026-10-02):** dev/publisher now reach the browser through
   `companies.json` (`{names, pub:{appid:[idx]}, dev:{appid:[idx]}}`, ~2.1 MB gz), fetched only
-  when the filter is used. Case-insensitive substring over either role; `co=` in the URL. Lifts
+  when the filter is used. A name keeps its index from one build to the next, so a save changes only
+  the games that changed (Dec 2026). Case-insensitive substring over either role; `co=` in the URL. Lifts
   the default Min reviews floor like Find similar, but NOT `adult=hide` (a company catalogue is
   a broad list the user did not name game by game).
 - **Parked backend-only:** franchise, languages, review-bomb
@@ -3367,6 +3370,11 @@ off by its timeout still saved checkpoints), and after **every price pass**: `pr
 a backstop, since GitHub drops most crons on this repo (it fired 3 times in 8 on 25–26 Oct 2026,
 leaving a 4-hour gap right after a release of this page). ~30 points a day, ~400 bytes each.
 
+**Repository size (Dec 2026).** Each capture also records the size GitHub reports for the git
+repository (`repo`, one point a day), and the page shows it as a tile with its growth per day. Every
+data save stays in history for good; it was 18.4 GB on 30 Dec 2026 against the 10 GB GitHub
+recommends (not enforced).
+
 **What a snapshot holds.** Catalog size and the pending room; each served file's age (its own
 `generated_at`); the median and 95th percentile of each game's own timestamp in `games.json`
 (`scraped_at` — when its reviews and record were fetched), `prices.json`, `recent.json` and
@@ -3908,8 +3916,14 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Half the git growth was two ordering bugs (30 Dec 2026).** Measured over a day of saves, history
+  grew ~55–75 MB a day, ~36 MB of it from `pics.json`, `pics_upcoming.json` and `companies.json`.
+  Only ~700 of 145k games changed per save, but `pics_merge.py` wrote each record's fields in a
+  frozenset's order, different every run, and renumbered every company when one was added. Both are
+  stable now: ~12 MB per save became ~0.03 MB in a replay of two real saves. monitor.html shows the
+  repository's size and daily growth. §9.6, §11.7; `test_pics_merge.py`, `test_monitor.py`.
 - **Tests on every pull request, two more jobs woken, time limits (30 Dec 2026).**
-  - `tests.yml` (0.7) runs all 23 test files on each PR; before, only `test_ways_to_use.py` ever ran
+  - `tests.yml` (0.7) runs all 24 test files on each PR; before, only `test_ways_to_use.py` ever ran
     on its own, inside the deploy. The checkout leaves the data out, so a test must not read it.
   - The price pass also wakes the 30-day scores and playtime when they go idle. §6 item 5.
   - `pages.yml` (35 min), `pics.yml` (330) and `shard-health.yml` (20) had no `timeout-minutes`, so
