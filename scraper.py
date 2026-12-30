@@ -95,7 +95,8 @@ COMING_SOON_GRACE_DAYS = 14     # dated coming_soon games stay "ripe" this long 
 MAX_RECHECK = int(os.environ.get("MAX_RECHECK", "4"))  # appdetails success:false retries
                                 # before a game is treated as a permanent skip. success:false
                                 # lumps region-locked (cc=us) + transient blips with dead apps,
-                                # so we retry this many times before giving up (§3.1).
+                                # so we retry this many times before giving up (§3.1); the
+                                # daily skip-list check (free_wrongly_skipped) is the way back.
                                 # A STORED game is never skipped: at this many it is marked
                                 # `unknown` and still asked every run (strike_no_answer).
 
@@ -103,6 +104,8 @@ MAX_RECHECK = int(os.environ.get("MAX_RECHECK", "4"))  # appdetails success:fals
 # one per run, ~8 h apart; since Dec 2026 an idle scraper is woken within an hour or two, and
 # four runs that close together would give up on a game over one short Steam outage.
 STRIKE_HOURS = 6
+# How often the skip list is checked against Steam (free_wrongly_skipped).
+SKIP_CHECK_HOURS = 24
 
 # --- Review freshness: age-tiered refresh + PICS drift trigger (Jul 2026) ----
 # WHY: Steam's last_modified (GetAppList) tracks store/depot changes, NOT review
@@ -762,6 +765,46 @@ def strike_no_answer(aid, rec, recheck, skipped, now):
         rec["unknown"] = int(now)
 
 
+def free_wrongly_skipped(catalog, processed):
+    """Take games off `skipped`, once per SKIP_CHECK_HOURS. The list is for confirmed non-games,
+    but MAX_RECHECK unanswered checks also end there, and nothing ever looked again: an outage on
+    24-27 Sep 2026 put 4,850 apps on it in three days. 1,782 were games not stored yet, so EA
+    SPORTS FC 27, Football Manager 27 and ~830 other released games were missing until 30 Dec.
+    GetItems says what each entry is, 50 to a call off the storefront budget (~50 calls). A freed
+    game goes to the waiting room as already due, so this run probes it whether or not GetAppList
+    names it: scraped if it is out, filed with its real date if not. Stored games
+    leave the list too; it means nothing for them. An unanswered call ends the check, unstamped,
+    so the next run repeats it."""
+    now = time.time()
+    if now - (catalog.get("skips_checked_at") or 0) < SKIP_CHECK_HOURS * 3600:
+        return
+    skipped = {a for a in catalog["skipped"] if str(a) not in processed}
+    ids, freed, complete = sorted(skipped), set(), True
+    for i in range(0, len(ids), 50):
+        query = {"ids": [{"appid": a} for a in ids[i:i + 50]],
+                 "context": {"language": "english", "country_code": COUNTRY.upper()},
+                 "data_request": {"include_basic_info": True}}
+        params = {"input_json": json.dumps(query, separators=(",", ":"))}
+        if STEAM_API_KEY:
+            params["key"] = STEAM_API_KEY
+        data = get("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/",
+                   params=params, expect_json=True)
+        time.sleep(WEBAPI_DELAY)
+        items = ((data or {}).get("response") or {}).get("store_items")
+        if not items:
+            complete = False
+            break
+        freed |= {it.get("appid") for it in items
+                  if it.get("success") == 1 and it.get("visible") and it.get("type") == 0}
+    catalog["skipped"] = sorted(skipped - freed)
+    for a in freed:
+        catalog["pending"].setdefault(a, 0)        # date 0 = due now; one already waiting keeps its own
+    if complete:
+        catalog["skips_checked_at"] = int(now)
+    log(f"Skip list: {len(ids)} checked, {len(freed)} are games and go back to work"
+        f"{'' if complete else ' (Steam stopped answering; the rest next run)'}")
+
+
 def is_shell(rec):
     """True for a stored record whose game Steam now calls "coming soon" (the only place this
     is asked) and that has no reviews: stored while unreleased, before the release gate.
@@ -1248,6 +1291,7 @@ def main():
         log("Could not fetch the app universe; aborting this run.")
         return 1
 
+    free_wrongly_skipped(catalog, processed)
     pics_rev = load_pics_rev()
     new_ids, refresh_ids = select_work(master, has_lm, processed, catalog, released, pics_rev)
     pics_seen = catalog["pics_seen"]     # the drift baseline; re-set below at every scrape

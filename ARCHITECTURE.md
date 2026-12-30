@@ -691,7 +691,8 @@ latest counted unanswered check; the rest of the record, `scraped_at` included, 
 (§11 *Status unknown*).
 
 **`catalog.json`** — the scraper's own state; not read by the frontend. Main keys:
-`last_sync` (enumeration watermark), `skipped` (permanent — confirmed non-games), `pending`
+`last_sync` (enumeration watermark), `skipped` (non-games, and apps that never answered; checked against
+Steam daily, `skips_checked_at`), `pending`
 (`{appid: release_ts|null}` — the unreleased waiting room), `priority` (rebuilt each run from
 the active seeds, §6), `force_refresh` (the drained-first forced queue), `seeds_ledger`
 (`{seed_key: {kind, resolved_ts, ids, forced_applied}}`), and **`recheck`** (`{appid:
@@ -1079,6 +1080,8 @@ The only job that discovers new games. Each run:
    the next cron then came ~7 h later (up to 12), while new releases waited. The same list wakes the
    30-day scores (`recent.json`, 1 h) and the playtime pass (`playtime.json`, 3 h: it is written only
    at the end of a pass). `prices.yml`'s sparse list must carry each file (`test_workflows.py`).
+   The price job in turn starts its own next run as it ends (`PRICE_CHAIN` = `0` stops it), so there
+   is always one up to do the waking.
    Off switch without a code change: the repository variable `SCRAPE_CHAIN` = `0`. The cron
    stays as the backstop that restarts a broken chain. Until Dec 2026 an *unset* variable also
    meant off (a `null`-vs-`'0'` comparison in `scrape.yml`), so no run chained before then (§16).
@@ -2434,8 +2437,7 @@ strikes starting over. Now (`scraper.py` `strike_no_answer()`):
 
 - **The record is kept and asked again every run**, ahead of every other refresh
   (`select_work()`'s first rank). Its strikes keep counting; it never goes to `skipped`. A run of
-  blips must not lose a real game: 3,155 stored games, ELDEN RING among them, sit in `skipped`
-  from earlier `success:false` answers and are scraped fine.
+  blips must not lose a real game.
 - **From `MAX_RECHECK` (4) strikes it carries `unknown`**: the time of the latest unanswered
   check. `scraped_at` is left alone, so it still says when Steam last answered. Any answer clears
   it: a scrape replaces the record, and a pending or not-a-game answer drops the field.
@@ -3677,6 +3679,8 @@ Each job's knobs live at the top of its own script:
   `success:false` is retried before moving to `skipped`. `success:false` lumps region-locked and
   transient blips in with dead apps, hence the retries (§5, `catalog["recheck"]`). For a stored
   game it is instead the strike count at which the record is marked `unknown` (§11 *Status unknown*).
+- **`SKIP_CHECK_HOURS` (24)** (scraper) — how often `free_wrongly_skipped()` asks Steam (GetItems, 50
+  to a call, off the storefront budget) what every app on the skip list is, and takes the games off.
 - **`SEED_RESOLVE_TTL` (24h)** (scraper) — how often a term/URL seed is live-re-resolved, so a
   search term keeps catching newly-released matches (§6).
 - **`HLTB_MIN_SIMILARITY` (0.65)** — HLTB title-match threshold.
@@ -3895,6 +3899,18 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **1,786 games came back off the skip list (30 Dec 2026).** An app that gave no answer in
+  `MAX_RECHECK` runs went to `catalog.json` `skipped` for good. An outage on 24–27 Sep did that to
+  4,850 apps in three days: 3,064 were stored already and carried on, the rest vanished, EA SPORTS
+  FC 27 (20,886 reviews), CONTROL Resonant and Football Manager 27 among them (833 released, 953 not
+  out yet). Nothing showed it; `players.json` had two of them under `top_uncatalogued`.
+  `free_wrongly_skipped()` now asks Steam daily what each entry is and gives the games back. §5.
+  Same pass:
+  - `pics_merge.py` keeps a stored game's record in `pics.json` even while the day-old
+    `upcoming.json` still lists it: 56 just-released games had no tags or art. §9.6.
+  - The price job starts its own next run. Between runs there were 2–4 h with no new prices, no
+    deploy and nothing waking the other jobs. §6 item 5.
+  - `index.html` takes PICS's name for a game whose store name is empty (396420).
 - **Clean-up (30 Dec 2026).** The forced re-scrape queue drops games that can never leave it: 260
   unreleased ones and 6 Steam no longer answers for had been in it since July. FRESHNESS.md no
   longer alerts on `tags.json`, a fallback only 79 games show. Deleted, all recoverable from git

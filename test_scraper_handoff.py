@@ -152,6 +152,38 @@ _, cat, asked, _ = run({400: record(400), 600: "recheck", 800: ("pending", "Comi
 check("a stored game is re-scraped though nothing else made it due", 400 in asked)
 check("...and the queue ends empty: unreleased, unanswered and unlisted games are dropped", cat["force_refresh"] == [])
 
+print("\n== the skip list gives back games that were never non-games ==")
+KINDS = {21: {"success": 1, "visible": True, "type": 0},       # a game skipped in an outage
+         22: {"success": 1, "visible": True, "type": 4},       # DLC
+         23: {"success": 15, "visible": False},                # gone from the store
+         24: {"success": 1, "visible": True, "type": 0}}       # a game not out yet
+calls = []
+def store(url, *, params=None, **k):
+    if not url.endswith("GetItems/v1/"):
+        return None
+    ids = [i["appid"] for i in json.loads(params["input_json"])["ids"]]
+    calls.append(ids)
+    return {"response": {"store_items": [dict(KINDS[a], appid=a) for a in ids]}} if STEAM_UP else None
+real_get, S.get, S.WEBAPI_DELAY = S.get, store, 0
+def skip_run(checked_at=None):
+    calls.clear()
+    return run({21: record(21), 24: ("pending", "Coming soon", None)}, processed={"400": fresh}, pending={},
+               master=[400], extra={"skipped": [21, 22, 23, 24, 400], "skips_checked_at": checked_at})
+STEAM_UP = True
+games, cat, asked, _ = skip_run()
+check("the released game is scraped in the same run, though the app list lacks it", 21 in games)
+check("the unreleased one stays in the waiting room, undated", cat["pending"] == {"24": None})
+check("DLC and gone apps stay skipped, a stored game leaves the list", cat["skipped"] == [22, 23])
+check("a stored game is not asked about", calls == [[21, 22, 23, 24]])
+check("the check is stamped", cat["skips_checked_at"] >= NOW)
+_, cat, _, _ = skip_run(NOW - 3600)
+check("not again within SKIP_CHECK_HOURS", calls == [] and cat["skips_checked_at"] == NOW - 3600)
+STEAM_UP = False
+_, cat, _, _ = skip_run()
+check("no answer: nothing freed, not stamped, so the next run tries again",
+      cat["skipped"] == [21, 22, 23, 24] and not cat["skips_checked_at"])
+S.get = real_get
+
 print("\n== strikes count once per STRIKE_HOURS, however often the scraper runs ==")
 def recheck_after(strikes_at, strikes):
     extra = {"recheck": {"900": strikes}, "strikes_at": strikes_at}

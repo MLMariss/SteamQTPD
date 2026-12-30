@@ -560,6 +560,23 @@ def trigger_deploy():
             log(f"  {what} dispatch failed: {e}")
 
 
+def chain_next_run():
+    """Start the next run as this one ends (same scheme as scraper.py chain_next_run). GitHub
+    delivers about one in seven of this repo's crons, so 2-4 h passed between price runs: no
+    prices, no deploys, and nothing woke the jobs in WAKE. The concurrency group holds the new run
+    until this one is gone, and it sleeps to the next hour mark. The repository variable
+    PRICE_CHAIN = 0 stops it. A failed dispatch leaves the cron."""
+    if not IN_ACTIONS or os.environ.get("PRICE_CHAIN", "").strip() == "0":
+        return
+    try:
+        r = subprocess.run(["gh", "workflow", "run", "prices.yml", "--ref", "main"],
+                           capture_output=True, text=True, timeout=60)
+        log("  next run requested (chained)" if r.returncode == 0
+            else f"  chain dispatch failed: {(r.stderr or r.stdout).strip()}")
+    except Exception as e:
+        log(f"  chain dispatch failed: {e}")
+
+
 def carry_sale(old, new, now):
     """The fresh row's fields that survive from the old one: the end-date and when it was
     read (end_at), while carried_end() says the date still applies."""
@@ -833,8 +850,7 @@ def main():
         wait = seconds_to_slot(PASS_ALIGN_MINUTE)      # until the next pass is due to start
         left = run_deadline - time.time()
         if left < MIN_PASS_MINUTES * 60:
-            log(f"\n{left/60:.0f} min of budget left — not enough for another pass. Finishing; "
-                f"the cron starts the next run, and a queued one takes over immediately.")
+            log(f"\n{left/60:.0f} min of budget left — not enough for another pass. Finishing.")
             break
         # A pass must be done by the time the next one is due, so the hour mark is the
         # window, not a fixed 60 minutes. That matters on the first pass of a run: GitHub
@@ -851,6 +867,7 @@ def main():
 
     log(f"\nDone. {passes} pass(es) in {(time.time() - run_start)/60:.0f} min"
         f"{'; prices.json updated.' if passes else ' — prices.json left as it was.'}")
+    chain_next_run()
     return 0
 
 

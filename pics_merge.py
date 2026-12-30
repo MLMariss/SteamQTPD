@@ -38,11 +38,12 @@ pending room as upcoming_refresh.py lists it — go to `pics_upcoming.json` inst
 index.html fetches it only alongside upcoming.json: when someone picks Upcoming or All,
 opens a link that does, or types a search. Visitors who stay on the default Released
 view never download either file, so covering ~57k upcoming games costs them nothing.
-A game moves back into pics.json on the first merge after the scraper promotes it.
+A game moves back into pics.json on the first merge after the scraper stores it (games.json wins
+over upcoming.json, which is rebuilt only once a day).
 
 Pattern match: analog of the other *_summarize -> single-file steps. One writer
-(this script) -> pics.json, pics_upcoming.json and companies.json. Reads pics/ and
-upcoming.json read-only.
+(this script) -> pics.json, pics_upcoming.json and companies.json. Reads pics/,
+upcoming.json and games.json read-only.
 
 Usage:
     py pics_merge.py --in pics --out pics.json
@@ -89,6 +90,13 @@ def load_upcoming_ids(path):
     except (OSError, ValueError, AttributeError):
         return set()
     return {str(r["appid"]) for r in rows if isinstance(r, dict) and "appid" in r}
+
+
+def drop_stored(ids, path):
+    """`ids` without the games already in games.json. upcoming.json is rebuilt daily, so for up to
+    a day it still lists a game that has come out; the page shows the games.json row, which then
+    had no tags, art or flags because its record had gone to pics_upcoming.json."""
+    return ids - load_upcoming_ids(path)
 
 
 def merge(in_dir):
@@ -157,11 +165,12 @@ def main():
     ap.add_argument("--out", dest="out_path", default="pics.json")
     ap.add_argument("--companies-out", dest="companies_path", default="companies.json")
     ap.add_argument("--upcoming", dest="upcoming_path", default="upcoming.json")
+    ap.add_argument("--games", dest="games_path", default="games.json")
     ap.add_argument("--upcoming-out", dest="upcoming_out", default="pics_upcoming.json")
     args = ap.parse_args()
 
     apps, companies, missing = merge(args.in_dir)
-    upcoming_ids = load_upcoming_ids(args.upcoming_path)
+    upcoming_ids = drop_stored(load_upcoming_ids(args.upcoming_path), args.games_path)
     up_apps = {a: apps.pop(a) for a in sorted(upcoming_ids, key=int) if a in apps}
 
     out = {
