@@ -47,8 +47,11 @@ jobs:
           npx playwright install --with-deps chromium
 
       # Every file runs even after one fails, so a run shows all the failures at once.
+      # GITHUB_ACTIONS is unset because the scripts take it as "this is a real job": gitsync.py
+      # would try to commit to main and the wake-ups would be sent. Tests run as on a laptop.
       - name: Run every test file
         run: |
+          unset GITHUB_ACTIONS
           failed=0
           for t in test_*.py test_*.mjs worker/test.mjs; do
             echo "::group::$t"
