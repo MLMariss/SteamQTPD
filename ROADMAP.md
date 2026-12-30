@@ -55,7 +55,7 @@ they aren't re-proposed. Sorted roughly by value-to-effort within each group.
 | Completion rate (achievement-weighted QTPD) | §3.1 | An achievement-selection heuristic ("which one means finished?") |
 | Review-TEXT keyword / sentiment aggregates | §3.1 | A decision on the lexicon, and on whether a stored aggregate still earns its keep beside the on-demand Review Digest |
 | Region-specific pricing | §3.1 | An explicit store-N-regions vs fetch-live design decision |
-| Mod support & mod count | §3.1 | Nothing; Workshop counts are retrievable |
+| Mod **count** (Workshop items per game) | §3.1 | The flag shipped Dec 2026; the count needs its own job |
 | Co-op max player count | §3.1 | Nothing; expect partial coverage |
 | Min-reviews: single- vs multi-select | §3.2 | **A decision from you** — the request contradicts the current deliberate design |
 | **Weighted score / QTPD on the 30-day period** | §3.2 | A decision on the fall-back and on recomputing the weighted score from a 30-day input |
@@ -226,12 +226,14 @@ Each of these implies a new scrape and a new JSON file merged by `appid` in the 
   model reading the prose (`REVIEW_DIGEST_PLAN.md` §12 decision 5 dropped an in-browser lexicon
   count for exactly that reason). **Read §6, §12 and §23 of that memo before starting Option A.**
 
-- **Mod support & mod count.** Flag whether a game is moddable and roughly how large its mod
+- **Mod support & mod count. [Flag done — 2026-12-30:** Flags → *Steam Workshop*. The count is still
+  open.**]** Flag whether a game is moddable and roughly how large its mod
   scene is — especially relevant to the survival-craft audience. *What to do:* query the
   Steam Workshop for published-file counts per app into a new file; expose as a filter/column.
   *Medium value, medium effort; Workshop count is retrievable, "quality" of mods is not.*
 
-- **Co-op max player count.** For co-op games, show/filter by the maximum supported players.
+- **Co-op max player count.** (Flags → *Co-op* filters online / same-screen co-op since 2026-12-30;
+  the player number is still open.) For co-op games, show/filter by the maximum supported players.
   *What to do:* read store-page category flags (co-op / online co-op / shared-screen); note
   that a concrete max-player *number* is inconsistently exposed, so expect partial coverage.
   *Medium value, low-medium effort, partial-coverage caveat.*
