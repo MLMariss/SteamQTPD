@@ -242,7 +242,7 @@ def low_kind(price, disc, low):
 def build():
     games = load("games.json", "games")
     prices = load("prices.json", "prices")
-    lows = price_history.lows(prices)          # what pages.yml builds price_low.json from
+    lows = price_history.lows(prices, price_history.history())   # what pages.yml builds price_low.json from
     tags = load("tags.json", "tags")
     # Length is the review-based figure from length_model.py — the same one the page reads.
     # hltb.json is calibration-only since Sep 2026 and must not feed a shelf.

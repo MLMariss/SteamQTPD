@@ -842,6 +842,11 @@ ids, low, day }`, three columns with one entry per game: appid as the step from 
 lowest price before the current one in cents (0 = no earlier sale on file), and the last day it held,
 counted from `from`. §7.1.
 
+**`price_hist/<n>.json`** (256 files, ~9 KB sent each; built and never committed, as above) —
+`{ from, to, g: { "<appid>": [step, price, full, pct, …] } }`, `n` = `appid // 10 % 256`. Four numbers
+per price change: days since the one before (the first: since `from`), price and full price in cents
+(price −1 = not sold from that day), % off. `to` = the last day in the log. §7.1.
+
 **`prices.json`** — `{ generated_at, country, count, "prices": { "<appid>": { price_initial,
 price_final, discount_pct, discount_end, scraped_at } } }`. The fast-changing layer;
 `discount_end` drives the live countdown. There is **no `is_free` here** — free games are
@@ -1345,9 +1350,11 @@ games, 744,231 changes, three big sales):
 - **Not saved, on purpose:** announced sale ends. 13% of sales had theirs moved, and logging one entry
   with its end instead of two saved only 2%.
 - **What the pages load is built from the log** by `pages.yml` while it assembles the site, and
-  never committed, so it can be reshaped at any time without touching the log. Today that is
-  `price_low.json` (`--site`, ~3 s); stage 3's chart data will be the same. If the build fails, the
-  site is published without price labels. `price_history.history()` is the reader.
+  never committed, so it can be reshaped at any time without touching the log:
+  `price_history.py --site _site` (~4 s) writes `price_hist/` and then `price_low.json`. If it fails,
+  the site is published without price labels, and so without charts. `history()` is the reader. The
+  chart files take 11 MB of the published site for the first six months and grow with the log, about
+  20 MB a year against GitHub Pages' 1 GB limit; dropping old years there would lose nothing here.
 
 **The lowest price (`lows()`, stage 2, 30 Dec 2026).** For each game priced in `prices.json`: the
 lowest price it had before the current one. A sale is compared with what came before it, never with
@@ -1362,6 +1369,16 @@ day of the low and says the history starts on 29 June 2026. Grid cards show no p
 card). When a sale ends while the page is open, `expireSaleIfEnded()` turns its price into the low.
 **Value → Lowest price** filters on it (`low=at`, which includes new lows, or `low=new`);
 `presets.py` `low_kind()` mirrors it for the *At its lowest price* shelf.
+
+**The chart (`openPrice()`, stage 3, 30 Dec 2026).** The label is a button: it opens a panel in the
+shared popover (`#popover.ppop`), on the first click fetching the one `price_hist/` file that holds
+the game. A grid card opens the same panel from ★ new low on the art and from its Price row. It shows
+the price now and the low, a step line (one series, `#3987e5`; the lowest price is the only one
+labelled), the number of sales and the share of days on sale, the deepest cut, the full price with its
+last change, and every price as a list. Pointing, touching or the arrow keys put a hairline on the
+line and name that price and its dates. The log is up to a day behind, so `phRuns()` adds the live
+price when it has moved since. The line breaks while a game was not sold. One capturing click listener
+on `[data-ph]` runs before the row, the card and the art get the click. `test_price_chart.mjs`.
 
 `python price_history.py 292030` prints one game's history.
 
@@ -3995,6 +4012,10 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Price history, stage 3: the chart (30 Dec 2026).** A price label opens the game's price over time,
+  its sales, deepest cut and full-price changes. ~9 KB per click, from `price_hist/`, built at publish
+  time and not committed. §7.1; `test_price_chart.mjs`. Also: a click within one frame of reaching a
+  control left its tooltip stuck on screen (`show()` in the tooltip engine).
 - **Price history, stage 2: labels, filter, shelf (30 Dec 2026).** Under each price, how it compares
   with the lowest one on file; **Value → Lowest price**; the *At its lowest price* shelf (on sale,
   80%+, 5,000+ reviews, biggest first: 1,685 games in the winter sale, 207–339 on quiet days). The

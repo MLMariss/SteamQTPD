@@ -995,7 +995,9 @@
   .nosale.avail{font-family:var(--mono); font-size:12px; cursor:help;
     border-bottom:1px dotted var(--muted-2); padding-bottom:1px}
   /* How the price compares with the game's price history (lowHTML). */
-  .plow{font-family:var(--mono); font-size:11.5px; color:var(--muted); white-space:nowrap; cursor:help; margin-top:1px}
+  .plow{appearance:none; background:none; border:0; border-bottom:1px dotted var(--muted-2); padding:0; margin-top:1px;
+        font-family:var(--mono); font-size:11.5px; line-height:1.25; color:var(--muted); white-space:nowrap; cursor:pointer}
+  .plow:hover{color:var(--text); border-bottom-color:var(--text)}
   .plow b{font-weight:600; color:var(--text)}
   .plow i{font-style:normal; margin-right:4px; color:var(--teal)}
   .plow i.was{color:var(--gold)}
@@ -1318,6 +1320,27 @@
   /* Release-year grid (buildRelPopover): 7 columns × 3 rows = the 20 newest years plus Older.
      A picked span is gold-soft, its two ends solid gold — gold being the page's "changed from
      default" colour, the same as the button that opened it. */
+  /* Price chart (openPrice). */
+  .popover.ppop{max-width:none; width:min(430px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto;
+        box-sizing:border-box; padding:14px 16px 12px; font-family:var(--sans); color:var(--text)}
+  .ppop .ph-t{font-size:15px; font-weight:600; color:var(--title); padding-right:26px}
+  .ppop .ph-s{font-size:12.5px; color:var(--muted); margin:2px 0 8px}
+  .ppop .ph-x{position:absolute; top:10px; right:10px; width:26px; height:26px; border-radius:7px; border:1px solid var(--line);
+        background:var(--panel); color:var(--muted); cursor:pointer}
+  .ppop .ph-x:hover{color:var(--text); border-color:var(--muted-2)}
+  .ppop .ph-read{font-size:13.5px; min-height:20px; margin-bottom:6px}
+  .ppop svg{display:block; touch-action:pan-y; border-radius:6px}
+  .ppop svg:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  .ppop svg text{font-family:var(--mono); font-size:10.5px; fill:var(--muted-2)}
+  .ppop svg .ph-low{font-family:var(--sans); font-size:12px; font-weight:600; fill:var(--text);
+        paint-order:stroke; stroke:var(--panel-2); stroke-width:4px; stroke-linejoin:round}   /* readable where it crosses the line */
+  .ppop .ph-f{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:8px; font-size:12px; color:var(--muted)}
+  .ppop .ph-f b{display:block; font-size:15px; font-weight:600; color:var(--text)}
+  .ppop details{margin-top:10px; font-size:12.5px; color:var(--muted)}
+  .ppop summary{cursor:pointer}
+  .ppop ul{list-style:none; margin:6px 0 0; padding:0; font-family:var(--mono); font-size:12px}
+  .ppop li{display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-top:1px solid var(--line)}
+  .ppop li b{font-weight:500; color:var(--text)}
   .popover.relpop{max-width:none; width:min(352px, calc(100vw - 16px)); box-sizing:border-box}
   .relpop .rp-win{margin-bottom:11px}
   .relpop .rp-h{font-family:var(--mono); font-size:11px; color:var(--muted-2); margin:0 1px 8px}
@@ -1397,7 +1420,7 @@
         font-variant-numeric:tabular-nums; padding:2px 7px; border-radius:6px;
         box-shadow:0 1px 6px #0008}
   .glow{position:absolute; top:36px; right:7px; z-index:5; background:rgba(14,19,32,.88); color:var(--text);
-        font-family:var(--mono); font-size:11.5px; padding:2px 6px; border-radius:6px; cursor:help}
+        font-family:var(--mono); font-size:11.5px; padding:2px 6px; border:0; border-radius:6px; cursor:pointer}
   .glow i{font-style:normal; margin-right:4px; color:var(--teal)}
   /* Info panel — deliberately darker than --panel so the title reads clean off the art.
      Scoped to .gcard: bare .gmeta is also the table's title cell (see ~L293), and the dark
@@ -1490,6 +1513,8 @@
      which on a narrow card was the extra height that pushed the buttons off the bottom. */
   .gi-row > span{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .gi-row b{color:var(--text); font-weight:600; white-space:nowrap}
+  .gi-ph{appearance:none; background:none; border:0; padding:0; width:100%; font-family:inherit; line-height:inherit; text-align:left; cursor:pointer}
+  .gi-ph b{border-bottom:1px dotted var(--muted-2)}
   /* Source qualifier after a row label — "Length est.", "Playtime median". Upright, not italic:
      these are names of data sources, not emphasis, and italic mono reads as an error state. */
   .gi-row i{font-style:normal; font-size:11px; color:var(--muted-2); margin-left:4px}
@@ -3100,12 +3125,156 @@ function lowLabel(g){                    // [label markup, tooltip], or null
     first:[months > 1 ? `1st in ${months} mo` : `1st sale`,              `First sale — the first we have seen since ${on}.`],
     none: [`no sale seen`,                 `No sale — not one since ${on}.`],
   }[k];
-  return [text, tip + " Steam's US price; our price history starts on 29 June 2026, so it may have been cheaper before."];
+  return [text, tip + " Steam's US price; our price history starts on 29 June 2026, so it may have been cheaper before. Click for the chart."];
 }
 function lowHTML(g){
   const l = lowLabel(g);
-  return l ? `<span class="plow" title="${esc(l[1])}">${l[0]}</span>` : "";
+  return l ? `<button type="button" class="plow" data-ph="${g.appid}" title="${esc(l[1])}">${l[0]}</button>` : "";
 }
+
+// ----- Price chart: opens from the price label (openPrice) -----
+// One game's price since 29 June 2026, from price_hist/<n>.json (price_history.py --site): every
+// change as [days since the one before, price, full price, % off], in cents, price -1 = not sold.
+// 256 files of ~9 KB, fetched on the first click and kept for the visit.
+const PH_FILES = 256, PH_CACHE = new Map();
+let PH_OPEN = null;                       // the game whose chart is open
+const phUsd = c => `$${(c / 100).toFixed(2)}`;
+const phDate = (day, long) => new Date(day * 864e5).toLocaleDateString("en-GB",
+  {day:"numeric", month:long ? "long" : "short", year:"numeric", timeZone:"UTC"});
+function phLoad(appid){
+  const n = Math.floor(appid / 10) % PH_FILES;
+  if(!PH_CACHE.has(n)) PH_CACHE.set(n, fetch(`price_hist/${n}.json`).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if(!d) PH_CACHE.delete(n); return d; }));      // a failed load is tried again next time
+  return PH_CACHE.get(n);
+}
+// [{from, to, price, full, pct}], days inclusive, up to today. The log is written once a day, so
+// the live price is added when it has moved since; days the game was not sold are left out.
+function phRuns(g, doc){
+  const flat = doc && doc.g && doc.g[g.appid];
+  if(!flat) return null;
+  const today = Math.floor(NOW() / 86400), runs = [];
+  let day = doc.from;
+  for(let i = 0; i < flat.length; i += 4){
+    day += flat[i];
+    if(runs.length) runs[runs.length - 1].to = day - 1;
+    runs.push({from:day, to:today, price:flat[i + 1], full:flat[i + 2], pct:flat[i + 3]});
+  }
+  const last = runs[runs.length - 1], live = g.price_final == null ? null : Math.round(g.price_final * 100);
+  if(live != null && live !== last.price){
+    const from = Math.min(today, Math.max(last.from, doc.to) + 1);
+    last.to = from - 1;
+    runs.push({from, to:today, price:live, full:Math.round((g.price_initial ?? g.price_final) * 100), pct:g.discount_pct || 0});
+  }
+  return runs.filter(r => r.price >= 0 && r.to >= r.from);
+}
+function phFacts(runs){
+  const sales = [];
+  for(const r of runs) if(r.pct > 0){
+    const s = sales[sales.length - 1];
+    if(s && s.to === r.from - 1){ s.to = r.to; s.pct = Math.max(s.pct, r.pct); } else sales.push({from:r.from, to:r.to, pct:r.pct});
+  }
+  const span = (a) => a.reduce((n, r) => n + r.to - r.from + 1, 0);
+  const now = runs[runs.length - 1], moved = [...runs].reverse().find(r => r.full !== now.full);
+  const paid = runs.filter(r => r.price > 0), low = paid.length ? Math.min(...paid.map(r => r.price)) : null;
+  return {sales, share:Math.round(100 * span(sales) / span(runs)), deepest:Math.max(0, ...sales.map(s => s.pct)), now, moved, low,
+          lowRun:paid.filter(r => r.price === low).pop()};
+}
+function phSvg(runs, f, W){
+  const H = 156, top = Math.max(...runs.map(r => Math.max(r.price, r.full)), 1);
+  const step = [10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(v => top / v <= 4) || Math.ceil(top / 4);
+  const max = Math.ceil(top / step) * step, tick = v => "$" + (step % 100 ? (v / 100).toFixed(2) : v / 100);
+  const ml = 10 + 6.4 * tick(max).length, mr = 8, mt = 12, mb = 20, x0 = runs[0].from, x1 = runs[runs.length - 1].to + 1;
+  const X = d => ml + (d - x0) / (x1 - x0) * (W - ml - mr), Y = c => mt + (1 - c / max) * (H - mt - mb), n = v => v.toFixed(1);
+  let axis = "";
+  for(let v = 0; v <= max; v += step)
+    axis += `<line x1="${n(ml)}" x2="${W - mr}" y1="${n(Y(v))}" y2="${n(Y(v))}" stroke="${v ? "#33415f" : "#4d5d85"}"/>`
+          + `<text x="${n(ml - 6)}" y="${n(Y(v) + 3.5)}" text-anchor="end">${tick(v)}</text>`;
+  // Month starts, thinned to at most six; January shows its year.
+  const months = [], d = new Date(x0 * 864e5);
+  for(let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; ; m++){ const t = Date.UTC(y, m, 1) / 864e5; if(t >= x1) break; months.push(t); }
+  const every = [1, 2, 3, 6, 12, 24, 60].find(k => months.length / k <= 6) || 120;
+  for(const t of months){
+    const at = new Date(t * 864e5), x = X(t);
+    if(at.getUTCMonth() % every && every <= 12 || every > 12 && (at.getUTCMonth() || at.getUTCFullYear() % (every / 12))) continue;
+    if(x < ml + 10 || x > W - mr - 12) continue;
+    axis += `<text x="${n(x)}" y="${H - 5}" text-anchor="middle">${at.getUTCMonth() ? at.toLocaleDateString("en-GB", {month:"short", timeZone:"UTC"}) : at.getUTCFullYear()}</text>`;
+  }
+  let line = "", area = "";
+  runs.forEach((r, i) => {
+    const joined = i && runs[i - 1].to === r.from - 1;
+    if(!joined && i) area += `V${n(Y(0))}Z`;
+    const start = joined ? `V${n(Y(r.price))}` : `M${n(X(r.from))} ${n(Y(r.price))}`, end = `H${n(X(r.to + 1))}`;
+    line += start + end;
+    area += (joined ? start : `M${n(X(r.from))} ${n(Y(0))}V${n(Y(r.price))}`) + end;
+  });
+  let low = "";
+  if(f.lowRun && runs.some(r => r.price !== f.low)){
+    const x = X((f.lowRun.from + f.lowRun.to + 1) / 2), y = Y(f.low), under = Y(0) - y > 22;      // under the line if it fits
+    const side = x < ml + 20 ? 1 : x > W - mr - 20 ? -1 : 0;
+    low = `<circle cx="${n(x)}" cy="${n(y)}" r="4.5" fill="#3987e5" stroke="var(--panel-2)" stroke-width="2"/>`
+        + `<text class="ph-low" x="${n(under ? x + side * 4 : x + side * 10)}" y="${n(under ? y + 18 : y - 10)}" text-anchor="${side > 0 ? "start" : side ? "end" : "middle"}">${phUsd(f.low)}</text>`;
+  }
+  return {X, html:`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="Price over time. The left and right arrow keys step through the changes; the list below has them all.">
+    ${axis}<path d="${area}V${n(Y(0))}Z" fill="#3987e5" opacity=".1"/><path d="${line}" fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round"/>
+    ${low}<line class="ph-hair" y1="${mt}" y2="${H - mb}" stroke="var(--muted)" visibility="hidden"/></svg>`,
+    at:px => { const day = x0 + (px - ml) / (W - ml - mr) * (x1 - x0); return runs.reduce((b, r, i) => day >= r.from ? i : b, 0); }};
+}
+async function openPrice(appid, anchor){
+  const g = gameOf(appid);
+  if(!g) return;
+  const pop = $("#popover"), box = anchor.getBoundingClientRect(), at = {getBoundingClientRect:() => box};   // the row may be redrawn
+  closePopover();
+  PH_OPEN = appid;
+  pop.classList.add("ppop"); pop.setAttribute("aria-label", `Price history of ${g.title}`);
+  const head = `<div class="ph-t">${esc(g.title)}</div><button type="button" class="ph-x" aria-label="Close">✕</button>`;
+  pop.innerHTML = head + `<div class="ph-s">Loading the price history…</div>`;
+  pop.onclick = e => { if(e.target.closest(".ph-x")) closePopover(); };
+  showPopover(at);
+  const doc = await phLoad(appid);
+  if(PH_OPEN !== appid || !pop.classList.contains("ppop")) return;       // closed or replaced meanwhile
+  const runs = phRuns(g, doc);
+  if(!runs || !runs.length){ pop.innerHTML = head + `<div class="ph-s">The price history couldn't be loaded. Try again in a moment.</div>`; return; }
+  const f = phFacts(runs), first = runs[0].from, kind = lowKind(g), off = r => r.pct ? ` (−${r.pct}%)` : "";
+  const dates = r => r.from === r.to ? phDate(r.from) : `${phDate(r.from)} – ${r === f.now ? "now" : phDate(r.to)}`;
+  const lead = `<b>${phUsd(f.now.price)}</b> now${off(f.now)}.` + (kind === "was" || kind === "low" ? ` It was <b>${phUsd(Math.round(g.low * 100))}</b>, last on ${phDate(g.low_day)}.`
+             : kind === "new" ? ` That is a new low.` : "");
+  const moved = f.moved ? `, ${f.now.full > f.moved.full ? "up" : "down"} from ${phUsd(f.moved.full)} on ${phDate(f.moved.to + 1)}` : "";
+  const chart = phSvg(runs, f, Math.floor(pop.clientWidth - 32));
+  pop.innerHTML = head + `<div class="ph-s">Steam's US price since ${phDate(first, true)}</div>
+    <div class="ph-read" aria-live="polite">${lead}</div>${chart.html}
+    <div class="ph-f"><div><b>${f.sales.length || "No"} sale${f.sales.length === 1 ? "" : "s"}</b>${f.sales.length ? `on sale ${f.share}% of days` : "in that time"}</div>
+      <div><b>${f.deepest ? `−${f.deepest}%` : "—"}</b>deepest cut</div><div><b>${phUsd(f.now.full)}</b>full price${moved}</div></div>
+    <details><summary>All ${runs.length} price${runs.length === 1 ? "" : "s"}</summary><ul>${[...runs].reverse().map(r => `<li><span>${dates(r)}</span><b>${phUsd(r.price)}${off(r)}</b></li>`).join("")}</ul></details>
+    <div class="ph-s" style="margin:8px 0 0">It may have been cheaper before that date.</div>`;
+  // Point, touch or arrow along the line: the readout names that price and its dates.
+  const svg = pop.querySelector("svg"), read = pop.querySelector(".ph-read"), hair = pop.querySelector(".ph-hair");
+  let cur = runs.length;
+  const show = (i, px) => {
+    cur = i;
+    const r = runs[i], x = px ?? (chart.X(r.from) + chart.X(r.to + 1)) / 2;
+    hair.setAttribute("x1", x); hair.setAttribute("x2", x); hair.setAttribute("visibility", "visible");
+    read.innerHTML = `<b>${phUsd(r.price)}</b>${off(r)} · ${dates(r)}`;
+  };
+  const clear = () => { cur = runs.length; hair.setAttribute("visibility", "hidden"); read.innerHTML = lead; };
+  const point = e => {
+    const px = Math.min(Math.max(e.clientX - svg.getBoundingClientRect().left, chart.X(first)), chart.X(f.now.to + 1));
+    show(chart.at(px), px);
+  };
+  svg.addEventListener("pointermove", point); svg.addEventListener("pointerdown", point);
+  svg.addEventListener("pointerleave", e => { if(e.pointerType === "mouse") clear(); });
+  svg.addEventListener("blur", clear);
+  svg.addEventListener("keydown", e => {
+    const step = {ArrowLeft:-1, ArrowRight:1}[e.key];
+    if(step){ e.preventDefault(); show(Math.min(runs.length - 1, Math.max(0, cur + step))); }
+  });
+  pop.querySelector("details").addEventListener("toggle", () => showPopover(at));      // keep it on screen
+  showPopover(at);
+}
+// Capture: before the row, the card and the art get the click.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ph]");
+  if(b){ e.preventDefault(); e.stopPropagation(); openPrice(+b.dataset.ph, b); }
+}, true);
 function noPriceHTML(g){
   const known = g.avail === "notsold" || g.avail === "only";
   return `<span class="nosale${known ? " avail" : ""}" title="${esc(noPriceTip(g))}">${esc(noPriceText(g))}</span>`;
@@ -6124,11 +6293,11 @@ function gridCardHTML(g){
   const cls = "gcard" + (isAdult(g) ? " adult" : "") + (onSale ? " sale" : "") + (hi ? " hi" : "")
             + (state.openCards.has(String(g.appid)) ? " open" : "");   // String: the set is fed from data-gappid, which is always a string
   // The card shows no price, so only the rarest price label goes on the art; the others are the
-  // Price row's tooltip (a fourth row does not fit a phone's card).
+  // Price row's tooltip (a fourth row does not fit a phone's card). Both open the price chart.
   const lowL = lowLabel(g);
   const disc = onSale
     ? `<span class="gdisc" title="On sale — ${g.discount_pct}% off right now. Discounted games also carry the gold card edge.">-${g.discount_pct}%</span>`
-      + (lowKind(g) === "new" ? `<span class="glow" title="${esc(lowL[1])}">${lowL[0]}</span>` : "")
+      + (lowKind(g) === "new" ? `<button type="button" class="glow" tabindex="-1" data-ph="${g.appid}" title="${esc(lowL[1])}">${lowL[0]}</button>` : "")
     : "";
   // On a pointer device the ▶ appears during the hover-dwell (armMedia adds it), the way it does
   // on a table row. On touch there IS no hover to reveal it, and the badge is doing double duty —
@@ -6234,7 +6403,8 @@ function gridCardHTML(g){
     <div class="ginfo">
       <button type="button" class="gi-close" data-gclose="1" aria-label="Close details" title="Close — or tap anywhere on the card">✕</button>
       <div class="gi-title" title="${esc(g.title)}">${esc(g.title)}</div>
-      <div class="gi-row"${lowL ? ` title="${esc(lowL[1])}"` : ""}><span>Price</span><b>${priceTxt}</b></div>
+      ${lowL ? `<button type="button" class="gi-row gi-ph" data-ph="${g.appid}" title="${esc(lowL[1])}"><span>Price</span><b>${priceTxt}</b></button>`
+             : `<div class="gi-row"><span>Price</span><b>${priceTxt}</b></div>`}
       <div class="gi-row" title="${esc(lengthTip(g))} This is the length QTPD divides the price by."><span>Length <i>est.</i></span><b>${hStr}</b></div>
       <div class="gi-row" title="${esc(ptTip)}"><span>Playtime <i>median</i></span><b>${ptStr}</b></div>
       <div class="gi-actions">
@@ -6589,7 +6759,7 @@ function showPopover(anchor){
   });
 }
 function closePopover(){
-  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop");
+  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop"); p.removeAttribute("aria-label");
   const rb = document.getElementById("relYearsBtn"); if(rb) rb.setAttribute("aria-expanded", "false");
 }
 
@@ -8152,8 +8322,9 @@ function init(data){
   // year grid's button gets focus back, so a keyboard user lands where they opened it from.
   document.addEventListener("keydown", e => {
     if(e.key !== "Escape" || !$("#popHost").classList.contains("on")) return;
-    const fromRel = $("#popover").classList.contains("relpop");
+    const fromRel = $("#popover").classList.contains("relpop"), fromChart = $("#popover").classList.contains("ppop");
     closePopover(); e.preventDefault();
+    if(fromChart){ const b = document.querySelector(`[data-ph="${PH_OPEN}"]`); if(b && b.offsetParent) b.focus(); }
     if(fromRel){ const rb = document.getElementById("relYearsBtn"); if(rb && rb.offsetParent) rb.focus(); }
   });
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePopover(); });
@@ -8703,7 +8874,7 @@ Promise.all([
     el.setAttribute("title", "");                       // suppress the native tooltip
     TIP.innerHTML = decorate(t);
     (near ? placeNear : place)(el);
-    requestAnimationFrame(() => TIP.classList.add("show"));
+    requestAnimationFrame(() => { if(curEl === el) TIP.classList.add("show"); });   // unless a click hid it first
   }
   function restore(){
     if(curEl && curEl.getAttribute("title") === "") curEl.setAttribute("title", curTitle);
