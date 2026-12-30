@@ -1377,7 +1377,14 @@ the price now and the low, a step line (one series, `#3987e5`; the lowest price 
 labelled), the number of sales and the share of days on sale, the deepest cut, the full price with its
 last change, and every price as a list. Pointing, touching or the arrow keys put a hairline on the
 line and name that price and its dates. The log is up to a day behind, so `phRuns()` adds the live
-price when it has moved since. The line breaks while a game was not sold. One capturing click listener
+price when it has moved since. The line breaks while a game was not sold.
+Steam quotes the cheapest edition on offer, so while only a bigger one is discounted the log holds
+*its* price and full price (Digimon Story Time Stranger: $69.99, but "$59.99, −40% of $99.99" while
+the Deluxe was on sale). `phEditions()` marks such a sale — its full price differs from the one before
+and is back to it after; a real price change stays — and the panel draws it dashed, names it, and
+leaves it out of the sales, the deepest cut and the full price. 863 sales of 399 games by 30 Dec 2026,
+against 258 real changes. A sale still running can't be told apart yet, so it shows both full prices.
+One capturing click listener
 on `[data-ph]` runs before the row, the card and the art get the click. `test_price_chart.mjs`.
 
 `python price_history.py 292030` prints one game's history.
@@ -4012,6 +4019,9 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **The price chart no longer takes another edition's sale for the game's (30 Dec 2026).** Digimon
+  showed "full price down from $99.99": that was its Deluxe Edition. §7.1. Also no white frame around
+  the chart after a click.
 - **Price history, stage 3: the chart (30 Dec 2026).** A price label opens the game's price over time,
   its sales, deepest cut and full-price changes. ~9 KB per click, from `price_hist/`, built at publish
   time and not committed. §7.1; `test_price_chart.mjs`. Also: a click within one frame of reaching a
