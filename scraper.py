@@ -67,7 +67,6 @@ SEEDS_FILE = HERE / "seeds.txt"           # OPTIONAL games to scrape FIRST (huma
 SEEDS_LOG_FILE = HERE / "seeds_log.txt"   # append-only audit of seed reconciliations (scraper-owned)
 PICS_FILE = HERE / "pics.json"            # READ-ONLY here (owned by pics_merge.py) — review-drift signal
 UPCOMING_FILE = HERE / "upcoming.json"    # READ-ONLY (owned by upcoming_refresh.py) — its `released` list
-REVIEW_RESTORE_FILE = HERE / "reviews_restore.json"  # READ-ONLY one-off: pre-wipe review counts (§16)
 
 # Free Steam Web API key from https://steamcommunity.com/dev/apikey (GitHub secret
 # STEAM_API_KEY). Without it, falls back to the keyless full list (all app types,
@@ -547,6 +546,10 @@ def reconcile_seeds(catalog, processed, seeds_text=None):
                 pri.append(a)
     catalog["priority"] = list(dict.fromkeys(pri))
     catalog["seeds_ledger"] = ledger
+    # Only a stored game can be re-scraped, and one marked `unknown` is asked every run anyway.
+    # Anything else never left the queue: 266 games sat in it from July to Dec 2026.
+    force_refresh = {a for a in force_refresh
+                     if str(a) in processed and not processed[str(a)].get("unknown")}
     catalog["force_refresh"] = sorted(force_refresh)
 
     seed_log(events)
@@ -927,31 +930,6 @@ def save_games(processed):
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def apply_review_restore(processed):
-    """Put back the reviews the 22-24 Oct 2026 wipe zeroed (§16). reviews_restore.json
-    holds every game's last pre-wipe (rating_pct, review_count), built once from git
-    history. A record gets them back only if it still says 0 reviews AND was scraped
-    after `wiped_from` — a zero written during the wipe, never a zero Steam really
-    reported before it, and never a count a later, working fetch has written. Once
-    saved, those records hold a count again, so later runs change nothing; the file
-    is inert after the first run and can be deleted. Returns how many were restored."""
-    try:
-        d = json.loads(REVIEW_RESTORE_FILE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return 0                    # no file (the normal case once it's deleted)
-    since = int(d.get("wiped_from") or 0)
-    old = d.get("games") or {}
-    n = 0
-    for key, rec in processed.items():
-        if rec.get("review_count") or (rec.get("scraped_at") or 0) < since:
-            continue
-        pair = old.get(key)
-        if pair and pair[1]:
-            rec["rating_pct"], rec["review_count"] = pair[0], int(pair[1])
-            n += 1
-    return n
-
-
 def load_released():
     """Pending appids upcoming_refresh.py saw Steam report as released (upcoming.json
     `released`); an empty set when the file is missing, unreadable or older-format."""
@@ -1261,9 +1239,6 @@ def select_work(master, has_lm, processed, catalog, released=None, pics_rev=None
 def main():
     start = time.time()
     processed = load_games()
-    restored = apply_review_restore(processed)     # one-off repair of the Oct 2026 wipe (§16)
-    if restored:
-        log(f"Restored pre-wipe reviews for {restored} games from {REVIEW_RESTORE_FILE.name}.")
     catalog = load_catalog()
     released = load_released()                     # pending games Steam now says are out
     reconcile_seeds(catalog, processed)

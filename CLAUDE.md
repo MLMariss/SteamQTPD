@@ -55,11 +55,12 @@ SteamQTPD. These facts extend the rules above; where they differ, these win.
   `gist read:org repo workflow`). Read-only `gh` is expected — `gh pr view/list/diff/status/checks`,
   `gh repo view`, `gh run list/view` — and is how you get the real PR URL and CI state.
   `gh pr create` is usable; **`gh pr merge` is denied.**
-- Claude Code on the web has **no** `gh` (`command not found`, verified 2026-09-16). Use the GitHub
-  MCP tools there (`mcp__github__*`, load via ToolSearch): `list_pull_requests`, `pull_request_read`,
-  `actions_list` / `get_check_run`, `create_pull_request`. Same rules carry over — read freely,
-  **never** `merge_pull_request`. Don't report GitHub as unreachable in a web session just because
-  `gh` is missing.
+- Claude Code on the web has `gh` too (verified 2026-12-30), but only `gh api` works there: `gh pr`,
+  `gh run`, `gh repo` and anything else on GraphQL are refused. Use the REST paths, for example
+  `gh api "repos/MLMariss/SteamQTPD/pulls?head=MLMariss:<branch>&state=all"` or
+  `gh api "repos/MLMariss/SteamQTPD/actions/runs?per_page=20"`, or the GitHub MCP tools if the session
+  has them (`mcp__github__*`, load via ToolSearch). Same rules carry over: read freely, **never**
+  merge a pull request.
 - Before claiming a PR exists, check:
   `gh pr list --repo MLMariss/SteamQTPD --head <branch> --json number,url,state`. An open PR means
   the push already updated it; merged/closed means a new one is needed. Compare-link fallback, as a

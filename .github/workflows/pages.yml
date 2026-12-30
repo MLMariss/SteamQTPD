@@ -103,8 +103,7 @@ jobs:
           # every deploy for GitHub to sync, and that sync is the step that times out (2026-11-09).
           # An exclude list, not an allow-list, so a new data layer still publishes by default;
           # the verify step below fails the deploy if a page fetches a file named here.
-          rm -f _site/*_state.json _site/hltb.json _site/hltb_igdb.json _site/catalog.json \
-                _site/reviews_restore.json _site/length_coefs.json
+          rm -f _site/*_state.json _site/hltb.json _site/catalog.json _site/length_coefs.json
           # The Review Digest's prompts (§17), fetched on first open of the digest modal. They were
           # never staged, so the live page fell back to its inline copies of them.
           cp review_prompt*.md _site/

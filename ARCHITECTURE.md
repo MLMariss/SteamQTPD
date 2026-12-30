@@ -106,8 +106,8 @@ generated `.md` files are never served to the browser. Nor, since Sep 2026, is `
 (37 MB): HowLongToBeat is calibration input for `length_model.py` (§9.7) and nothing else —
 the page shows one review-based **Length** instead of HLTB's Main / +Extras / 100%.
 Since Nov 2026 `pages.yml` also leaves these out of the **published** site: `cp *.json` is followed
-by an exclude list (`*_state.json`, `hltb.json`, `hltb_igdb.json`, `catalog.json`,
-`reviews_restore.json`, `length_coefs.json`; ~82 MB), and the deploy's verify step fails if
+by an exclude list (`*_state.json`, `hltb.json`, `catalog.json`,
+`length_coefs.json`), and the deploy's verify step fails if
 any page's `fetch(…)` / `loadLayer(…)` or quoted `*.md` name is missing from `_site`.
 
 ### 2.1 The trailer layer (`trailers.py` → `trailers.json`)
@@ -525,15 +525,12 @@ pipeline hierarchy:
 | `2.x` | Refreshers — enrich games the scraper already found | prices (2.1), recent (2.2), playtime-raw (2.3), updates (2.4), hltb (2.5), tags (2.6), pics (2.7), pics-new (2.7b), trailers (2.8), shots (2.9), demos (2.10), upcoming (2.11), ea-dates (2.12), notices (2.13), players (2.14) |
 | `3.x` | Summarizers — pure local recompute, `[2.3 / manual]` marks that job 2.3 is their real trigger | playtime-summary (3.1), playtime-ratings (3.2), length-fit (3.3, weekly), length-apply (3.4) |
 | `4.x` | Monitors / generated files | shard-health (4.1), coverage (4.2), freshness (4.3), presets (4.4), monitor (4.5), stats (4.6) |
-| `[ONE-OFF]` | Run-once utilities, deletable when drained | `queue-null-updates.yml` |
+| `[ONE-OFF]` | Run-once utilities, deleted once they have run | none at the moment |
 
-**35 workflow files, 34 numbered** — only the `[ONE-OFF]` sits outside the sequence, which is
-deliberate: it isn't part of the standing pipeline. **23 of the 35 are cron-scheduled** (monitor
-4.5 also fires on `workflow_run`; monitor 4.5, stats 4.6 and players 2.14 are also dispatched by the price job); the rest fire on pull requests (tests 0.7), on `workflow_run` (coverage 4.2, presets 4.4) or by hand (review-probe 0.1, demo-probe 0.3, batch-probe 0.4,
-ea-dates-probe 0.5, notices-probe 0.6, playtime-summary 3.1, playtime-ratings 3.2, length-apply 3.4, queue-null-updates). Numbering is cosmetic —
-nothing keys off it — with one exception: the `workflow_run` triggers in `coverage.yml`,
-`presets.yml` and `monitor.yml` match the scrape workflow's **exact `name:` string**, so renaming
-`scrape.yml` silently breaks all three (see the callout below).
+**34 workflow files, all numbered. 23 of them are cron-scheduled** (monitor
+4.5 is also dispatched by the scraper; monitor 4.5, stats 4.6 and players 2.14 are also dispatched by the price job); the rest fire on pull requests (tests 0.7), when the scraper dispatches them (coverage 4.2, presets 4.4) or by hand (review-probe 0.1, demo-probe 0.3, batch-probe 0.4,
+ea-dates-probe 0.5, notices-probe 0.6, playtime-summary 3.1, playtime-ratings 3.2, length-apply 3.4). Numbering is cosmetic —
+nothing keys off it.
 
 **4.4 is the odd one in the `4.x` tier.** The other three monitors write Markdown for a human;
 `presets.yml` writes `presets.json`, which the frontend actually downloads. It sits here anyway
@@ -617,10 +614,10 @@ each single-writes its `.md`):
 | Workflow file       | Script            | Writes        | Trigger                                          | Concurrency group |
 |---------------------|-------------------|---------------|--------------------------------------------------|-------------------|
 | `shard-health.yml`  | `shard_health.py` | `SHARDS.md`   | `35 6 * * *` (daily)                             | `shards-md`       |
-| `coverage.yml`      | `coverage.py`     | `COVERAGE.md` | `workflow_run` after **scrape** succeeds (~4×/day) | `coverage-md`     |
+| `coverage.yml`      | `coverage.py`     | `COVERAGE.md` | dispatched by `scrape.yml` after every finished scrape | `coverage-md`     |
 | `freshness.yml`     | `freshness.py`    | `FRESHNESS.md`| `0 7 * * *` (daily, the morning oversight pass)  | `freshness-md`    |
-| `presets.yml`       | `presets.py`      | `presets.json`| `workflow_run` after **scrape** succeeds (~4×/day); **push of `presets.py` to main** (then dispatches `pages.yml`) | `presets-json`    |
-| `monitor.yml`       | `monitor.py`      | `monitor.json`| `workflow_run` after **every** scrape + dispatched by the price job after **every** pass (~hourly) + `17 */2 * * *` backstop; manual `backfill` | `monitor-json` |
+| `presets.yml`       | `presets.py`      | `presets.json`| dispatched by `scrape.yml` after every finished scrape; **push of `presets.py` to main** (then dispatches `pages.yml`) | `presets-json`    |
+| `monitor.yml`       | `monitor.py`      | `monitor.json`| dispatched by `scrape.yml` after every finished scrape and by the price job after **every** pass (~hourly) + `17 */2 * * *` backstop; manual `backfill` | `monitor-json` |
 | `stats.yml`         | `stats.py`        | `stats.json` + `stats_weeks.json` + `sales_state.json` | dispatched by the price job after **every** pass (~hourly) + `43 */3 * * *` backstop; `backfill` dispatched by itself on a gap, or by hand | `stats-json` |
 
 `coverage.py` recomputes every coverage figure from the live files + shards and self-commits
@@ -629,19 +626,17 @@ each single-writes its `.md`):
 framing) and **Axis 2 — refresh schedule** (covered rows bucketed by each scraper's own
 cooldown gate: active-vs-dormant track, overdue backlog, correctly-skipped `empty`, and the
 `never`-seen fill frontier). It uses only the standard library — no `pip install` step. It's
-triggered off the **scrape** completion (via `workflow_run` keyed to that workflow's exact
-name) so the snapshot always reflects the freshest `games.json`, the base everything is
+started by `scrape.yml`'s last step so the snapshot always reflects the freshest `games.json`, the base everything is
 measured against; it also has `workflow_dispatch` for manual runs. The per-row Axis-2 pass
 reads all `playtime_raw/` + `updates_raw/` shards, so a run takes ~1 min — fine for a
 background job with no user-facing path.
 
-> **Fixed (was silently broken since the workflow rename).** `coverage.yml`'s `workflow_run`
-> trigger named the workflow `"Scrape Steam -> games.json"`, but the "Workflow renumbering"
-> change below renamed `scrape.yml` to `"1. Steam game catalog -> games.json"`. GitHub's
-> `workflow_run` trigger matches on the upstream workflow's exact current `name:` string, so
-> that link was severed — `coverage.yml` stopped firing automatically after a scrape (manual
-> `workflow_dispatch` still worked, masking the gap). Caught during a documentation audit and
-> fixed by updating the `workflows:` array to the new name (2026-07).
+> **Dispatched, not `workflow_run` (Dec 2026).** Coverage, presets and monitor used to listen for
+> the scrape with `workflow_run`. That link broke twice without an error: in 2026-07 when
+> `scrape.yml` was renamed (it matches the exact `name:`), and from 2026-12-16 because GitHub starts
+> nothing off a run that `GITHUB_TOKEN` started, which chained and woken scrapes are. A
+> `workflow_dispatch` from that token does work, so the scraper's last step starts all three.
+> `test_workflows.py` fails if anything listens with `workflow_run` again.
 `COVERAGE.md` is now a generated artifact — previously it was hand-authored and silently drifted
 as the data jobs kept running.
 
@@ -665,14 +660,7 @@ as a `::warning` in the Actions step summary for a human to decide about. Two th
 every param a shelf names must be one `loadFromURL()` actually reads.
 
 **One-off (deletable) workflows.** `cleanup_shells.py` is a run-once utility that shares its
-target file's concurrency group so it can't clobber an in-progress scrape. `queue_null_updates.py`
-is the current live one-off — it force-queues every null-`last_update_ts` game for re-scrape after
-the News-API fix (§16); deletable once the queue drains. It writes `catalog.json`, the scraper's
-file, so `queue-null-updates.yml` runs in the `steam-scrape` group for the same reason (it had its
-own group until Oct 2026, which let a confirmed run commit mid-scrape). A confirmed run therefore
-waits for a running scrape; a scrape that fires while it waits takes the one pending slot and
-cancels it, so rerun it then, and confirming it while a scrape is already pending cancels that
-scrape run. The earlier HLTB-estimation backfill
+target file's concurrency group so it can't clobber an in-progress scrape. The earlier HLTB-estimation backfill
 (`backfill-hltb.yml` / `hltb_backfill.py`) and `backfill_updates.py` were also run-once utilities
 of this kind; they have since been **run and removed**, which is the intended lifecycle for these
 once their one-time job is done. The three `[DELETE]`-tagged IGDB workflows followed the same
@@ -701,11 +689,6 @@ verbatim that snapshot outlives the promo (§15). Optional **`unknown`** (Oct 20
 on a game Steam's store has not answered for in `MAX_RECHECK` checks running — the time of the
 latest counted unanswered check; the rest of the record, `scraped_at` included, is the last answer
 (§11 *Status unknown*).
-
-**`reviews_restore.json`** (temporary) — `{ _note, _format: [rating_pct, review_count],
-wiped_from, sources, count, "games": {appid: [rating_pct, review_count]} }`. Each game's last
-review pair from before the Oct 2026 review wipe, read once by `scraper.py` at start-up and
-never written; not read by the frontend. Delete it once a scrape run has saved after it (§16).
 
 **`catalog.json`** — the scraper's own state; not read by the frontend. Main keys:
 `last_sync` (enumeration watermark), `skipped` (permanent — confirmed non-games), `pending`
@@ -1181,9 +1164,9 @@ scraper.py) is a **live, declarative diff**, not a one-shot consume:
 - **`!` prefix = force.** `!2495100` or `!survival craft` forces a one-shot re-scrape of that
   seed's already-**stored** matches (bypasses the normal `last_modified` change-detection).
   It fires once per edit, then latches so it doesn't loop — remove and re-add the `!` to force
-  again. Under the hood this pushes appids into `catalog["force_refresh"]`, the **same** queue
-  `queue_null_updates.py` (§16) uses; `select_work()` drains it ahead of the normal refresh
-  queue every run.
+  again. Under the hood this pushes appids into `catalog["force_refresh"]`, which
+  `select_work()` drains ahead of the normal refresh queue every run. Only stored games Steam
+  still answers for stay in it.
 - **Every run reconciles the full seed list from scratch** against `catalog["seeds_ledger"]`
   (`{seed_key: {kind, resolved_ts, ids, forced_applied}}`), rather than a one-time consume:
   removing a line **"forgets"** it (the ledger entry is dropped so `catalog.json` stays clean;
@@ -1490,14 +1473,12 @@ manually-dispatchable. They are recoverable from git history if ever needed. The
 was **reverted** — `index.html` no longer fetches `hltb_igdb.json` and is clean HLTB-only. The
 Phase C self-check (`check_phase_c`) was **removed** from `hltb_selfcheck.py`.
 
-**Still in-repo but now fully orphaned** (no workflow, no import, nothing reads them):
-`hltb_igdb.py`, `hltb_igdb.json` (~34 MB of stale blank-heavy data), `igdb_wipe.py`, and the
-diagnostics `igdb_probe.py` / `igdb_probe2.py` (probe2's TEST 5 is what measured the
-8,829-record ceiling). Keeping them costs a one-time ~34 MB in git history that deleting them
-would **not** reclaim, so deletion is cosmetic — they are retained as the evidence trail behind
-the retirement decision.
+**Deleted 30 Dec 2026:** `hltb_igdb.py`, `hltb_igdb.json`, `igdb_wipe.py` and the diagnostics
+`igdb_probe.py` / `igdb_probe2.py` (probe2's TEST 5 is what measured the 8,829-record ceiling). They
+sat in the repo unread from Jul 2026. Any `main` commit up to that day has them, e.g.
+`git show dc96d8a:hltb_igdb.py`.
 
-**To fully revive:** restore the `external_game_source` query (already correct in the file),
+**To fully revive:** restore the files from git history (their `external_game_source` query is correct),
 **write a new workflow file** (the old ones are gone — recover from git history or start
 fresh), re-add the frontend merge, and re-add the self-check.
 
@@ -3363,8 +3344,7 @@ moved*: `monitor.py` appends one compact snapshot per capture to `monitor.json`,
 top bar (`renderMeta()`, `.meta-age`) — a plain link styled exactly like the text around it, so
 the strip every page view shows gains no colour, underline or hover state.
 
-**When.** Workflow 4.5: after **every** catalog scrape (`workflow_run`, any conclusion — a run cut
-off by its timeout still saved checkpoints), and after **every price pass**: `price_and_sale.py`
+**When.** Workflow 4.5: after every finished catalog scrape (`scrape.yml`'s last step), and after **every price pass**: `price_and_sale.py`
 `trigger_deploy()` dispatches `monitor.yml` (`src=prices`) alongside `pages.yml`, so the hourly and
 3-hourly jobs show between scrapes. That dispatch is the clock: the `17 */2 * * *` cron stays only as
 a backstop, since GitHub drops most crons on this repo (it fired 3 times in 8 on 25–26 Oct 2026,
@@ -3373,7 +3353,9 @@ leaving a 4-hour gap right after a release of this page). ~30 points a day, ~400
 **Repository size (Dec 2026).** Each capture also records the size GitHub reports for the git
 repository (`repo`, one point a day), and the page shows it as a tile with its growth per day. Every
 data save stays in history for good; it was 18.4 GB on 30 Dec 2026 against the 10 GB GitHub
-recommends (not enforced).
+recommends (not enforced). Read it over a week, not a day: GitHub keeps whole copies of the files each
+push touched until it next tidies up, so on 30 Dec it rose 139 MB in 5½ hours for ~11 MB of actual
+changes. The tile shows no growth figure before there are 7 days of points.
 
 **What a snapshot holds.** Catalog size and the pending room; each served file's age (its own
 `generated_at`); the median and 95th percentile of each game's own timestamp in `games.json`
@@ -3743,10 +3725,7 @@ Each job's knobs live at the top of its own script:
   again. The script defaults to **0** (refetch everything); the daily `pics.yml` passes **14**
   and exposes it as a `workflow_dispatch` input, so 14 is the effective production value and
   `coverage.py` copies it as `PICS_STALE_DAYS` (§9.6, §11.5).
-- **`QNU_MIN_REVIEWS` (10) / `QNU_LOW_TRICKLE` (3000)** (env, `queue_null_updates.py`) — the
-  high/low review split for the one-off null-`last_update_ts` drain and the per-run cap on the
-  low tier (§16).
-- **`MIN_REVIEWS_FLOOR` (10)** (playtime) — scraper-side eligibility gate: games below this
+- **`MIN_REVIEWS_FLOOR` (5)** (playtime) — scraper-side eligibility gate: games below this
   many all-time reviews are skipped (can't clear the summarizer's ≥3-per-side split). Checked
   against live `review_count`, so it's skip-for-now, not permanent. Distinct from the ratings
   floors below, which govern rating *compute*, not playtime *scraping*.
@@ -3916,6 +3895,15 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Clean-up (30 Dec 2026).** The forced re-scrape queue drops games that can never leave it: 260
+  unreleased ones and 6 Steam no longer answers for had been in it since July. FRESHNESS.md no
+  longer alerts on `tags.json`, a fallback only 79 games show. Deleted, all recoverable from git
+  (`dc96d8a` still has them): the retired IGDB files (§8.1), `reviews_restore.json` with
+  `apply_review_restore()` (nothing left to restore), and `queue_null_updates.py` with its workflow.
+- **Shelves and coverage follow every scrape again (30 Dec 2026).** None of the 17 scrapes that
+  another job had started was followed by the coverage report, the shelf counts or a monitor
+  snapshot, so once the price job began waking the scraper they mostly stopped refreshing.
+  `scrape.yml` now starts them itself. §4; `test_workflows.py`.
 - **Half the git growth was two ordering bugs (30 Dec 2026).** Measured over a day of saves, history
   grew ~55–75 MB a day, ~36 MB of it from `pics.json`, `pics_upcoming.json` and `companies.json`.
   Only ~700 of 145k games changed per save, but `pics_merge.py` wrote each record's fields in a

@@ -1057,12 +1057,10 @@ def main():
     L.append("")
     L.append("## Future work")
     L.append("")
-    L.append("- **Tag refresh schedule.** `tags.json` currently has no per-entry "
-             "timestamp and no rescrape cadence — tags are fetched once and left. Tags do "
-             "drift (Steam user-tag votes shift, new tags get added), so a light periodic "
-             "re-check (e.g. weekly/monthly, oldest-first, small budget) is worth adding. "
-             "That needs a per-entry `scraped_at` in `tags.json` first, after which tags "
-             "can join Axis 2 as a proper row here.")
+    L.append("- **Tag refresh schedule.** `tags.json` has no per-entry timestamp and no "
+             "rescrape cadence. Low value: the page shows Steam's own tags from PICS, which are "
+             "refreshed, and falls back to these only for games Steam lists none for (79 in Dec "
+             "2026). A re-check would need a per-entry `scraped_at` first.")
     L.append("- **Uniform-refresh review.** Once the fill frontier drains (near-100% "
              "coverage), revisit whether the dormant 30–45d cooldowns should tighten "
              "toward a flatter, faster whole-catalog refresh. Today's split (active 4–7d / "
