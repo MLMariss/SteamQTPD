@@ -552,7 +552,7 @@ shelves*).
 | Workflow / script       | Owns file           | Cadence          | Notes |
 |-------------------------|---------------------|------------------|-------|
 | `scraper.py`            | `games.json`, `catalog.json` | long runs, off-peak | The only finder of *new* games. |
-| `price_and_sale.py`     | `prices.json`       | hourly passes    | Fast-changing layer: price, discount, sale end. **Dispatches `pages.yml` after every pass** — the Pages cron alone left the 2026-10-01 sale unpublished for hours. |
+| `price_and_sale.py`     | `prices.json`, `price_log/` | hourly passes    | Fast-changing layer: price, discount, sale end. **Dispatches `pages.yml` after every pass** — the Pages cron alone left the 2026-10-01 sale unpublished for hours. |
 | `recent_refresh.py`     | `recent.json`       | rolling          | 30-day review score; offset cron for freshness. |
 | `playtime_refresh.py`   | `playtime_raw/NN.json` | ~3 h runs, back to back while games are due | Per-review playtime, sharded (**longest-unswept bucket first**, ~3–10 a run, §9); commits every 30 min + per shard. |
 | `pics_refresh.py`     | `pics_raw/` (64 shards) + `pics_state.json` | daily full + 3× catch-up, time-budgeted | Anonymous Steam CM (PICS) session, NOT storefront HTTP; separate rate surface. Reads appids from `games.json`; fetches never-seen games, then every stored game whose PICS change number moved past its `_cn` (`--changes`), then the `--stale-days` backstop. Checkpoint-flushes every 15 min. |
@@ -833,6 +833,9 @@ doesn't carry them. Fetched together with `upcoming.json` and merged into the sa
 { "<appid>": ts }, "checked": { "<appid>": ts } }` (+ `"adaptive": [appid, ...]` for trailers):
 `misses` is when a game was last asked and had nothing (retried after 30 days), `checked` when
 Steam last confirmed a stored hit (re-checked after 60). §2.1, §2.2.
+
+**`price_log/<year>/<month>-<day>.jsonl`** (not served yet) — every price change since 29 Jun
+2026, one file a day, written once. Format and reasons: §7.1.
 
 **`prices.json`** — `{ generated_at, country, count, "prices": { "<appid>": { price_initial,
 price_final, discount_pct, discount_end, scraped_at } } }`. The fast-changing layer;
@@ -1295,6 +1298,44 @@ found:
   `monitor.html`); staged by `pages.yml`
   like `monitor.html`, and a push that changes it deploys. It adds no adult filter of its own
   because `players.json` holds only games that pass `adult=hide`.
+
+### 7.1 Price history (`price_history.py` → `price_log/`)
+
+`prices.json` knows only the current price. `price_log/` keeps what changed and when, so the site can
+show a game's lowest price, its sales and its price over time (ROADMAP §3.1: stages 2 and 3).
+
+**The problem it is shaped around is repository size.** Git keeps every version of a file, so what
+costs is rewriting, not data. Yearly growth, measured by replaying 29 Jun – 30 Dec 2026 (124,840
+games, 744,231 changes, three big sales):
+
+| Layout | Before GitHub tidies up | After |
+|---|---|---|
+| One file of every game's history, saved with `prices.json` (~30× a day) | ~17 GB | – |
+| The same, saved once a day | ~0.6 GB | – |
+| A file per month, saved once a day | 49 MB | 3.5 MB |
+| **A file per day, written once** | **3.1 MB** | **2.2 MB** |
+
+- **Only changes, grouped by value.** A line is one day: `base` (new full price in cents → appids),
+  `sale` (discount → appids), `end` (back to full price), `off` (no price of its own any more).
+  Appids are sorted and stored as steps. A sale is two entries, start and end, at ~1.7 bytes each
+  after compression: a Steam-wide sale starting is ~100 KB, a normal day ~3 KB.
+- **The price is derived**: full price less the discount, rounded down, plus the cent Steam sometimes
+  adds (`"51+1"`, 5% of sales). Replaying the log gives back every one of the 19.4 million daily
+  prices it was built from.
+- **A day is 19:00–19:00 UTC**, because Steam changes prices at 17:00 (18:00 in winter). The first
+  pass after 19:00 that has read 95% of prices writes the day. A row not read since then is left for
+  the next day's file, and so is a whole missed day: changes are never lost, only dated late.
+- **What it can't say:** nothing before 29 Jun 2026, so its lowest price is not the all-time low; US
+  prices only; a sale that starts and ends between two daily files is missed.
+- **Failure:** `log_changes()` prints the error and the price job goes on. FRESHNESS.md raises a red
+  alert when the last day is two behind (§11.6).
+- **Not saved, on purpose:** announced sale ends. 13% of sales had theirs moved, and logging one entry
+  with its end instead of two saved only 2%.
+- **For the pages (stages 2 and 3):** anything they load (a lowest price per game, a chart's data) is
+  to be built from the log by `pages.yml` while it assembles the site, and never committed. It can be
+  reshaped at any time without touching the log. `price_history.history()` is the reader (~2 s).
+
+`python price_history.py 292030` prints one game's history.
 
 ---
 
@@ -3355,6 +3396,8 @@ it used to return no next run for any weekday cron (`test_freshness.py`).
   time; the only per-task metadata in `freshness.py` is the registry mapping task → workflow →
   output file.
 - **Generated, never hand-edited** — a banner at the top of `FRESHNESS.md` says so.
+- **`price_log/` has no row** (the price job writes it, once a day), only an alert when its last
+  day is two behind (§7.1).
 
 ---
 
@@ -3919,6 +3962,10 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Price history, stage 1: the log (30 Dec 2026).** `price_and_sale.py` keeps every price change in
+  `price_log/`, one file a day that is never rewritten, starting with six months replayed from git.
+  About 3 MB of repository a year; one history file saved with `prices.json` would have been ~17 GB.
+  Nothing on the site uses it yet. §7.1; `test_price_history.py`.
 - **Table tags on two lines, one-line shelves on phones, three filters (30 Dec 2026).** At
   1366–1500px the table showed one game per screen, because ~20 tags stacked in a 140px column. Flags
   gains **Co-op** (Online / Same screen), **Cross-platform** and **Steam Workshop**, from the store's

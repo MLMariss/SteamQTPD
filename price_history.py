@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""
+price_history.py — every price change, in one small file a day (ARCHITECTURE.md §7.1)
+====================================================================================
+prices.json holds only today's price. This keeps the changes: the day a game's full price moved,
+the day a sale started and at what discount, the day it ended.
+
+Built so that years of it stay cheap. What bloats this repository is not the data but REWRITING
+it: git keeps every version of a file, and prices.json is saved ~30 times a day. So:
+
+  * one file a day, price_log/<year>/<month>-<day>.jsonl, written once and never touched again.
+    History already saved can't be damaged by a later bug, and never costs anything again.
+  * only what changed, grouped by the new value. 60,000 games starting a sale on the same day are
+    a few dozen lists of appids, about 1.7 bytes a game.
+  * no summaries and no per-game files here. Anything a page needs is built from this log.
+
+Measured on 29 Jun - 30 Dec 2026 (124,840 games, three big sales): about 2 MB a year.
+
+A line is one day:
+  {"d": 20817,                        days since 1970
+   "base": {"1499": [ids]},           full price is now $14.99 (or the game is new here)
+   "sale": {"40": [ids],              on sale at -40%, price = full price less 40%, rounded down
+            "51+1": [ids]},           ... and 1 cent more, where Steam rounded up
+   "end":  [ids],                     back to full price
+   "off":  [ids]}                     no price of its own any more (delisted, or only in a bundle)
+Ids are sorted appids, each stored as the step from the one before it.
+
+A "day" runs from 19:00 UTC to 19:00 UTC. Steam changes prices at 17:00 UTC (18:00 in winter), so
+the first full pass after 19:00 sees the whole day's change settled. A sale that starts and ends
+between two of those passes is missed.
+
+price_and_sale.py calls record() after every pass and is the only writer.
+
+  python price_history.py 292030      print one game's history
+"""
+
+import json
+import sys
+from datetime import datetime, timezone
+from itertools import accumulate
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent / "price_log"
+DAY = 86400
+DAY_STARTS = 19 * 3600             # UTC, see above
+COMPLETE = 0.95                    # share of prices read since then before the day is written
+
+
+def day_of(ts):
+    return int(ts - DAY_STARTS) // DAY
+
+
+def path_of(day, root=ROOT):
+    return root / datetime.fromtimestamp(day * DAY, timezone.utc).strftime("%Y/%m-%d.jsonl")
+
+
+def sale_key(full, price, pct):
+    """The discount as the log stores it, None at full price. Any gap between the real price and
+    "full price less pct, rounded down" is kept, so the exact price always comes back."""
+    if price == full and not pct:
+        return None
+    extra = price - full * (100 - pct) // 100
+    return f"{pct}{extra:+d}" if extra else str(pct)
+
+
+def sale_price(full, key):
+    """(price, pct) for a sale_key()."""
+    if key is None:
+        return full, 0
+    at = max(key.find("+"), key.find("-"))
+    pct, extra = (int(key[:at]), int(key[at:])) if at > 0 else (int(key), 0)
+    return full * (100 - pct) // 100 + extra, pct
+
+
+def pack(ids):
+    ids = sorted(ids)
+    return [b - a for a, b in zip([0] + ids, ids)]
+
+
+def read_log(root=ROOT):
+    """Every day in the log, oldest first."""
+    lines = (json.loads(line) for f in root.glob("*/*.jsonl")
+             for line in f.read_text(encoding="utf-8").splitlines())
+    return sorted(lines, key=lambda x: x["d"])
+
+
+def apply(state, line):
+    """Move `state` ({appid: (full price, sale key)}) on by one day. Returns the appids touched."""
+    touched = set()
+    for full, ids in line.get("base", {}).items():
+        for a in accumulate(ids):
+            state[a] = (int(full), state[a][1] if a in state else None)
+            touched.add(a)
+    for key, ids in [*line.get("sale", {}).items(), (None, line.get("end", []))]:
+        for a in accumulate(ids):
+            state[a] = (state[a][0], key)
+            touched.add(a)
+    for a in accumulate(line.get("off", [])):
+        del state[a]
+        touched.add(a)
+    return touched
+
+
+def changes(state, prices, since=0):
+    """What differs between `state` and prices.json's rows, as a log line without its day. Rows
+    last read before `since` say nothing about the day, and neither does a game with no row."""
+    base, sale, end, off = {}, {}, [], []
+    for a, row in prices.items():
+        if (row.get("scraped_at") or 0) < since:
+            continue
+        a, was = int(a), state.get(int(a))
+        if row.get("price_final") is None or row.get("price_initial") is None:
+            if was and row.get("avail"):       # a verdict, not just a failed read
+                off.append(a)
+            continue
+        full, price = round(row["price_initial"] * 100), round(row["price_final"] * 100)
+        key = sale_key(full, price, row.get("discount_pct") or 0)
+        if not was or was[0] != full:
+            base.setdefault(str(full), []).append(a)
+        if key != (was[1] if was else None):
+            (sale.setdefault(key, []) if key else end).append(a)
+    out = {}
+    for name, groups in (("base", base), ("sale", sale)):
+        if groups:
+            out[name] = {k: pack(groups[k]) for k in sorted(groups)}
+    for name, ids in (("end", end), ("off", off)):
+        if ids:
+            out[name] = pack(ids)
+    return out
+
+
+def dump(day, line):
+    return json.dumps({"d": day, **line}, separators=(",", ":")) + "\n"
+
+
+def record(prices, now, root=ROOT):
+    """Write the day's file once most prices have been read since the day began. Returns its path,
+    or None when there is nothing to do yet. A missed day is caught up by the next one's file."""
+    day = day_of(now)
+    path = path_of(day, root)
+    if path.exists():
+        return None
+    since = day * DAY + DAY_STARTS
+    if sum((r.get("scraped_at") or 0) >= since for r in prices.values()) < COMPLETE * max(len(prices), 1):
+        return None
+    state, log = {}, read_log(root)
+    if log and log[-1]["d"] >= day:
+        return None
+    for line in log:
+        apply(state, line)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(dump(day, changes(state, prices, since)), encoding="utf-8")
+    return path
+
+
+def history(root=ROOT):
+    """{appid: [(day, price, full price, pct off)]} in cents, a row for each change, oldest first.
+    price is None from the day the game stopped having one."""
+    state, out = {}, {}
+    for line in read_log(root):
+        for a in apply(state, line):
+            if a in state:
+                full, key = state[a]
+                price, pct = sale_price(full, key)
+                out.setdefault(a, []).append((line["d"], price, full, pct))
+            else:
+                out[a].append((line["d"], None, None, 0))
+    return out
+
+
+if __name__ == "__main__":
+    for day, price, full, pct in history().get(int(sys.argv[1]), []):
+        date = datetime.fromtimestamp(day * DAY, timezone.utc).date()
+        print(date, "not sold" if price is None else f"${price / 100:.2f}" + (f"  -{pct}% of ${full / 100:.2f}" if pct else ""))

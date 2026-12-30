@@ -39,6 +39,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /price_and_sale.py
+            /price_history.py
+            /price_log/
             /games.json
             /prices.json
             /updates.json

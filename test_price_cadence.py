@@ -28,6 +28,8 @@ if "requests" not in sys.modules:                      # same stub as test_price
 import json
 import price_and_sale as P
 
+P.log_changes = lambda prices: None        # a pass here must not write into the real price_log/
+
 FAILED = []
 
 
