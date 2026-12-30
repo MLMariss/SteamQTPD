@@ -59,6 +59,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import coverage as CV        # cooldown constants + bucketers, single source of truth
+import price_history as PH   # price_log/: when its last day was written
 
 HERE = Path(__file__).resolve().parent
 WF_DIR = HERE / ".github" / "workflows"
@@ -685,6 +686,13 @@ def main():
         elif share >= BACKLOG_WARN:
             alerts.append(f"🟡 **{t['key']} {t['label']} backlog** — {over:,} of {covered:,} rows "
                           f"({share*100:.0f}%) are past their refresh window.")
+    # price_log/ has no row above: the price job writes one file a day there (price_history.py).
+    # A day's file lands around 20:00 UTC, so two days behind means one was missed.
+    logged = PH.read_log()[-1]["d"]
+    if PH.day_of(now) - logged >= 2:
+        alerts.append(f"🔴 **2.1 price history has stopped** — the last day in `price_log/` is "
+                      f"{ts_utc(logged * DAY)[:10]}. Prices themselves may be fine: look for "
+                      f"\"price log failed\" in the last price run's log.")
     if not alerts:
         alerts.append("🟢 **All scheduled tasks are on time and no file has a material backlog.**")
 

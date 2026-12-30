@@ -34,6 +34,7 @@ jobs:
             !/pics_raw/
             !/pics/
             !/players_raw/
+            !/price_log/
             !/shots/
 
       - uses: actions/setup-python@v6

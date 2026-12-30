@@ -41,6 +41,7 @@ the schedule is only a watchdog that restarts it.
 Ownership (one writer per file):
   scraper.py      -> games.json   (catalog, rating, tags, last_update, release)
   THIS            -> prices.json  (price, discount %, sale end)
+                     price_log/   (every price change, one file a day: price_history.py)
   hltb_refresh    -> hltb.json    (static completion times)
   recent_refresh  -> recent.json  (30-day review scores)
 Frontend merges all four by appid; QHPP is computed client-side from the merge.
@@ -60,6 +61,7 @@ from pathlib import Path
 import requests
 
 import gitsync                      # commits this job's own files to main (gitsync.py)
+import price_history                # price_log/: every price change, one file a day (§7.1)
 
 HERE = Path(__file__).resolve().parent
 GAMES_FILE = HERE / "games.json"          # read-only (owned by scraper.py)
@@ -512,6 +514,18 @@ def git_checkpoint(msg):
     gitsync.commit(["prices.json"], msg)
 
 
+def log_changes(prices):
+    """Save the day's price changes once it can be (price_history.py). Prices matter more than
+    their history, so a failure here is printed and the job goes on; FRESHNESS.md reports a log
+    that stops growing."""
+    try:
+        path = price_history.record(prices, time.time())
+        if path and not gitsync.commit([path.relative_to(HERE).as_posix()], f"price log: {path.parent.name}-{path.stem}"):
+            path.unlink()                  # not on main: the next pass writes it again
+    except Exception as e:
+        log(f"  price log failed, prices are unaffected: {e!r}")
+
+
 def idle_jobs(now):
     """The WAKE entries whose file is older than its limit. This pass's commit has just brought
     main's copies into the working tree, so the files' own `generated_at` answers without an API
@@ -817,6 +831,7 @@ def run_pass(appids, deadline, label, resume_at):
     n_dated_all = sum(1 for a in onsale if prices[str(a)].get("discount_end"))
     git_checkpoint(f"prices: {len(prices)} priced, {len(onsale)} on sale, {n_dated_all} dated "
                    f"({n_dated} refreshed)")
+    log_changes(prices)
     trigger_deploy()
     log(f"Pass {label} done in {(time.time() - pass_start)/60:.0f} min: "
         f"{len(touched)} re-priced; {n_pkg} from packages; {n_only} sold only inside "
