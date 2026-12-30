@@ -2009,10 +2009,10 @@ Full record in `PICS_METADATA_PIPELINE.md §11`. Data flows from one slim merged
   Cyberpunk) exactly like the old `ADULT_TAGS` heuristic did; code 5 is a
   container marker. Replaces `ADULT_TAGS`, which is now a pre-PICS fallback only.
   New blur UX: blur → "18+?" confirm tap → reveal + open store link (table + card).
-- **"Flags" cluster** (own collapsible filter-section). Twelve *presence* flags all
+- **"Flags" cluster** (own collapsible filter-section). Fourteen *presence* flags all
   share ONE toggle schema — **Any / Exclude / Only** (`state.flags[k]` =
   `"any"|"hide"|"only"`): Early Access · Demo · AI disclosure · In-app purchases · Always online
-  · 3rd-party DRM · 3rd-party account · Kernel anti-cheat · Adult content · VR-only ·
+  · 3rd-party DRM · 3rd-party account · Kernel anti-cheat · Cross-platform · Steam Workshop · Adult content · VR-only ·
   Family-share block · Custom EULA. **Demo** (2026-10-21) is the one that isn't PICS: it reads
   `demos.json` (§7) and has its own `HAS_DEMOS` guard, so a missing file leaves it inert rather
   than reading every game as "no demo". Two *graded* controls keep bespoke buttons
@@ -2044,23 +2044,30 @@ Full record in `PICS_METADATA_PIPELINE.md §11`. Data flows from one slim merged
     most-reviewed first, so Exclude means "no notice found" and each tooltip says so. Anti-cheat
     is the weakest: disclosure is optional (ELDEN RING, which runs Easy Anti-Cheat, states none)
     and single-player games are not checked.
-  - **URL (as built — the two lists don't cover all twelve).** `flags=` lists the
-    `only` keys and `noflags=` the `hide` keys, but only for the **ten** tokens in
+  - **URL (as built — the two lists don't cover every flag).** `flags=` lists the
+    `only` keys and `noflags=` the `hide` keys, but only for the **twelve** tokens in
     the `TRI` table, written in this order: `ea`, `eula`, `fse`, `vr`, `demo`, `iap`, `online`,
-    `drm`, `acct`, `kac`.
+    `drm`, `acct`, `kac`, `xplat`, `ws`.
     The order matters to `presets.py`, which fails the job if a shelf lists tokens out of it. Each list sets only the keys it
     names, so the two never clobber each other, and `flags=` keeps its
     pre-tri-state meaning — old shared links still resolve. The remaining two
     presence flags get **their own params** — **`ai=hide|only`** and
-    **`adult=hide|only`** — as do the two graded controls, **`ctrl=full|partial`**
-    and **`deck=verified|playable|unsupported`**. All twelve are still one *UI*
-    schema; only the serialization splits.
+    **`adult=hide|only`** — as do the three graded controls, **`coop=online|couch`**,
+    **`ctrl=full|partial`** and **`deck=verified|playable|unsupported`**. All the presence
+    flags are still one *UI* schema; only the serialization splits.
+  - **Co-op, Cross-platform, Steam Workshop (2026-12-30)** read the store page's own feature
+    categories (`cats`, already in `pics.json`): 38 online co-op, 39 shared/split-screen co-op, 27
+    cross-platform multiplayer, 30 Workshop. They exist beside the tags because the tags miss so
+    much: of the released games with 100+ reviews, 1,683 of the 3,875 Steam lists as online co-op
+    lack the *Online Co-Op* tag (Stardew Valley, Red Dead Redemption 2), and 1,473 of the 1,873 with
+    a Workshop lack a mod tag (Terraria, Rust). Co-op is graded like Controller (Online / Same
+    screen); the other two are presence flags.
   - **Flags have summary chips (2026-11-02).** The "Showing …" line had none, which was
     harmless while only the panel could set a flag. A shelf can now (*No AI, no strings*), and
     a shelf must show every control it moved, so each flag off its default gets a chip
     ("no AI", "no in-app purchases", "Deck verified" …) whose popover drives the real panel
     buttons. One table, `FLAG_SUM`, feeds both the chip text and the popover options.
-  - Flags is the widest cluster in the bar (14 groups / ~41 buttons), so it alone
+  - Flags is the widest cluster in the bar (17 groups / ~50 buttons), so it alone
     trims 5px of horizontal button padding (3px until Demo joined). It held ONE row at
     1920px until In-app purchases and Always online joined; it now takes two rows there,
     which is fine — it already wrapped at 1680px.
@@ -2479,6 +2486,9 @@ opposite questions. The row wraps to two lines below ~2000px wide.
   search, one price bound, a bookmarked view, a shared link. Anyone who had ever touched a
   filter never saw the shelves again. A preset row is **navigation, not a state indicator**, so
   it stays put; the only thing current filters change is which chip (if any) reads as active.
+  **On a phone (≤700px) the row is one line that swipes sideways** (Dec 2026): wrapped, ten shelves
+  took 224px and put the first game at 580px of an 839px screen; it is at 392px now. The lit shelf is
+  scrolled into view, a redraw keeps the row where it was, and the right-hand fade goes at the end.
   One CSS trap made that fix non-obvious: `.presetbar{display:flex}` outranks the UA sheet's
   `[hidden]{display:none}`, so the row could never hide even when asked to — it needs an
   explicit `.presetbar[hidden]{display:none}`.
@@ -2682,6 +2692,16 @@ collapsed `<>` pill is taller than plain text), and the collapsed Tags **body** 
 collapsed Tags `<td>` therefore carry **`align-self:stretch`**, which fills the track without
 changing row height (content stays centred by each cell's own flex). Any future full-height rule
 on a cell needs the same.
+
+**Tags on two lines (desktop table only, Dec 2026).** Every tag used to show, so at 1366–1500px,
+where the column is 140px, a row was 340–520px tall and one game filled the screen. `fitTags()`
+keeps each row to two lines and puts the rest behind a **+N** chip: hover names the hidden tags, a
+click opens that row (`TAGS_OPEN`, kept across re-renders). 8–9 games show at 900px high instead of
+1–4. Selected tags move to the front, so a filtered-on tag is never hidden; a name too long for its
+line is shortened with "…"; and under 170px of column *Find similar* keeps only its ≈. It is measured
+rather than a CSS line clamp, so the count is right and no chip is cut. It runs after every render,
+on resize, when the column reopens and when the web font arrives. Card and Grid are unaffected.
+`test_filters.mjs`.
 
 **Collapsible Tags column (desktop table only).** The Tags header carries a `><` toggle
 (`#tagsToggle`) that folds the whole column away, setting `body.tags-collapsed` and persisting
@@ -2937,7 +2957,7 @@ Two selector toggles live in the filter bar and do **not** sort on their own:
 **State in the URL.** Every filter/sort choice is serialized to the querystring by `syncURL()`
 and restored by `loadFromURL()`, so any view is a shareable link. Defaults are omitted (e.g.
 `adult` only appears when not `hide`, `pt` only when not `up`), which keeps shared links short and
-means a bare URL is the default view. **The full set is 32 params** (`hltb` and `hq` were retired
+means a bare URL is the default view. **The full set is 33 params** (`hltb` and `hq` were retired
 with HLTB in Sep 2026 — read and ignored, never written):
 
 | Group | Params |
@@ -2945,7 +2965,7 @@ with HLTB in Sep 2026 — read and ignored, never written):
 | Search & tags | `q`, `inc`, `exc`, `tagmode` |
 | Value | `pc`, `basis`, `pmin`, `pmax`, `minsale`, `qmin`, `qmax`, `hmin`, `hmax` |
 | Quality | `minscore`, `rev`, `trend`, `upd`, `rel`, `ratesrc`, `pt` |
-| Flags (PICS, §9.6) | `flags`, `noflags`, `ai`, `adult`, `ctrl`, `deck` |
+| Flags (PICS, §9.6) | `flags`, `noflags`, `ai`, `adult`, `coop`, `ctrl`, `deck` |
 | Display | `scheme` |
 | Sort & paging | `sort`, `dir`, `per` |
 | Wishlist | `wishonly` |
@@ -3899,6 +3919,10 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Table tags on two lines, one-line shelves on phones, three filters (30 Dec 2026).** At
+  1366–1500px the table showed one game per screen, because ~20 tags stacked in a 140px column. Flags
+  gains **Co-op** (Online / Same screen), **Cross-platform** and **Steam Workshop**, from the store's
+  own categories. `presets.py` can use them in a shelf. §9.6, §11; `test_filters.mjs`.
 - **1,786 games came back off the skip list (30 Dec 2026).** An app that gave no answer in
   `MAX_RECHECK` runs went to `catalog.json` `skipped` for good. An outage on 24–27 Sep did that to
   4,850 apps in three days: 3,064 were stored already and carried on, the rest vanished, EA SPORTS

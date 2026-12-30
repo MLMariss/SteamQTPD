@@ -203,11 +203,11 @@ PRESETS = [
 # the user in a state the page silently ignores, so it is a build error, not a warning.
 KNOWN_PARAMS = {"q", "inc", "exc", "tagmode", "pc", "basis", "pmin", "pmax",
                 "minsale", "qmin", "qmax", "hmin", "hmax", "minscore", "rev", "trend", "upd",
-                "rel", "ratesrc", "pt", "flags", "noflags", "ai", "adult", "ctrl", "deck",
+                "rel", "ratesrc", "pt", "flags", "noflags", "ai", "adult", "coop", "ctrl", "deck",
                 "sort", "dir", "per", "wishonly"}
 
 # The tri-state Flags tokens, in the order index.html's syncURL() writes them (its TRI list).
-FLAG_TOKENS = ["ea", "eula", "fse", "vr", "demo", "iap", "online", "drm", "acct", "kac"]
+FLAG_TOKENS = ["ea", "eula", "fse", "vr", "demo", "iap", "online", "drm", "acct", "kac", "xplat", "ws"]
 
 # A shelf below this many results is not worth a click; above the warn line it is so broad it
 # is barely a filter. Both are reported, never auto-corrected.
@@ -297,7 +297,9 @@ def build():
                       demo=bool(demos and demos.get(a)),
                       drm=bool(notices and (notices.get(a) or {}).get("d")),
                       acct=bool(notices and (notices.get(a) or {}).get("a")),
-                      kac=bool(ac and (ac.get(a) or {}).get("k"))),
+                      kac=bool(ac and (ac.get(a) or {}).get("k")),
+                      xplat=27 in (pi.get("cats") or []), ws=30 in (pi.get("cats") or [])),
+            coop=dict(online=38 in (pi.get("cats") or []), couch=39 in (pi.get("cats") or [])),
             no_end=bool(set(NO_ENDING) & tg),   # kept for the report; matches() reads exc=
             tags=tg,
         ))
@@ -328,6 +330,9 @@ def build():
         # Demo is skipped when demos.json is missing, as the page's HAS_DEMOS guard skips it.
         ai = (parsed.get("ai") or [""])[0]
         if (ai == "hide" and r["ai"] > 0) or (ai == "only" and not r["ai"] > 0):
+            return False
+        coop = (parsed.get("coop") or [""])[0]
+        if coop and not r["coop"][coop]:
             return False
         for param, want in (("flags", True), ("noflags", False)):
             for tok in (parsed.get(param) or [""])[0].split(","):

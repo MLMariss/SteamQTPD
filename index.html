@@ -342,9 +342,15 @@
      segmented controls already use. */
   .preset[aria-pressed="true"]{background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
   @media (max-width:700px){
-    .presetbar{padding-top:9px; gap:6px}
-    .presetbar-lbl{width:100%; margin-bottom:1px}
-    .preset{font-size:12.5px; padding:5px 11px}
+    /* One row that swipes sideways. Wrapped, the ten shelves took 224px and pushed the first game
+       to 580px on an 839px screen. The fade says there is more to the right. */
+    .presetbar{padding-top:9px; gap:6px; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain;
+               scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
+               mask-image:linear-gradient(90deg,#000 88%,transparent)}
+    .presetbar::-webkit-scrollbar{display:none}
+    .presetbar.at-end{-webkit-mask-image:none; mask-image:none}
+    .presetbar-lbl{flex:none}
+    .preset{font-size:12.5px; padding:5px 11px; flex:none; white-space:nowrap}
   }
   /* ── Touch: the tip is reached by tapping, so it needs a visible mark and a narrower box ────
      A pointer advertises an explanation with cursor:help; a finger has no cursor, so on touch
@@ -1069,12 +1075,23 @@
         border:none; padding:0; cursor:pointer}
   .unhide-link:hover{color:var(--gold); text-decoration:underline}
 
-  /* all tags shown, wrap, fixed position, light up if selected */
+  /* all tags shown, wrap, light up if selected (the table keeps them to two lines, below) */
   .tags{display:flex; gap:6px; flex-wrap:wrap}
   .tag{font-family:var(--mono); font-size:12px; color:var(--muted); background:#212c44; border:1px solid #2e3a58;
         padding:2px 8px; border-radius:6px; cursor:pointer; white-space:nowrap}
   .tag:hover{color:var(--text); border-color:var(--blue)}
   .tag.sel{background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
+  /* Table: two lines of tags per row, then "+N" for the rest (fitTags). With every tag shown, one
+     game filled the screen at 1366-1500px: the column is 140px there, so ~20 tags took ~14 lines.
+     Selected tags move to the front, so the ones being filtered on are never behind the "+N". */
+  .tagrest{display:none}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tags{width:100%}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tag{max-width:100%; overflow:hidden; text-overflow:ellipsis}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .simtag{order:-2; flex:none}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tag.sel{order:-1}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tagrest.on{display:block; order:1; flex:none; color:var(--blue)}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tags:not(.open) .tagcut{display:none}
+  body:not(.layout-card):not(.tags-collapsed) td[data-label="Tags"] .tags.slim .simtxt{display:none}
 
   /* Length: one review-based figure per game (hoursFor). Mono like the other numeric cells;
      the hover (cursor:help) says how many reviews it rests on. */
@@ -2353,13 +2370,13 @@ try{
       </div>
 
       <div class="filter-section" data-section="flags">
-        <button class="section-head" type="button" aria-expanded="false" title="Flags — include or exclude games by Steam attributes: Early Access, a playable demo, AI content, in-app purchases, always-online, 3rd-party DRM and accounts, kernel anti-cheat, controller and Steam Deck support, adult content, VR-only, family-share block, and custom EULA. Most are Any / Exclude / Only. Click to fold or unfold."><span class="sec-caret">▸</span><span class="sec-title">Flags</span><span class="sec-count" data-count="flags"></span></button>
+        <button class="section-head" type="button" aria-expanded="false" title="Flags — include or exclude games by Steam attributes: Early Access, a playable demo, AI content, in-app purchases, always-online, 3rd-party DRM and accounts, kernel anti-cheat, co-op, cross-platform play, Steam Workshop, controller and Steam Deck support, adult content, VR-only, family-share block, and custom EULA. Most are Any / Exclude / Only. Click to fold or unfold."><span class="sec-caret">▸</span><span class="sec-title">Flags</span><span class="sec-count" data-count="flags"></span></button>
         <div class="section-body"><div class="ctl-row">
         <!-- Presence flags all share ONE toggle schema — Any / Exclude / Only — so the row stays
              narrow and the pattern is learned once. That only works if the LABEL names the thing
              being switched on, because the buttons no longer do; each label is therefore a noun
              ("Early Access", not "EA only"), and Exclude/Only read against it. The nuance that
-             doesn't fit in a label lives in the field's tooltip. Controller and Steam Deck keep
+             doesn't fit in a label lives in the field's tooltip. Co-op, Controller and Steam Deck keep
              bespoke buttons: they pick among graded values, not the presence of one flag. -->
         <div class="field" title="Early Access — still in development, sold before its 1.0 release. Uses Valve's official flag, not the user 'Early Access' tag (which often lingers for years after launch).">
           <label>Early Access</label>
@@ -2429,6 +2446,30 @@ try{
             <button data-flag="kac" data-val="any"  aria-pressed="true">Any</button>
             <button data-flag="kac" data-val="hide" aria-pressed="false">Exclude</button>
             <button data-flag="kac" data-val="only" aria-pressed="false">Only</button>
+          </div>
+        </div>
+        <div class="field" title="Co-op — what Steam's store page says the game supports, which is more complete than the user tags. Online = co-op over the internet. Same screen = shared or split screen on one PC.">
+          <label>Co-op</label>
+          <div class="seg" role="group" aria-label="Co-op">
+            <button data-coop="any"    aria-pressed="true">Any</button>
+            <button data-coop="online" aria-pressed="false" title="Online co-op">Online</button>
+            <button data-coop="couch"  aria-pressed="false" title="Shared or split screen co-op">Same screen</button>
+          </div>
+        </div>
+        <div class="field" title="Cross-platform multiplayer — the store page says you can play with people on other platforms, such as consoles. Which platforms isn't stated.">
+          <label>Cross-platform</label>
+          <div class="seg" role="group" aria-label="Cross-platform multiplayer">
+            <button data-flag="xplat" data-val="any"  aria-pressed="true">Any</button>
+            <button data-flag="xplat" data-val="hide" aria-pressed="false">Exclude</button>
+            <button data-flag="xplat" data-val="only" aria-pressed="false">Only</button>
+          </div>
+        </div>
+        <div class="field" title="Steam Workshop — mods, maps and other player-made content you can add from Steam in one click. Games modded only through other sites aren't flagged.">
+          <label>Steam Workshop</label>
+          <div class="seg" role="group" aria-label="Steam Workshop">
+            <button data-flag="ws" data-val="any"  aria-pressed="true">Any</button>
+            <button data-flag="ws" data-val="hide" aria-pressed="false">Exclude</button>
+            <button data-flag="ws" data-val="only" aria-pressed="false">Only</button>
           </div>
         </div>
         <div class="field" title="Controller support — from Valve's flags, not the store blurb. Full = built for a gamepad end to end. Partial+ also includes games only partly playable on one (menus may still need a mouse).">
@@ -2850,12 +2891,13 @@ const state = { data:null, q:"", co:"", coSugIdx:-1, tagQuery:"", similarTo:null
                 wishlist:null, wishOnly:false, sortKey:"qtpd", sortDir:-1, ratingSource:"recent", ptMetric:"up", fullCounts:{},
                 view:"table", tagLinger:new Map(),   // tagLinger: tag -> clearedAt (ms) for chips fading out after a cycle-to-neutral
                 // PICS "Flags" cluster. Each key is independent; "any" = no filter.
-                //   ea/eula/fse/vrOnly/demo/iap/online/drm/acct/kac : "any" | "hide" (flag absent) | "only" (flag present)
+                //   ea/eula/fse/vrOnly/demo/iap/online/drm/acct/kac/xplat/ws : "any" | "hide" (flag absent) | "only" (flag present)
                 //   ai       : "any" | "hide" (exclude disclosed) | "only" (require disclosed)
+                //   coop     : "any" | "online" | "couch" (shared/split screen)
                 //   ctrl     : "any" | "full" | "partial"
                 //   deck     : "any" | "verified" | "playable" (verified+playable) | "unsupported"
                 //   adultF   : "any" | "hide" (exclude adult) | "only". Defaults to ADULT_DEFAULT.
-                flags:{ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", ai:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT } };
+                flags:{ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT } };
 
 // ----- helpers -----
 const $ = s => document.querySelector(s);
@@ -3598,6 +3640,10 @@ function passNonRange(x){
     if(triFail(F.online, x.pics_online)) return false;
     if(F.ai === "hide" && (x.pics_ai||0) > 0) return false;
     if(F.ai === "only" && !((x.pics_ai||0) > 0)) return false;
+    if(triFail(F.xplat, x.pics_xplat)) return false;
+    if(triFail(F.ws, x.pics_ws)) return false;
+    if(F.coop === "online" && !x.pics_coop_online) return false;
+    if(F.coop === "couch"  && !x.pics_coop_couch) return false;
     if(F.ctrl === "full"    && x.pics_controller !== "full") return false;
     if(F.ctrl === "partial" && !(x.pics_controller === "full" || x.pics_controller === "partial")) return false;
     if(F.deck === "verified"    && x.deck_cat !== 3) return false;
@@ -3900,7 +3946,7 @@ function render(){
       sale = `<span class="countdown">on sale</span>`;
     } else sale = `<span class="nosale">—</span>`;
 
-    // all tags, in original order (no reorder), light up if selected
+    // all tags, light up if selected; fitTags() then keeps the row to two lines
     const simKeys = similarKeyTags(g);
     const simTip = simKeys.length ? esc(`Find similar games — switches on this game's main tags: ${simKeys.join(", ")}`) : "";
     const simChip = simKeys.length
@@ -3908,7 +3954,7 @@ function render(){
     const tagHtml = simChip + (g.tags||[]).map(t => {
       const isSel = inc.has(canon(t.toLowerCase()));
       return `<button class="tag${isSel?' sel':''}" data-tag="${esc(t.toLowerCase())}">${esc(t)}</button>`;
-    }).join("");
+    }).join("") + `<button class="tag tagrest" data-tagsopen="${g.appid}"></button>`;
 
     // Length: one review-based figure (see hoursFor). The hover says how many reviews it rests on.
     const lenCell = g.len == null
@@ -4083,12 +4129,13 @@ function render(){
       <td data-label="Sale ends" class="center">${sale}</td>
       <td data-label="Released" class="center" title="${esc(g.unknown ? `${rc.tip} · ${unkTip(g)}` : rc.tip)}"><span class="rel">${rc.text}</span>${rc.age?`<div class="age">${rc.age}</div>`:""}</td>
       <td data-label="Updated" class="center"><div class="updated${!g.last_update_ts?' none':''}" title="${g.last_update_ts?'Last content update: '+new Date(g.last_update_ts*1000).toISOString().slice(0,10):'No update posts found on Steam'}">${updatedStr(g.last_update_ts)}</div>${updCad(g)}</td>
-      <td data-label="Tags"><div class="tags">${tagHtml}</div></td>
+      <td data-label="Tags"><div class="tags${TAGS_OPEN.has(g.appid) ? " open" : ""}">${tagHtml}</div></td>
       <td data-label="Playtime" class="num pad">${ptCell}</td>
       <td data-label="Length" class="num pad">${lenCell}</td>
       <td data-label="QTPD" class="num pad tdqtpd">${qtpd}</td>
     </tr>`;
   }).join("");
+  fitTags();
   }
 
   // Infinite scroll: if more filtered games remain beyond the current page, show a
@@ -4105,6 +4152,71 @@ function render(){
   }
   markStaged();       // the rebuilt cards do not carry it — see markStaged / state.stageAppid
   renderMeta();
+}
+
+// Table only: keep each row's tags to two lines and put the rest behind a "+N" chip. Measured, not
+// a CSS line clamp, so the count is right and nothing is cut mid-word. Reads every width first and
+// writes after, so a whole page of rows costs one layout. `slim`: in the narrowest column Find
+// similar keeps only its icon, or it would take a line to itself.
+const TAG_LINES = 2, TAG_GAP = 6, TAG_MIN_W = 56, TAGS_SLIM_W = 170;
+const TAGS_OPEN = new Set();                 // appids whose full list was opened; survives re-renders
+function fitTags(){
+  const b = document.body.classList;
+  if(b.contains("layout-card") || b.contains("tags-collapsed")) return;
+  const boxes = [...document.querySelectorAll('tbody td[data-label="Tags"] > .tags')];
+  if(!boxes.length) return;
+  const slim = boxes[0].clientWidth < TAGS_SLIM_W;
+  for(const box of boxes){
+    box.classList.toggle("slim", slim);
+    for(const t of box.children){
+      t.classList.remove("tagcut"); t.style.maxWidth = "";
+      if(t.dataset.tag) t.removeAttribute("title");
+    }
+    const more = box.querySelector(".tagrest"); more.textContent = "+99"; more.classList.add("on");
+  }
+  const wide = t => Math.ceil(t.getBoundingClientRect().width);   // up, so a fraction can't wrap a line
+  const rows = boxes.map(box => {
+    const chips = [...box.children].filter(t => !t.classList.contains("tagrest"))
+      .map(t => ({t, w:wide(t), o:t.classList.contains("simtag") ? 0 : t.classList.contains("sel") ? 1 : 2}))
+      .sort((x, y) => x.o - y.o);
+    return {box, chips, W:Math.floor(box.getBoundingClientRect().width), more:wide(box.querySelector(".tagrest"))};
+  });
+  // How many chips fit when the last line keeps `reserve` free, and which must be shortened to do
+  // it: a chip too long for the last line takes what is left of the line before when that is a
+  // readable width, else the last line, rather than leaving a line to "+N" alone.
+  const fit = (chips, W, reserve) => {
+    let line = 1, x = 0, n = 0;
+    const cap = W - reserve, short = [];
+    for(const {w} of chips){
+      let end = x ? x + TAG_GAP + w : w;
+      if(end > (line === TAG_LINES ? cap : W)){
+        if(line === TAG_LINES) break;
+        const rest = W - x - TAG_GAP;
+        if(w > cap && rest >= TAG_MIN_W){ short.push([n, rest]); end = W; }
+        else {
+          line++; end = w;
+          if(line === TAG_LINES && end > cap){ short.push([n++, cap]); break; }
+        }
+      }
+      x = end; n++;
+    }
+    return {n, short};
+  };
+  for(const {box, chips, W, more} of rows){
+    const btn = box.querySelector(".tagrest"), open = box.classList.contains("open");
+    let f = fit(chips, W, 0);
+    if(f.n < chips.length) f = fit(chips, W, more + TAG_GAP);
+    const cut = chips.slice(f.n);
+    if(!open) for(const [i, px] of f.short){
+      chips[i].t.style.maxWidth = px + "px";
+      chips[i].t.title = chips[i].t.textContent;      // the full name, now that the chip shows part of it
+    }
+    cut.forEach(c => c.t.classList.add("tagcut"));
+    btn.classList.toggle("on", cut.length > 0);
+    btn.textContent = open ? "less" : `+${cut.length}`;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.title = open ? "Show fewer tags" : `More tags: ${cut.map(c => c.t.textContent).join(", ")}. Click to show them here.`;
+  }
 }
 
 // Show one more page. In GRID view the new slice is APPENDED; everywhere else this still falls
@@ -6185,6 +6297,7 @@ function sectionActiveCounts(){
       if(F.ea !== "any") n++; if(F.eula !== "any") n++; if(F.fse !== "any") n++; if(F.vrOnly !== "any") n++;
       if(F.demo !== "any") n++; if(F.iap !== "any") n++; if(F.online !== "any") n++;
       if(F.drm !== "any") n++; if(F.acct !== "any") n++; if(F.kac !== "any") n++;
+      if(F.xplat !== "any") n++; if(F.ws !== "any") n++; if(F.coop !== "any") n++;
       if(F.ai !== "any") n++; if(F.ctrl !== "any") n++; if(F.deck !== "any") n++; if(F.adultF !== ADULT_DEFAULT) n++;
       return n; })(),
   };
@@ -6223,6 +6336,9 @@ function markChangedControls(){
   { const F = state.flags;
     setGroup("[data-ai]",    F.ai !== "any");
     setGroup("[data-ctrl]",  F.ctrl !== "any");
+    setGroup("[data-coop]",  F.coop !== "any");
+    setGroup('[data-flag="xplat"]', F.xplat !== "any");
+    setGroup('[data-flag="ws"]',    F.ws    !== "any");
     setGroup("[data-deck]",  F.deck !== "any");
     setGroup("[data-adult]", F.adultF !== ADULT_DEFAULT);
     setGroup('[data-flag="ea"]',     F.ea     !== "any");
@@ -6305,6 +6421,10 @@ const FLAG_SUM = [
   {key:"eula",   title:"Custom EULA",                    opts:FLAG_TRI, text:{hide:"no custom EULA", only:"custom EULA"}},
   {key:"fse",    title:"Family-share block",             opts:FLAG_TRI, text:{hide:"no family-share block", only:"family-share block"}},
   {key:"vrOnly", title:"VR-only",                        opts:FLAG_TRI, text:{hide:"no VR-only", only:"VR-only"}},
+  {key:"coop",   title:"Co-op",              seg:"coop", opts:[["Any","any"],["Online","online"],["Same screen","couch"]],
+                 text:{online:"online co-op", couch:"same-screen co-op"}},
+  {key:"xplat",  title:"Cross-platform",                 opts:FLAG_TRI, text:{hide:"no cross-platform", only:"cross-platform"}},
+  {key:"ws",     title:"Steam Workshop",                 opts:FLAG_TRI, text:{hide:"no Workshop", only:"has Workshop"}},
   {key:"ctrl",   title:"Controller",         seg:"ctrl", opts:[["Any","any"],["Full","full"],["Partial+","partial"]],
                  text:{full:"full controller", partial:"controller partial+"}},
   {key:"deck",   title:"Steam Deck",         seg:"deck", opts:[["Any","any"],["Verified","verified"],["Playable+","playable"],["Unsupported","unsupported"]],
@@ -6704,11 +6824,23 @@ function renderPresets(){
   const active = activePresetId();     // "" = default view, null = the user's own filters
   if(!PRESETS){ host.hidden = true; host.innerHTML = ""; return; }
   host.hidden = false;
+  const was = host.querySelector('[aria-pressed="true"]')?.dataset.preset || "", left = host.scrollLeft;
   host.innerHTML = `<span class="presetbar-lbl">Start with</span>` + PRESETS.map(p =>
     `<button type="button" class="preset${p.tone === "niche" ? " niche" : ""}" data-preset="${esc(p.id)}"`
     + ` aria-pressed="${p.id === active}"`
     + ` title="${esc(p.label)} — ${esc(p.blurb)} Sets real filters; the chips below show exactly which ones, and you can edit or clear any of them.">`
     + `${esc(p.label)}</button>`).join("");
+  // On a phone the row scrolls sideways: stay where the reader left it, and bring a newly lit shelf in.
+  host.scrollLeft = left;
+  const lit = host.querySelector('[aria-pressed="true"]');
+  if(lit && lit.dataset.preset !== was)
+    host.scrollLeft = lit.offsetLeft - host.offsetLeft - (host.clientWidth - lit.offsetWidth) / 2;
+  syncPresetFade();
+}
+// Drop the right-hand fade once there is nothing further to swipe to.
+function syncPresetFade(){
+  const h = $("#presetBar");
+  if(h) h.classList.toggle("at-end", h.scrollLeft + h.clientWidth >= h.scrollWidth - 4);
 }
 function applyPreset(id){
   const p = (PRESETS || []).find(x => x.id === id); if(!p) return;
@@ -7029,11 +7161,12 @@ function syncFlagsUI(){
   const F = state.flags;
   const seg = (attr, val) => document.querySelectorAll(`[data-${attr}]`).forEach(o =>
     o.setAttribute("aria-pressed", o.dataset[attr] === val));
-  seg("ai", F.ai); seg("ctrl", F.ctrl); seg("deck", F.deck); seg("adult", F.adultF);
+  seg("ai", F.ai); seg("coop", F.coop); seg("ctrl", F.ctrl); seg("deck", F.deck); seg("adult", F.adultF);
   const tri = (key, val) => document.querySelectorAll(`[data-flag="${key}"]`).forEach(o =>
     o.setAttribute("aria-pressed", o.dataset.val === val));
   tri("ea", F.ea); tri("vrOnly", F.vrOnly); tri("fse", F.fse); tri("eula", F.eula); tri("demo", F.demo);
   tri("iap", F.iap); tri("online", F.online); tri("drm", F.drm); tri("acct", F.acct); tri("kac", F.kac);
+  tri("xplat", F.xplat); tri("ws", F.ws);
 }
 function setBasis(b){
   state.qBasis = b;
@@ -7111,12 +7244,13 @@ function syncURL(){
   { const F = state.flags;
     // Order matters to presets.py: a shelf's flags=/noflags= list must name its tokens in THIS
     // order, or the shelf's chip would stop reading as active the moment syncURL() rewrote it.
-    const TRI = [["ea","ea"], ["eula","eula"], ["fse","fse"], ["vrOnly","vr"], ["demo","demo"], ["iap","iap"], ["online","online"], ["drm","drm"], ["acct","acct"], ["kac","kac"]];
+    const TRI = [["ea","ea"], ["eula","eula"], ["fse","fse"], ["vrOnly","vr"], ["demo","demo"], ["iap","iap"], ["online","online"], ["drm","drm"], ["acct","acct"], ["kac","kac"], ["xplat","xplat"], ["ws","ws"]];
     const on  = TRI.filter(([k]) => F[k] === "only").map(([,tok]) => tok);
     const off = TRI.filter(([k]) => F[k] === "hide").map(([,tok]) => tok);
     if(on.length)  p.set("flags", on.join(","));
     if(off.length) p.set("noflags", off.join(","));
     if(F.ai !== "any")   p.set("ai", F.ai);
+    if(F.coop !== "any") p.set("coop", F.coop);
     if(F.ctrl !== "any") p.set("ctrl", F.ctrl);
     if(F.deck !== "any") p.set("deck", F.deck);
     if(F.adultF !== ADULT_DEFAULT) p.set("adult", F.adultF);   // `adult=any` opts back in
@@ -7196,12 +7330,13 @@ function loadFromURL(){
   setIf("wishonly", () => { state.wishOnly = true; });
   // PICS flags cluster restore.
   // Each list only sets the keys it names, so `flags` and `noflags` don't clobber each other.
-  { const TOK = { ea:"ea", eula:"eula", fse:"fse", vr:"vrOnly", demo:"demo", iap:"iap", online:"online", drm:"drm", acct:"acct", kac:"kac" };
+  { const TOK = { ea:"ea", eula:"eula", fse:"fse", vr:"vrOnly", demo:"demo", iap:"iap", online:"online", drm:"drm", acct:"acct", kac:"kac", xplat:"xplat", ws:"ws" };
     const readTri = (param, mode) => setIf(param, v => v.split(",").filter(Boolean)
       .forEach(tok => { if(TOK[tok]) state.flags[TOK[tok]] = mode; }));
     readTri("flags", "only");
     readTri("noflags", "hide"); }
   setIf("ai",    v => { if(["hide","only"].includes(v)) state.flags.ai = v; });
+  setIf("coop",  v => { if(["online","couch"].includes(v)) state.flags.coop = v; });
   setIf("ctrl",  v => { if(["full","partial"].includes(v)) state.flags.ctrl = v; });
   setIf("deck",  v => { if(["verified","playable","unsupported"].includes(v)) state.flags.deck = v; });
   setIf("adult", v => { if(["any","hide","only"].includes(v)) state.flags.adultF = v; });
@@ -7301,7 +7436,7 @@ function init(data){
     state.release=RELEASE_DEFAULT; state.preUpSort=null;
     state.minSale=null; state.minSaleForcedFull=false;
     state.tagMode="and"; state.wishOnly=false; state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; state.ratingSource="recent"; state.ptMetric="up"; state.qRangeTouched=false;
-    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", ai:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
+    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     ratingScheme = RATING_SCHEME_DEFAULT;
     loadFromURL();
     syncRelUI();     // loadFromURL only touches the buttons when the link carries rel=
@@ -7488,10 +7623,11 @@ function init(data){
       }));
   };
   segGroup("ai", "ai");
+  segGroup("coop", "coop");
   segGroup("ctrl", "ctrl");
   segGroup("deck", "deck");
   segGroup("adult", "adultF");
-  // Tri-state presence groups (data-flag/data-val="any"|"hide"|"only"): ea / vrOnly / fse / eula / demo / iap / online / drm / acct / kac.
+  // Tri-state presence groups (data-flag/data-val="any"|"hide"|"only"): ea / vrOnly / fse / eula / demo / iap / online / drm / acct / kac / xplat / ws.
   document.querySelectorAll("[data-flag]").forEach(b =>
     b.addEventListener("click", () => {
       const key = b.dataset.flag, val = b.dataset.val;
@@ -7546,6 +7682,7 @@ function init(data){
   }));
   // Preset shelves. Delegated, because renderPresets() replaces the row's innerHTML on every
   // render — per-button listeners would be thrown away with it.
+  $("#presetBar").addEventListener("scroll", syncPresetFade, {passive:true});
   $("#presetBar").addEventListener("click", e => {
     const b = e.target.closest("[data-preset]");
     if(b) applyPreset(b.dataset.preset);
@@ -7623,7 +7760,7 @@ function init(data){
     document.querySelectorAll("[data-ptmetric]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ptmetric==="up")); syncPtHeader();
     syncRevButtons();
     document.querySelectorAll("[data-upd]").forEach(o => o.setAttribute("aria-pressed", o.dataset.upd==="any"));
-    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", ai:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
+    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     syncFlagsUI();
     state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
     state.openCards.clear();                                    // nothing was flipped open at the start either
@@ -7655,6 +7792,7 @@ function init(data){
       const off = document.body.classList.toggle("tags-collapsed");
       try{ localStorage.setItem("qtpd.tagsCollapsed", off ? "1" : "0"); }catch(e){}
       sync();
+      fitTags();
     });
     syncTagsIndicator = sync;   // so the auto-collapse at <1366px keeps the ><//<> indicator honest
     sync();   // pre-paint restore already set the class; match the indicator to it
@@ -7740,8 +7878,9 @@ function init(data){
   let _gsortRAF = 0;
   window.addEventListener("resize", () => {
     cancelAnimationFrame(_gsortRAF);
-    _gsortRAF = requestAnimationFrame(layoutGridSort);
+    _gsortRAF = requestAnimationFrame(() => { layoutGridSort(); fitTags(); });
   });
+  if(document.fonts) document.fonts.ready.then(fitTags);   // the web font's chips are not the fallback's width
   document.body.addEventListener("click", e => {
     const h = e.target.closest("[data-hide]");
     if(h){ e.preventDefault(); e.stopPropagation(); hideGame(h.dataset.hide); return; }
@@ -7753,6 +7892,12 @@ function init(data){
     if(fixq){ e.preventDefault(); e.stopPropagation(); applyFixQ(fixq.dataset.fixq); return; }
     const more = e.target.closest("[data-more]");
     if(more){ e.preventDefault(); more.closest(".taggroup").classList.toggle("expanded"); return; }
+    const all = e.target.closest("[data-tagsopen]");
+    if(all){
+      const id = +all.dataset.tagsopen, open = all.parentElement.classList.toggle("open");
+      if(open) TAGS_OPEN.add(id); else TAGS_OPEN.delete(id);
+      fitTags(); return;
+    }
     const t = e.target.closest("[data-tag]");
     if(t) cycleTag(t.dataset.tag, +1);          // left-click: forward
   });
@@ -8319,6 +8464,12 @@ Promise.all([
       game.pics_eula    = !!p.eula;       // has custom EULA
       // In-app purchases: Valve's feature category 35, which the developer ticks themselves.
       game.pics_iap     = Array.isArray(p.cats) && p.cats.includes(35);
+      // Same list (lookups/categories.json): 38 Online Co-op, 39 Shared/Split Screen Co-op,
+      // 27 Cross-Platform Multiplayer, 30 Steam Workshop.
+      game.pics_coop_online = !!game.catSet && game.catSet.has(38);
+      game.pics_coop_couch  = !!game.catSet && game.catSet.has(39);
+      game.pics_xplat       = !!game.catSet && game.catSet.has(27);
+      game.pics_ws          = !!game.catSet && game.catSet.has(30);
       // Always online: the Steam Deck test's "requires internet for single-player" result
       // (pics_summarize.py -> deck.online_solo). Only Deck-TESTED games carry it (~36k), so its
       // absence means "no known requirement", never "plays offline" — the tooltip says so.

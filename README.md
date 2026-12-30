@@ -175,8 +175,9 @@ you've touched.
   sort** (▲ recommenders / ▼ non-recommenders — this only *selects* which median a click on the
   Playtime column will sort by; it doesn't reorder on its own).
 - **Flags** — Valve's own metadata, from the PICS layer: **Early Access · AI disclosure ·
-  Adult content · VR-only · Family-share block · Custom EULA**, each an Any / Exclude / Only
-  toggle, plus **Controller** (any / full / partial) and **Steam Deck** (any / verified /
+  Adult content · VR-only · Family-share block · Custom EULA · Cross-platform · Steam Workshop**,
+  each an Any / Exclude / Only toggle, plus **Co-op** (any / online / same screen), **Controller**
+  (any / full / partial) and **Steam Deck** (any / verified /
   playable+ / unsupported). **Adult content starts on Exclude** (the storefront's adult flag) —
   the landing view never opens on adult games; pick Any to include them.
 - **Tags** — click a tag to require it, again to exclude, again to clear (a visible
