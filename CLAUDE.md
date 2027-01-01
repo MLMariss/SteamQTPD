@@ -81,6 +81,9 @@ SteamQTPD. These facts extend the rules above; where they differ, these win.
   carry a `q=` for that reason. The same search exemption lifts the **default Min reviews floor**
   (100+) for a title search and for Find similar (`revFloorOn()`); Find similar does **not** lift
   `adult=hide` — its results are a broad list the user did not name.
+  **Clear all counts as asking** (owner, 2027-01-01): it turns off every filter, the adult one included,
+  and its tip says so (`clearAll()`). The landing view, the logo, *Recommended filters* and every shelf
+  keep `adult=hide`, and the *Features* ✕ never lifts it along with other filters (`resetFMenu()`).
   **The storefront's adult flag is the definition, and it is the only lock.** Shelves used to
   carry a second one — an `exc=` list naming every tag in `ADULT_TAGS` — because `isAdult()`
   treats the PICS flag as authoritative for any game PICS has covered, so for those games the
