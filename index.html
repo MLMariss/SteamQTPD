@@ -2055,26 +2055,6 @@
   .fb.fm-done:hover{border-color:var(--gold); color:var(--gold)}
   body:not(.fdesk) .fm-foot{display:none}
 
-  /* How many games the filters leave out, beside the count; opens the breakdown (openWhy). */
-  .hidpill{appearance:none; font-family:var(--mono); font-size:13px; line-height:1; padding:6px 10px; margin:-4px 0 -4px 4px;
-        border-radius:999px; border:1px solid var(--gold-deep); background:var(--gold-soft); color:var(--gold); cursor:pointer; white-space:nowrap}
-  .hidpill:hover{border-color:var(--gold)}
-  .filter-summary .hidpill{padding:5px 8px; margin:0 1px}
-  .hidpill:focus-visible{outline:2px solid var(--blue); outline-offset:1px}
-  .popover.whypop{max-width:none; width:min(500px, calc(100vw - 16px)); box-sizing:border-box; padding:16px 18px; max-height:calc(100vh - 16px);
-        overflow:auto; background:#1a2336; font-size:13.5px; line-height:1.45; color:var(--muted)}
-  .whypop .wy-t{font-size:15px; font-weight:600; color:var(--title)}
-  .whypop .wy-s{margin:3px 0 10px}
-  .whypop .wy-l{display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--line)}
-  .whypop .wy-l > span{min-width:0; overflow-wrap:anywhere}
-  .whypop .wy-l b{display:block; font-weight:600; color:var(--text)}
-  .whypop .wy-n{margin-left:auto; flex:none; font-family:var(--mono); color:var(--gold)}
-  .whypop .pop-opt{flex:none}
-  .whypop .wy-r{padding:8px 0; border-top:1px solid var(--line); font-size:12.5px}
-  .whypop .wy-f{display:flex; flex-wrap:wrap; gap:8px; padding-top:12px; border-top:1px solid var(--line)}
-  .whypop .wy-f [disabled]{opacity:.55; cursor:default}
-  @media (max-width:1535px){ body.fdesk .meta .meta-more{display:none} }       /* room for the pill beside the search box */
-
   /* ---- Review Digest (REVIEW_DIGEST_PLAN.md) -------------------------------------
      Pulls 500 real Steam reviews on demand and packages them, with the AI prompt
      attached, into one copy-paste block. Its own modal rather than .popover: that host
@@ -4162,15 +4142,12 @@ function cmpTitle(a, b, dir){
   return dir * TITLE_COLLATOR.compare(ak, bk);
 }
 
-function listedGames(){
-  const g = state.data.games.filter(passNonRange);
-  return !rangeActive() ? g : g.filter(x => {
+function visibleGames(){
+  let g = state.data.games.filter(passNonRange);
+  if(rangeActive()) g = g.filter(x => {
     const q = colValue(x);
     return q != null && q >= state.qMinVal && (state.qMaxUnbounded || q <= state.qMaxVal);
   });
-}
-function visibleGames(){
-  const g = listedGames();
   const k = state.sortKey, dir = state.sortDir;
   // The Reviews column (data-sort="rating_pct") sorts on whichever period #3 selects, using
   // the same resolver as the Min rating floor so a sorted list and a filtered one agree.
@@ -5574,7 +5551,7 @@ function computeFullCounts(){
   let n = 0;
   state.data.games.forEach(g => {
     if(r === "released" ? g.upcoming : (r === "upcoming" && !g.upcoming && !v1Soon(g))) return;
-    if(!g.unknown) n++;                // listed for a typed search only (passNonRange), so not "hidden" either
+    if(!g.unknown) n++;                // listed for a typed search only (passNonRange), so no filter is hiding it
     canonSet(g).forEach(t => counts[t] = (counts[t]||0)+1);
   });
   state.scopeCount = n;                // the meta line's "/ N games": the same catalogue
@@ -6903,7 +6880,7 @@ const FLAG_SUM = [
 // Each default is drawn only while it runs: a typed search lifts both (searching / adultMode), Find
 // similar and the Publisher filter lift the review floor alone, and the floor skips upcoming games.
 const DEFAULT_TIPS = {
-  rev:     "On by default: games with fewer than 100 reviews are hidden. A title search lifts it. Click to change.",
+  rev:     "On by default: games with fewer than 100 reviews are hidden, too few to say if a game is good. A title search lifts it. Click to change.",
   adult:   "On by default: games the Steam store flags as adult are hidden. A title search lifts it. Click to change.",
 };
 let _on = {}, _reset = "";       // what renderSummary() found on, per menu · what the reset button does now
@@ -6917,13 +6894,13 @@ function renderSummary(){
   const parts = [];
   let changed = 0, hiding = 0;                             // moved off the page's defaults · on, and not the adult default
   const on = {};                                           // every chip, per menu of the desktop filter row (renderFilterRow)
-  const note = (key, text, lit) => { const m = menuOf(key); if(m) (on[m] = on[m] || []).push({key, text, lit}); };
+  const note = (key, text, lit, def = "") => { const m = menuOf(key); if(m) (on[m] = on[m] || []).push({key, text, lit, def}); };
   // `short`: how the filter row says it, where the button already names the subject.
   // `o.def`: a default, with its tip. `o.lit` false: it hides no games.
   const chip = (key, text, short, {lit = true, def = ""} = {}) => {
     if(!def) changed++;
     if(lit && !(def && key === "flag_adultF")) hiding++;
-    note(key, short || text, lit);
+    note(key, short || text, lit, def);
     return `<button class="sumf${lit ? "" : " plain"}" data-sumf="${key}"${def ? ` title="${esc(def)}"` : ""}>${esc(text)}</button>`;
   };
   const range = (lo, hi, u = "", a = "") => lo == null ? `≤ ${u}${hi}${a}` : hi == null ? `≥ ${u}${lo}${a}` : `${u}${lo}–${u}${hi}${a}`;
@@ -6952,7 +6929,7 @@ function renderSummary(){
   { const rm = releaseMode(), wait = rm === "released" ? "" : UP_STATUS === "loading" ? " (loading…)" : UP_STATUS === "error" ? " (unavailable)" : "";
     const t = {released:"Released", upcoming:"Upcoming", all:"Released + upcoming"}[rm];
     if(state.release !== RELEASE_DEFAULT || rm === "released")
-      parts.push(chip("release", t.toLowerCase() + " games" + wait, t, {lit:false, def: state.release === RELEASE_DEFAULT ? "The list of games that are out. Click for upcoming ones." : ""}));
+      parts.push(chip("release", t.toLowerCase() + wait, t, {lit:false, def: state.release === RELEASE_DEFAULT ? "The list of games that are out. Click for upcoming ones." : ""}));
     else note("release", t, false); }
   if(state.wishOnly) parts.push(chip("wishonly", "wishlist only", "only"));
   // Flags: one chip per flag moved off its default. They had none, which was harmless while only
@@ -6988,7 +6965,7 @@ function renderSummary(){
   // filters the page opens with. The adult default is not counted: Clear all leaves it on.
   _on = on; _reset = hiding || nTags ? "clear" : changed ? "home" : "";
   const resetBtn = _reset ? `<button class="sumreset${_reset === "home" ? " home" : ""}" data-reset="1" title="${esc(RESET_TEXT[_reset][1])}">${RESET_TEXT[_reset][0]}</button>` : "";
-  host.innerHTML = resetBtn + `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games</span>${hidPill()} <span class="sumlbl">· sorted by</span> ${sortChip}`;
+  host.innerHTML = resetBtn + `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games</span> <span class="sumlbl">· sorted by</span> ${sortChip}`;
   renderFilterRow(simLbl + tagsFrag + modeChip, `${sortName} ${state.sortDir < 0 ? "↓" : "↑"}`, count);
   applyLingerOpacities();
   // #6 — Random only makes sense once the user has narrowed to a list; hide it otherwise.
@@ -7049,7 +7026,7 @@ function closeFMenu(){
   btn.parentElement.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
   btn.title = btn.dataset.tip;
 }
-// A gold button's ✕: that menu's filters off. State only, so openWhy can also ask "what if".
+// A gold button's ✕: that menu's filters off.
 const MENU_RESET = {
   price(){ state.minPrice = state.maxPrice = null; state.priceClass = new Set(["full","sale","free"]); state.minSale = null;
            state.minSaleForcedFull = false; state.qBasis = "after"; state.flags.low = "any"; state.qRangeTouched = false; },
@@ -7097,75 +7074,6 @@ function clearAll(){
 }
 function afterReset(){ setCo(state.co); hideCoSug(); syncFilterUI(); update(); }
 
-// ── "115,466 hidden": how many games the filters leave out, and which filter leaves out how many ──
-// Not for a typed search: that asked for particular games, so the rest are not missing.
-function hiddenCount(){
-  if(qNamed() || state._totalFiltered == null || (UP_STATUS === "loading" && releaseMode() !== "released")) return 0;
-  return Math.max(0, state.scopeCount - state._totalFiltered);
-}
-const hidPill = () => hiddenCount()
-  ? `<button type="button" class="hidpill" data-why="1" title="Hidden games — see which filter leaves out how many, and show them.">${fmtN(hiddenCount())} hidden ▾</button>` : "";
-// How many games would be listed after `off`. Asks the real filters, on copies of the state they read.
-function countAfter(off){
-  const KEYS = ["co","tagsInc","tagsExc","tagMode","similarTo","similarTags","priceClass","qBasis","minScore","revBands","minPrice","maxPrice",
-    "trendSet","updatedWithin","releasedWithin","minHours","maxHours","minSale","minSaleForcedFull","wishOnly","ratingSource","qRangeTouched",
-    "qMinVal","qMaxUnbounded","flags","hidden"];
-  const was = KEYS.map(k => state[k]);
-  KEYS.forEach((k, i) => { const v = was[i]; state[k] = v instanceof Set ? new Set(v) : k === "flags" ? {...v} : v; });
-  try{ off(); return listedGames().length; }
-  finally{ KEYS.forEach((k, i) => { state[k] = was[i]; }); }
-}
-const WHY_NAMES = {price:"Price", length:"Length", rating:"Rating", reviews:"Reviews", dates:"Dates", features:"Features", wishlist:"Wishlist", co:"Publisher", tags:"Tags"};
-// One line per filter that is on: its name, what it says, and what turning it off does.
-function whyLines(){
-  const lines = [];
-  for(const m in WHY_NAMES){
-    const lit = (_on[m] || []).filter(v => v.lit && v.key !== "flag_adultF");
-    if(!lit.length) continue;
-    const few = m === "reviews" && sameSet(state.revBands, REV_DEFAULT);
-    lines.push({name: few ? "Fewer than 100 reviews" : WHY_NAMES[m], off: MENU_RESET[m],
-      sub: few ? "too few to say if a game is good"
-        : m === "tags" ? [...[...state.tagsInc].map(t => "✓ " + tagLabel(t)), ...[...state.tagsExc].map(t => "✕ " + tagLabel(t))].join(", ")
-        : lit.map(v => v.text).join(" · ")});
-  }
-  if(adultMode() !== "any") lines.push(adultMode() === "only"
-    ? {name:"Games that are not adult", sub:"you picked adult games only", off:adultOff}
-    : {name:"Adult content", sub:"as flagged by the Steam store", off:adultOff});
-  if(state.hidden.size) lines.push({name:"Games you hid", sub:"with the ✕ beside them", off: () => state.hidden.clear()});
-  return lines;
-}
-function openWhy(anchor){
-  const pop = $("#popover");
-  let lines = [];
-  const paint = () => {
-    const now = state._totalFiltered, all = hiddenCount();
-    lines = whyLines().map(l => ({...l, n: countAfter(l.off) - now}));
-    const rest = all - lines.reduce((n, l) => n + l.n, 0);
-    pop.innerHTML = `<div class="wy-t">${all ? `Why ${fmtN(all)} games are hidden` : "No games are hidden"}</div>`
-      + (_reset !== "home" && revNarrows() && sameSet(state.revBands, REV_DEFAULT) ? `<div class="wy-s">The list opens on games with enough reviews to trust the ranking. Turn off whatever you don't want.</div>` : `<div class="wy-s"></div>`)
-      + lines.map((l, i) => `<div class="wy-l"><span><b>${esc(l.name)}</b>${esc(l.sub)}</span><span class="wy-n">+${fmtN(Math.max(0, l.n))}</span><button type="button" class="pop-opt" data-off="${i}">Show them</button></div>`).join("")
-      + (rest > 0 && lines.length > 1 ? `<div class="wy-r">${fmtN(rest)} more are left out by two or more of these at once.</div>` : "")
-      + (releaseMode() === "released" ? `<div class="wy-l"><span><b>Not released yet</b>a list of their own: no price or reviews yet</span><button type="button" class="pop-opt" style="margin-left:auto" data-up="1">Go to Upcoming</button></div>` : "")
-      + `<div class="wy-f">${_reset === "clear" ? `<button type="button" class="pop-opt" data-reset="1">Clear all</button>` : ""}`
-      + `<button type="button" class="pop-opt" data-home="1"${atHome() ? " disabled" : ""}>${atHome() ? "✓ " : ""}Recommended filters</button></div>`;
-  };
-  paint();
-  pop.classList.add("whypop");
-  pop.onclick = e => {
-    const b = e.target.closest("button"); if(!b) return;
-    if(b.dataset.up){ closePopover(); setRelease("upcoming"); return; }
-    if(b.dataset.home) resetAll();
-    else if(b.dataset.reset) clearAll();
-    else { lines[+b.dataset.off].off(); afterReset(); }
-    paint();                                               // stays open: the numbers show what that did
-    const f = pop.querySelector("button"); if(f) f.focus({preventScroll:true});
-  };
-  showPopover(anchor);
-}
-// Exactly the filters the page opens with.
-const atHome = () => state.release === RELEASE_DEFAULT && sameSet(state.revBands, REV_DEFAULT) && state.flags.adultF === ADULT_DEFAULT
-  && !state.q && !state.hidden.size && !Object.values(_on).flat().some(v => v.key !== "release" && v.key !== "rev" && v.key !== "flag_adultF");
-
 // A button names its filters, the ones hiding games first; with more than two it names one and counts
 // the rest.
 function renderFilterRow(tagsHTML, sort, count){
@@ -7173,6 +7081,9 @@ function renderFilterRow(tagsHTML, sort, count){
     const m = el.dataset.fm, list = menuParts(m).flatMap(k => _on[k] || []).sort((a, b) => b.lit - a.lit);
     el._on = m === "all" ? [] : list.map(v => v.text);
     el.classList.toggle("on", m !== "all" && list.some(v => v.lit));
+    // The tip says why a filter nobody touched is on. An open menu's button keeps it in data-tip (openFMenu).
+    const b = el.querySelector(".fb"), why = list.find(v => v.lit && v.def), tip = (b.dataset.base = b.dataset.base || b.title) + (why ? " " + why.def : "");
+    if(m === _fmenu) b.dataset.tip = tip; else b.title = tip;
   });
   const fx = document.querySelector('.fbg[data-fm="features"] > .fb-x');
   fx.title = adultAlone() ? "Turn off — show adult games too" : "Turn off — no Features filter, except the adult one";
@@ -7228,11 +7139,10 @@ function wireFilterRow(){
   });
   for(const id of ["#rowReset", "#allReset"]) $(id).addEventListener("click", () => $("#clear").click());
   $("#allDone").addEventListener("click", () => { closeFMenu(); fmBtn("all").focus({preventScroll:true}); });
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-why]"); if(b) openWhy(b); });
   // A click anywhere else closes the menu. Capture phase: a tag chip is redrawn by its own click, and
   // by the time that reached the document it would no longer be inside the menu.
   document.addEventListener("click", e => {
-    if(_fmenu && e.target instanceof Element && !e.target.closest("#barFilters, .fbg, #rowTags, #rowReset, #popHost, #toastHost, [data-why]")) closeFMenu();
+    if(_fmenu && e.target instanceof Element && !e.target.closest("#barFilters, .fbg, #rowTags, #rowReset, #popHost, #toastHost")) closeFMenu();
   }, true);
   // Esc closes the menu, after whatever is open inside it: the year grid, the publisher list (which
   // prevents the default), a tag search (which stops the event).
@@ -7259,7 +7169,7 @@ function showPopover(anchor){
   });
 }
 function closePopover(){
-  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop", "whypop"); p.removeAttribute("aria-label");
+  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop"); p.removeAttribute("aria-label");
   const rb = document.getElementById("relYearsBtn"); if(rb) rb.setAttribute("aria-expanded", "false");
 }
 
@@ -7504,7 +7414,7 @@ function renderMeta(){
   const total = (state._totalFiltered != null) ? state._totalFiltered : $("#rows").children.length;
   const badge = d.sample ? '<span class="preview-badge">preview data</span>' : '';
   const hid = state.hidden.size
-    ? ` · <button id="unhide" class="unhide-link" title="Show the games you've hidden this session">${state.hidden.size} you hid ✕</button>`
+    ? ` · <button id="unhide" class="unhide-link" title="Show the games you've hidden this session">${state.hidden.size} hidden ✕</button>`
     : '';
   // Four separate facts used to sit in this strip as one unlabelled mono line with no explanation
   // anywhere: what the two numbers count, what the timestamp is the age OF (the scrape, not the
@@ -7520,7 +7430,7 @@ function renderMeta(){
   const counts = d.sample ? `<span title="${esc(countTip)}">${countText}</span>`
                           : `<a class="meta-count" href="stats.html" title="${esc(countTip)}">${countText}</a>`;
   const when   = d.sample ? '' : `<a class="meta-age" href="monitor.html" title="${esc(ageTip)}">${relTime(d.generated_at)}</a> · `;
-  $("#meta").innerHTML = `${counts}${hidPill()}<span class="meta-more"> · ${when}<span title="${esc(curTip)}">USD</span></span>${badge}${hid}`;
+  $("#meta").innerHTML = `${counts} · ${when}<span title="${esc(curTip)}">USD</span>${badge}${hid}`;
   const ub = $("#unhide"); if(ub) ub.addEventListener("click", unhideAll);
   renderPresets();          // preset shelves: show on the landing view / an applied shelf
   renderSummary();          // L2: keep the collapsed-bar summary sentence current
@@ -8836,10 +8746,9 @@ function init(data){
   // year grid's button gets focus back, so a keyboard user lands where they opened it from.
   document.addEventListener("keydown", e => {
     if(e.key !== "Escape" || !$("#popHost").classList.contains("on")) return;
-    const fromRel = $("#popover").classList.contains("relpop"), fromChart = $("#popover").classList.contains("ppop"), fromWhy = $("#popover").classList.contains("whypop");
+    const fromRel = $("#popover").classList.contains("relpop"), fromChart = $("#popover").classList.contains("ppop");
     closePopover(); e.preventDefault();
     if(fromChart){ const b = document.querySelector(`[data-ph="${PH_OPEN}"]`); if(b && b.offsetParent) b.focus(); }
-    if(fromWhy){ const b = [...document.querySelectorAll("[data-why]")].find(x => x.offsetParent); if(b) b.focus(); }
     if(fromRel){ const rb = document.getElementById("relYearsBtn"); if(rb && rb.offsetParent) rb.focus(); }
   });
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePopover(); });

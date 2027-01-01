@@ -2935,21 +2935,20 @@ filters* are gone. The header is 129px and never pushes the list down.
   headers and the grid's own line sort), under 1880px Wishlist and Publisher share *More*. Every shelf
   fits from 1280px up; a long list of hand-picked filters can still wrap it.
 
-**What is hidden, and why (Jan 2027).** The page opens on two filters, 100+ reviews and no adult games,
-which leave out 79% of the catalogue; the review floor alone accounts for 98% of that. Nothing said so.
-- **The count** reads *30,915 of 146,317 games*, with a *115,402 hidden* button (`hidPill()`, also on the
-  phone's line). `openWhy()` gives each filter a line: how many games come back if it alone is turned off
-  (`countAfter()` runs the real filters on a copy of the state), and how many two or more leave out
-  together, so the numbers add up. Not shown for a typed search, which asked for particular games. Games
-  of unknown status are left out of the total, being listed by search only.
+**The two filters the page opens with (Jan 2027).** 100+ reviews and no adult games leave out 79% of the
+catalogue, and nothing on the page looked switched on. Now they are gold with a ✕ like any other filter,
+each button's tip says why it is on (`DEFAULT_TIPS`), and the count reads *30,915 of 146,317 games*. Games
+of unknown status are left out of that total: no filter hides them, they are listed by search only. A
+button that counted the hidden games filter by filter was built and dropped the same day: with the
+filters lit it told people what they could already see.
 - **Clear all** (`clearAll()`) turns off every filter and the search. **It never turns off the adult
-  filter**: that goes only by its own ✕, its line in the breakdown, or its control (CLAUDE.md). The
-  *Features* ✕ clears the other features first and reaches the adult filter only when it is alone.
-  The list (Released / Upcoming) and the sort stay.
-- **Recommended filters** (`resetAll()`) is the way back: the logo, a line in the breakdown, and the
-  Clear all button itself once there is nothing left to clear.
-- Released is a list, not a filter: 67k upcoming games have no price, reviews or QTPD, and fetching
-  them costs ~12 MB. The breakdown links to them.
+  filter**: that goes only by its own ✕ or its control (CLAUDE.md). The *Features* ✕ clears the other
+  features first and reaches the adult filter only when it is alone. The list (Released / Upcoming) and
+  the sort stay.
+- **Recommended filters** (`resetAll()`) is the way back: the logo, and the Clear all button itself once
+  there is nothing left to clear.
+- Released is a list, not a filter, so its button is never gold: 67k upcoming games have no price,
+  reviews or QTPD, and fetching them costs ~12 MB.
 
 **Filters & controls.** All of it lives in **four collapsible accordion sections** whose
 open/closed state persists in `localStorage["qtpd.sections"]` (§3.4 L1). Defaults per group are
@@ -3049,10 +3048,10 @@ filter is active), **`CSV`** (column-picker export of the whole filtered set) an
 **The landing view's defaults are on the summary line (2026-11-09, owner).** Min reviews 100+ and
 Adult content *Exclude* each get a chip while they are at their default (`reviews 100+`, `no adult`), so
 the line answers "why is this not every game" and each is one click from its popover. They were muted
-until Jan 2027 and are gold now (*What is hidden, and why*). A default's chip is drawn only while it is
+until Jan 2027 and are gold now (*The two filters the page opens with*). A default's chip is drawn only while it is
 narrowing the list: a typed title search lifts both (`searching()` / `adultMode()`), Find similar and
 the Publisher filter lift the review floor only, and the floor skips upcoming games (`revNarrows()`). A
-grey chip names the list: *released games*, *upcoming games* or *released + upcoming*. **Lucky** still
+grey chip names the list: *released*, *upcoming* or *released + upcoming*. **Lucky** still
 keys off changed filters only.
 
 The **QTPD logo goes home**: the recommended filters, no search, sorted by QTPD, top of the list.
@@ -4070,12 +4069,12 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
-- **The page says what it hides (1 Jan 2027).** The landing view showed 30,915 of 146,381 games with
-  nothing that looked switched on. Its two default filters are now gold like any other, with a ✕; a
-  *115,402 hidden* button beside the count says which filter leaves out how many and can show them;
-  *Reset* became *Clear all*, which never reveals adult games; the logo and *Recommended filters* go
-  back. *All filters* is a wide panel over the list instead of a column that squeezed it, so the bar
-  stays put and it works from 1280px. §11 *The filter row*, *What is hidden, and why*.
+- **The page shows the filters it opens with (1 Jan 2027).** The landing view listed 30,915 of 146,381
+  games with nothing that looked switched on. Its two default filters are now gold like any other, with
+  a ✕, and their tips say why they are on. *Reset* became *Clear all*, which never reveals adult games;
+  the logo and *Recommended filters* go back. *All filters* is a wide panel over the list instead of a
+  column that squeezed it, so the bar stays put and it works from 1280px. §11 *The filter row*, *The two
+  filters the page opens with*.
 
 - **Desktop filters take one line (1 Jan 2027).** The owner's screenshot showed the open panel filling
   a 2K screen. The filters are now a row of buttons, each opening a menu over the list, or a column

@@ -1,5 +1,5 @@
-// test_filter_row.mjs — the desktop filter row, its menus, the All filters panel, what is hidden and
-// why, and the one-line shelves
+// test_filter_row.mjs — the desktop filter row, its menus, the All filters panel, the two
+// filters the page opens with, and the one-line shelves
 // (ARCHITECTURE.md §11, "The filter row").
 //
 // Same setup as test_filters.mjs: the REAL index.html in Chromium with every JSON layer absent, then
@@ -127,41 +127,28 @@ await p.evaluate(() => { state.qRangeTouched = true; state.qMinVal = 0.01; setBa
 await p.click("#rowReset"); await wait(p);
 check(await p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg.on")].map(g => g.dataset.fm).join() === "features" && !state.qRangeTouched && state.qBasis === "after"), "Clear all leaves the adult filter alone on, the QTPD range and price basis off");
 
-console.log("\n== what is hidden, and why ==");
-const pill = () => p.evaluate(() => document.querySelector("#meta .hidpill")?.textContent || "");
+console.log("\n== the two filters the page opens with: Clear all, Recommended, the logo ==");
 const meta = () => p.evaluate(() => document.querySelector("#meta").firstElementChild.textContent);
 const reset = () => p.evaluate(() => document.querySelector("#rowReset").hidden ? "" : document.querySelector("#rowReset").textContent);
-const why = () => p.evaluate(() => [...document.querySelectorAll(".whypop .wy-l")].filter(l => l.querySelector("[data-off]")).map(l => l.querySelector("b").textContent + " " + l.querySelector(".wy-n").textContent));
 await p.evaluate(() => {               // 200 games: 120 with few reviews, 30 adult, 20 of them both
   state.data.games.forEach((g, i) => { g.review_count = i < 120 ? 50 : 5000; g.store_adult = i >= 100 && i < 130; });
   resetAll();
 });
 await wait(p);
-same([await meta(), await pill(), await reset()], ["70 of 200 games", "130 hidden ▾", "Clear all"], "the count says how many are hidden");
-await p.click("#meta .hidpill"); await wait(p);
-same(await why(), ["Fewer than 100 reviews +100", "Adult content +10"], "each filter says how many games it alone leaves out");
-check(await p.evaluate(() => document.querySelector(".wy-r").textContent.startsWith("20 more")), "...and the overlap is named, so the numbers add up");
-await p.click(".whypop [data-reset]"); await wait(p);
-same([await meta(), await pill(), await why()], ["170 of 200 games", "30 hidden ▾", ["Adult content +30"]], "Clear all shows everything but adult games");
-check(await p.evaluate(() => state.flags.adultF === "hide" && !visibleGames().some(isAdult)), "...which stay hidden");
-await p.click(".whypop [data-home]"); await wait(p);
-same([await meta(), new URL(p.url()).search], ["70 of 200 games", ""], "Recommended filters brings the first view back");
-await p.click('.whypop [data-off="0"]'); await wait(p);
-same(await meta(), "170 of 200 games", "a line's button turns off that filter alone");
-await p.keyboard.press("Escape"); await wait(p);
-check(await p.evaluate(() => !document.querySelector("#popHost.on") && !!document.activeElement.closest(".hidpill")), "Esc closes it, focus back on the count");
-same(await reset(), "Recommended filters", "with nothing left to clear, the button offers the recommended filters");
+same([await meta(), await reset()], ["70 of 200 games", "Clear all"], "the count shows that games are left out");
+const tip = m => p.evaluate(m => document.querySelector(`.fbg[data-fm="${m}"] > .fb`).title, m);
+check(/fewer than 100 reviews are hidden/.test(await tip("reviews")) && /flags as adult are hidden/.test(await tip("features")) && !/default/.test(await tip("price")), "a default's button says why it is on");
 await p.click("#rowReset"); await wait(p);
-same([await meta(), await reset()], ["70 of 200 games", "Clear all"], "...and they are one click away");
+same([await meta(), await reset()], ["170 of 200 games", "Recommended filters"], "Clear all shows everything but adult games, and becomes the way back");
+check(await p.evaluate(() => state.flags.adultF === "hide" && !visibleGames().some(isAdult)), "...which stay hidden");
+check(!/On by default/.test(await tip("reviews")), "a filter that is off no longer explains itself");
+await p.click("#rowReset"); await wait(p);
+same([await meta(), await reset(), new URL(p.url()).search], ["70 of 200 games", "Clear all", ""], "Recommended filters brings the first view back");
 await p.evaluate(() => { state.flags.adultF = "only"; update(); }); await p.click("#rowReset"); await wait(p);
 check(await p.evaluate(() => state.flags.adultF === "hide"), "clearing 'adult only' goes back to hidden");
-await p.evaluate(() => { state.minPrice = 20; state.tagsInc.add("war"); state.q = ""; update(); });
-const sum = await p.evaluate(() => { const was = JSON.stringify([state.minPrice, [...state.tagsInc], state.flags]); const n = whyLines().map(l => countAfter(l.off)); return { n: n.every(x => x > state._totalFiltered), kept: was === JSON.stringify([state.minPrice, [...state.tagsInc], state.flags]) }; });
-check(sum.n && sum.kept, "counting what a filter hides changes none of them");
-await p.fill("#q", "Game 150"); await wait(p, 300);
-check(await pill() === "", "a typed search asked for particular games: nothing is called hidden");
-await p.evaluate(() => { state.data.games.forEach(g => { g.review_count = 5000; g.store_adult = false; }); document.querySelector("#logoToggle").click(); }); await wait(p, 200);
-same([await p.evaluate(() => [state.q, state.minPrice, state.tagsInc.size]), new URL(p.url()).search], [["", null, 0], ""], "the logo goes home");
+await p.evaluate(() => { state.minPrice = 20; state.tagsInc.add("war"); state.q = "game"; update(); document.querySelector("#logoToggle").click(); }); await wait(p, 200);
+same([await p.evaluate(() => [state.q, state.minPrice, state.tagsInc.size]), new URL(p.url()).search, await meta()], [["", null, 0], "", "70 of 200 games"], "the logo goes home");
+await p.evaluate(() => { state.data.games.forEach(g => { g.review_count = 5000; g.store_adult = false; }); resetAll(); }); await wait(p);
 
 console.log("\n== a shelf's filters stay on that one line ==");
 for (const w of [1280, 1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 1999, 2000, 2048]) {

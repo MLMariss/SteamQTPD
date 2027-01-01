@@ -210,8 +210,7 @@ On a desktop the filters are a row of buttons under the search box, each opening
 the list. A filter that is hiding games is gold, names its value and carries a ✕. **All filters** opens
 every one of them in a wide panel over the list. Under 1280px *Show filters* opens them as a panel.
 
-The page opens with two filters on: 100 reviews or more, and no adult games. The **hidden** button beside
-the game count says how many games each filter leaves out and can show them. **Clear all** turns every
+The page opens with two filters on: 100 reviews or more, and no adult games. **Clear all** turns every
 filter off except the adult one, which has its own ✕; the logo or **Recommended filters** brings the
 first view back.
 
