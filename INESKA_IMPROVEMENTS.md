@@ -1341,8 +1341,8 @@ content, so on windows up to ~1450px the review counts, the Weighted score, the 
 half the headers were cut off. The ceilings took the spare width before Game could grow, so Game
 sat at 268px up to ~1700px and one title in six was shortened.
 
-**Where.** `index.html` — the `--w-*` widths and `--grid-cols` (L610–L650), `.thumb` (L768),
-`agoStr()` (L3688), the table row in `render()` (L4365).
+**Where.** `index.html` — the `--w-*` widths and `--grid-cols` (L610–L649), `.thumb` (L768),
+`agoStr()` (L3697), the table row in `render()` (L4374).
 
 **Fix.** `[Done]`
 
@@ -1372,7 +1372,7 @@ took the space from the art and the titles instead.
 opened it all the same: a 1272px table in a 1227px card, with QTPD over the edge and the whole
 page scrolling sideways.
 
-**Where.** `index.html` — the `max-width:1365px` template (L642), the toggle's tip (L8044).
+**Where.** `index.html` — the `max-width:1365px` template (L642), the toggle's tip (L8062).
 
 **Fix.** `[Done]` On those windows Trend makes room while Tags is open, and comes back when it is
 hidden; the button's tip says so. Trend is the difference of the two scores right beside it, so
@@ -1390,7 +1390,7 @@ Tags at all.
 **Problem.** `><` folds the column and `<>` unfolds it. Neither reads as a control, and nothing on
 the folded strip said that it was the Tags column.
 
-**Where.** `index.html` — `#tagsTh` (L2738), `.tagstoggle` (L678), its `sync()` (L8044).
+**Where.** `index.html` — `#tagsTh` (L2747), `.tagstoggle` (L678), its `sync()` (L8062).
 
 **Fix.** `[Done]` The button says what it does: "hide" beside the open column, "Tags" on the folded
 strip. The gold fill and the two vertical rules that had to point the strip out are gone.
@@ -1407,7 +1407,7 @@ Rejected: `«`, `−` and `✕`, which need explaining too.
 **Problem.** The header was "Playtime · ▲/▼" in a column narrower than its text at every window
 width. Right-aligned, it lost its first half, and the separator was left with nothing to separate.
 
-**Where.** `index.html` — the Playtime header (L2739), `updCad()` (L3709).
+**Where.** `index.html` — the Playtime header (L2748), `updCad()` (L3718).
 
 **Fix.** `[Done]` "Playtime". Every row shows ▲ and ▼ already; which of the two the column sorts by
 is chosen, and shown, in the filter panel. The same unexplained dot in Updated's "12 · 90d" became
@@ -1443,7 +1443,7 @@ which turned them ragged and hard to compare.
 buttons are on the first row. At 1280px they wrapped onto a second row, at the left, 810px from
 the menu. At 1366px the second row came and went with the length of the game count.
 
-**Where.** `index.html` — `.help-pop, .stats-pop` (L297), `--at` (L2202), the two-line tagline
+**Where.** `index.html` — `.help-pop, .stats-pop` (L297), `--at` (L2211), the two-line tagline
 (L149).
 
 **Fix.** `[Done]` Both halves. Each menu opens under the button that was pressed, at any width, and
@@ -1480,7 +1480,7 @@ row; solid white, the loudest thing on the page.
 the notches between it and the list, and the filter line's top border ran straight across the
 rounded top.
 
-**Where.** `index.html` — `body.narrow.nav-scrolled .barwrap` (L1875).
+**Where.** `index.html` — `.nav-scrolled … .barwrap` (L1884).
 
 **Fix.** `[Done]` with item 46. Stuck, the bar has square corners and starts at the very top of the
 screen, which also makes it 12px shorter.
@@ -1498,10 +1498,12 @@ Grid. There the tag groups kept the desktop's 120px label column: Genre's short 
 it, every other group's wrapped underneath. For the same reason the wishlist's Import button ran
 up to 47px past the panel's edge, and the price arrows stayed at the desktop's 22×17px.
 
-**Where.** `index.html` — the `body.narrow` filter-panel rules (L1826–L1854).
+**Where.** `index.html` — "The filter panel on a phone", `max-width:720px` (L1822–L1847).
 
-**Fix.** `[Done]` The phone layout applies in both views. Each group's name sits on its own line, at
-the left, above its tags; Import is inside the panel; the arrows are 30×23px.
+**Fix.** `[Done]` The phone layout applies in both views, on windows up to 720px. Each group's name
+sits on its own line, at the left, above its tags; Import and the longest tags are inside the panel;
+the arrows are 30×23px. Wider windows keep the desktop arrangement, which is a third shorter: in a
+1028px window Card view's panel goes from 795px to Grid's 647px.
 
 Considered, not built: one count per tag on phones instead of "13285 / 58643". It would make the
 list ~40% shorter, but phones would lose the whole-catalogue number.
@@ -1530,7 +1532,7 @@ games in place the browser moved the page up by as much, which put it back above
 returned, and so on: an endless loop between 110 and 130px of scroll, and a snap back to the top
 from anywhere between 25 and 105px.
 
-**Where.** `index.html` — `body.narrow .topbar` (L1873), `syncNavH()` (L5096).
+**Where.** `index.html` — `body.narrow .topbar` (L1882), `syncNavH()` (L5106).
 
 **Fix.** `[Done]` The bar never changes size. It sticks at minus the height of its first row, so
 that row scrolls off with the page and the rest stays. The second scroll item 25 needed is gone
@@ -1545,7 +1547,7 @@ made the page jump 106px at once.
 
 **Problem.** The ⤢ character came out as a thin hairline, a third of its gold disc wide.
 
-**Where.** `index.html` — `.gexp` (L1699), `gridCardHTML()` (L6418).
+**Where.** `index.html` — `.gexp` (L1699), `gridCardHTML()` (L6428).
 
 **Fix.** `[Done]` The same two arrows, drawn bolder in the same disc. Rejected: four corners, which
 promise full screen; the button opens the player at the top of the list.
@@ -1562,8 +1564,8 @@ own partial list of controls. After a shelf the search box, the price and hours 
 basis and Playtime sort went on showing what had been set before, although none of it applied any
 more: 10 of 101 controls.
 
-**Where.** `index.html` — `syncFilterUI()` (L7629), called from the `popstate` handler (L7703) and
-`resetAll()` (L8013).
+**Where.** `index.html` — `syncFilterUI()` (L7639), called from the `popstate` handler (L7721) and
+`resetAll()` (L8031).
 
 **Fix.** `[Done]` One function draws every control from the filters that are really on, and all four
 use it. Checked against a page opened fresh at the same address: no control differs.
@@ -1578,12 +1580,14 @@ Found while reproducing item 46.
 position and the panel opened in the page's own flow, above the screen. What the reader saw: the
 header vanished and no filters appeared.
 
-**Where.** `index.html` — `setFiltersCompact()` (L7649), `body.narrow .bar-filters` (L1881),
-`openWishLink` (L2215).
+**Where.** `index.html` — `setFiltersCompact()` (L7660), `.nav-docked .bar-filters` (L1890),
+`openWishLink` (L2224).
 
-**Fix.** `[Done]` The panel opens inside the stuck bar, fills the screen and scrolls there, as it
-already did on desktop. The list behind it never moves, so closing the panel returns to the same
-game. Links to `#wishBox` and the chips of the Showing line open it the same way.
+**Fix.** `[Done]` Tapped while the bar is stuck, the button opens the panel inside the bar, where it
+fills the screen and scrolls, as it already did on desktop. The list behind it never moves, so
+closing the panel returns to the same game. At the top of the page the panel still runs down the
+page, and closing it goes back to where it was opened: after scrolling 2000px through the filters it
+used to land 2000px into the list.
 
 ---
 

@@ -3108,13 +3108,17 @@ scrolling.** It used to hide that row past 24px, which made it ~106px shorter; s
 the page up by as much, back above 24px, the row returned, and the header flickered by itself
 (INESKA_IMPROVEMENTS.md §46). `body.nav-scrolled` changes no size: while the bar is stuck it squares
 the corners and keeps a swipe in the open panel from scrolling the list.
-- The open filter panel lives inside the stuck bar: as tall as the screen, scrolling in itself.
-  `setFiltersCompact()` keeps the list behind it where it was, so closing the panel returns to the
-  same game. In the page's flow the panel opened above the screen (§49).
-- The panel's phone rules are keyed to `body.narrow`, not `layout-card`: a phone opens on Grid (§44).
+- **The filter panel never leaves the reader somewhere else** (`setFiltersCompact()`). Opened while
+  the bar is stuck it is *docked* (`body.nav-docked`): as tall as the screen, scrolling inside the
+  bar, and the list behind it is held where it was. In the page's flow it opened above the screen
+  (§49). Opened at the top it runs down the page as before; the page is put back at its offset on
+  opening, because scroll anchoring would follow the list and leave the panel above the screen, and
+  again on closing.
+- The panel's phone arrangement is keyed to the width (`max-width:720px`), not to `layout-card`: a
+  phone opens on Grid (§44).
 - A `#wishBox` address opens the panel at the wishlist box, and again once the list has loaded. The
-  fragment is taken off the address as soon as it is read, because the browser's own jump to the box
-  would scroll the list behind the panel.
+  fragment is taken off the address as soon as it is read, so that the browser does not make its own
+  jump to the box as well.
 
 Two things are deliberately **not** serialized: the **hidden-games list** (session-only, see
 *Thumbnails & hiding*) and the three `localStorage` preferences — `qtpd.view`,

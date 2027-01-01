@@ -41,9 +41,10 @@ const catalogue = () => {
     price_initial: pick([29.99, 49.99, 9.99], i), price_final: pick([14.99, 11.24, 0.99], i), discount_pct: pick([50, 75, 90], i), discount_end: now + 4 * day,
     pt_up: pick([1281, 8.8, 230], i) * 60, pt_nup: 900, pt_down: pick([53, 4.7, 124], i) * 60, pt_ndown: 50,
     len: pick([1281, 3.6, 220], i), len_n: 900,
-    tags: ["Strategy", "Turn-Based Strategy", "Sandbox", "War", "Historical", "Co-op", "4X"],
+    tags: ["Strategy", "Turn-Based Strategy", "Sandbox", "War", "Historical", "Co-op", "4X", "Asynchronous Massively Multiplayer Roguelike Deckbuilder"],
   }));
   _gameIdx = null;
+  computeFullCounts();                          // the tag panel lists what the whole catalogue holds
   update();
 };
 async function open(opts, query = "", data = true) {
@@ -230,12 +231,22 @@ for (const y of [0, 60, 117, 130, 900, 3000]) {
     b.click(); await wait(80);
     const q = document.querySelector(".bar-filters").getBoundingClientRect(), h = b.getBoundingClientRect();
     const open = Math.min(innerHeight, q.bottom) - Math.max(0, q.top), hide = h.top >= 0 && h.bottom <= innerHeight + 1;
+    const search = document.getElementById("q").getBoundingClientRect().bottom > 0;
     b.click(); await wait(80);
-    return { open, hide, back: Math.abs(list() - was) };
+    return { open, hide, search, back: Math.abs(list() - was) };
   }, y);
   check(r.open > 250 && r.hide, `opened at ${y}px: the filters and Hide filters are on screen`);
   check(r.back <= 1, "...and closing them leaves the list where it was");
+  if (!y) check(r.search, "...with the search box still there, at the top of the page");
 }
+const through = await p.evaluate(async () => {            // opened at the top, the panel runs down the page
+  const wait = ms => new Promise(r => setTimeout(r, ms)), b = document.getElementById("collapseBtn");
+  document.querySelectorAll(".filter-section").forEach(s => s.classList.add("open"));
+  scrollTo(0, 40); await wait(60); b.click(); await wait(60);
+  scrollTo(0, 700); await wait(60); b.click(); await wait(60);
+  return scrollY;
+});
+check(through === 40, `closing after scrolling through the filters goes back too (${through}px)`);
 await p.evaluate(() => { document.getElementById("q").value = "war"; state.q = "war"; update(); scrollTo(0, 900); });
 await p.waitForTimeout(80);
 await p.evaluate(() => document.querySelector('.filter-summary [data-sumf="q"]').click());
@@ -253,13 +264,23 @@ const grid = await p.evaluate(() => {
     return n.bottom > c.top || n.left > c.left + 1 || n.height > 24;
   }).map(t => t.dataset.group);
   const step = document.querySelector(".steppers button").getBoundingClientRect();
-  return { view: document.body.classList.contains("grid-view"), side, imp: document.getElementById("wishimport").getBoundingClientRect().right <= panel.right, step: step.width >= 30 && step.height >= 23 };
+  const out = [...document.querySelectorAll(".bar-filters :is(button, input, .field)")].filter(e => e.offsetWidth && e.getBoundingClientRect().right > panel.right + 0.5).map(e => e.id || e.textContent.trim().slice(0, 20));
+  return { view: document.body.classList.contains("grid-view"), groups: document.querySelectorAll(".taggroup").length, side, out, step: step.width >= 30 && step.height >= 23 };
 });
-check(grid.view, "a phone opens on Grid");
+check(grid.view && grid.groups > 1, `a phone opens on Grid, and the panel lists ${grid.groups} tag groups`);
 none(grid.side, "each tag group's name is on one line of its own, above its tags");
-check(grid.imp, "the wishlist's Import button is inside the panel");
+none(grid.out, "nothing sticks out of the panel, Import and long tags included");
 check(grid.step, "the price arrows are big enough to tap");
 await p.close();
+const s = await open(size(1028, 768));
+const small = await s.evaluate(() => {
+  setFiltersCompact(false);
+  document.querySelectorAll(".filter-section").forEach(s => s.classList.add("open"));
+  const top = e => document.querySelector(e).getBoundingClientRect().top;
+  return { wish: top("#wishBox") < top('.filter-section[data-section="value"]'), label: document.querySelector(".grouplabel").offsetWidth === 120 };
+});
+check(small.wish && small.label, "a small desktop window keeps the wider, shorter arrangement");
+await s.close();
 const w = await open(phone, "#wishBox", false);
 await w.waitForTimeout(150);
 check(await w.evaluate(() => { const r = document.getElementById("wishBox").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "a #wishBox link opens the panel at the wishlist box");
