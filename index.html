@@ -1954,6 +1954,7 @@
   .fbg.open{border-radius:9px; outline:2px solid var(--blue); outline-offset:1px}
   .fb.fb-reset{border-color:transparent; background:none; color:var(--coral); padding:0 8px}
   .fb.fb-reset:hover{border-color:var(--coral); color:#ffb0b0}
+  .fb.fb-more{height:26px; padding:0 8px; border-radius:999px; border-style:dashed}
   .fb[hidden], .fbg[data-fm="more"]{display:none}
   .fb-pin svg{flex:none}
   .ftags{display:contents}
@@ -1965,18 +1966,24 @@
   .frow #viewSwitch{height:34px; box-sizing:border-box}
   .frow #viewSwitch button{padding-top:0; padding-bottom:0}
   /* Room for the whole row on one line: two buttons share one menu. */
-  @media (max-width:1759px){
+  @media (max-width:1879px){
     .fbg:is([data-fm="wishlist"], [data-fm="co"]){display:none}
     .fbg[data-fm="more"]{display:inline-flex}
   }
-  /* Under PIN_MIN_W there is no room for the column. Sort goes too, or the row wraps as soon as a filter
-     is on: the table's headers sort, and the grid has a sort line of its own. */
-  @media (max-width:1679px){ .fb-pin, #rowSort{display:none} }
+  /* Sort is the one button that is also elsewhere (the table's headers, the grid's own line), so it is
+     the one to go where a shelf's filters would not fit beside it. */
+  @media (max-width:1999px){ #rowSort{display:none} }
+  @media (max-width:1679px){ .fb-pin{display:none} }          /* PIN_MIN_W: no room for the column */
   @media (max-width:1535px){
     body.fmenus .frow, .frow-end{gap:6px}
     .frow .fb{padding-left:8px; padding-right:8px; gap:6px; font-size:12.5px}
     .frow .fbg.on > .fb{padding-right:2px}
     .frow #viewSwitch button{padding-left:8px; padding-right:8px; font-size:12.5px}
+  }
+  @media (max-width:1439px){
+    body.fmenus .frow, .frow-end{gap:5px}
+    .frow .fb{padding-left:6px; padding-right:6px; gap:5px}
+    .frow .fb-x{padding-left:5px; padding-right:7px}
   }
 
   /* Both desktop layouts draw a filter as one line: its name, then its buttons. */
@@ -2400,6 +2407,7 @@ try{
       <span class="fbg" data-fm="more"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="More — your Steam wishlist, and games by one publisher or developer."><span class="fb-l">More</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — More back to its default" aria-label="Clear More">✕</button></span>
       <span class="fbg" data-fm="tags"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Tags — genre, theme and mode. Require a tag, or exclude it."><span class="fb-l">Tags</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Tags back to its default" aria-label="Clear Tags">✕</button></span>
       <span class="ftags" id="rowTags"></span>
+      <button class="fb fb-more" id="rowTagsMore" type="button" hidden></button>
       <button class="fb fb-reset" id="rowReset" type="button" data-reset="1" title="Reset — clear every filter">Reset</button>
       <span class="frow-end" id="rowEnd">
         <button class="fb" id="rowSort" type="button" data-sumf="sort" title="Sort — what the list is ordered by. The table's column headers sort it too."><span class="fb-l">Sort</span><b class="fb-v"></b></button>
@@ -7055,26 +7063,46 @@ function resetFMenu(m){
   syncFilterUI(); update();
 }
 // `on`: what renderSummary() found, per menu. A button names its filters, changed ones first; with
-// more than two it names one and counts the rest (the tip lists them all).
+// more than two it names one and counts the rest.
 function renderFilterRow(on, tagsHTML, active, sort, count){
   const nTags = state.tagsInc.size + state.tagsExc.size;
   if(nTags) on.tags = [{text:String(nTags), changed:true}];
   document.querySelectorAll("#filterRow .fbg").forEach(el => {
     const list = menuParts(el.dataset.fm).flatMap(k => on[k] || []).sort((a, b) => b.changed - a.changed).map(v => v.text);
     el.classList.toggle("on", menuParts(el.dataset.fm).some(k => (on[k] || []).some(v => v.changed)));
-    const v = el.querySelector(".fb-v"); if(!v) return;
-    v.textContent = list.length > 2 ? `${list[0]} +${list.length - 1}` : list.join(" · ");
+    el._on = list;
   });
   $("#rowTags").innerHTML = tagsHTML;
   $("#rowReset").hidden = $("#sideReset").hidden = !active;
   $("#rowSort .fb-v").textContent = sort;
   const live = `${count} games`; if($("#rowLive").textContent !== live) $("#rowLive").textContent = live;
+  fitFilterRow();
   placeFMenu();                                            // its button may have moved
+}
+// One line, whatever is on: a second one would push the list down each time a shelf is clicked. Short
+// of room, each button names one filter and counts the rest, then tag chips fold behind a "+N" that
+// opens Tags. If even that is not enough the row wraps, and then it may as well say everything.
+function fitFilterRow(){
+  if(_fmode !== "menus") return;
+  const chips = [...document.querySelectorAll("#rowTags .chip")], more = $("#rowTagsMore"), end = $("#rowEnd"), first = fmBtn("release");
+  const wraps = () => end.offsetTop - first.offsetTop > 8;
+  const show = (values, folded) => {
+    document.querySelectorAll("#filterRow .fbg").forEach(el => { const v = el.querySelector(".fb-v"), l = el._on || [];
+      if(v) v.textContent = l.length > values ? `${l[0]} +${l.length - 1}` : l.join(" · "); });
+    chips.forEach((c, i) => { c.hidden = i >= chips.length - folded; });
+    more.hidden = !folded; more.textContent = `+${folded}`;
+    more.title = "More tags — " + chips.slice(chips.length - folded).map(c => c.textContent).join(", ");
+  };
+  show(2, 0);
+  if(!wraps()) return;
+  for(let n = 0; n <= chips.length; n++){ show(1, n); if(!wraps()) return; }
+  show(2, 0);
 }
 function wireFilterRow(){
   const row = $("#filterRow");
   row.addEventListener("click", e => {
     const sumf = e.target.closest("[data-sumf]"); if(sumf){ closeFMenu(); openSummaryEditor(sumf, sumf.dataset.sumf); return; }
+    if(e.target.closest("#rowTagsMore")){ openFMenu("tags"); return; }
     const g = e.target.closest(".fbg"); if(!g) return;
     const m = g.dataset.fm, btn = g.querySelector(".fb");
     if(e.target.closest(".fb-x")){ resetFMenu(m); btn.focus({preventScroll:true}); return; }
@@ -7101,7 +7129,8 @@ function wireFilterRow(){
     if(e.key !== "Escape" || !_fmenu || e.defaultPrevented || $("#popHost").classList.contains("on")) return;
     const btn = fmBtn(_fmenu); closeFMenu(); btn.focus({preventScroll:true});
   });
-  window.addEventListener("resize", placeFMenu);
+  window.addEventListener("resize", () => { fitFilterRow(); placeFMenu(); });
+  if(document.fonts) document.fonts.ready.then(fitFilterRow);
   window.matchMedia(PIN_MQ).addEventListener("change", () => { applyLayout(); fitTags(); });
 }
 

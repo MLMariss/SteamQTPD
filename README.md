@@ -146,18 +146,16 @@ goes straight back to hidden. Each row also has a slim `[x]` to hide that game f
   signal. Hover for the sample size.
 
 ## Start with a shelf
-Above the results is a row of one-click **preset shelves** — *No AI, no strings* · *Best deals
-under $10* · *Half off or better* · *At its lowest price* · *Long games, highly rated* · *Short and
-cheap* · *Co-op picks* · *New and well-reviewed* · *Try before you buy* · *Hidden gems* ·
-*Under-the-radar indie* — each under a short name ("No AI", "Under $10"), with the full one in its
+Above the results is a row of one-click **preset shelves** — *Half off or better* · *New and
+well-reviewed* · *No AI, no strings* · *At its lowest price* · *Best deals under $10* · *Try before
+you buy* · *Co-op picks* — each under a short name ("No AI", "Under $10"), with the full one in its
 tip. The row is one line: swipe it, or turn the mouse wheel over it. Each one is just a set of
 filters, so after you click it the filter row (on a phone, the summary line) shows you exactly
 which controls it moved and you can edit or clear any of them. Click the lit shelf again to clear it.
 
 They are regenerated after every scrape (`presets.py`) so a shelf that has gone thin or turned
-up junk shows as a warning in the build rather than sitting there stale for months. The popular
-shelves need 5,000+ reviews so the results are recognisable; the two "hidden" shelves *cap* at
-5,000 for the opposite reason. **No shelf ever features adult content** — every one of them sets
+up junk shows as a warning in the build rather than sitting there stale for months. Most
+need 5,000+ reviews so the results are recognisable. **No shelf ever features adult content** — every one of them sets
 `adult=hide` and the build fails if one doesn't. The default landing view hides them too.
 
 ## Frontend filters

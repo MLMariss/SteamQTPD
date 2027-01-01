@@ -2560,13 +2560,14 @@ range slider all read, so the swap is consistent everywhere. Any other price-typ
 uses the normal price-based score.
 
 **Preset shelves (`#presetBar` / `presets.json`, Sep 2026).** A row of one-click chips above the
-results — *No AI, no strings* · *Best deals under $10* · *Half off or better* · *At its lowest
-price* · *Long games, highly rated* · *Short and cheap* · *Co-op picks* · *New and well-reviewed* ·
-*Try before you buy* · *Hidden gems* · *Under-the-radar indie* — labelled **"Start with"**. Eleven
-shelves in two tones: `popular` (the first nine) and `niche` (the last two), styled apart because they answer
-opposite questions. The chip shows `short` (*No AI*, *Under $10*, *50%+ off*, *Lowest price*, *Long
-games*, *Short & cheap*, *Co-op*, *New hits*, *Free demo*, *Hidden gems*, *Indie gems*); its tip and
-the crawlers' snapshot (`seo_snapshot.py`) keep the full `label`.
+results — *Half off or better* · *New and well-reviewed* · *No AI, no strings* · *At its lowest
+price* · *Best deals under $10* · *Try before you buy* · *Co-op picks* — labelled **"Start with"**.
+Seven shelves: what people look for when they are about to buy, strongest reason first (owner,
+1 Jan 2027). There were eleven; *Long games, highly rated*, *Short and cheap*, *Hidden gems* and
+*Under-the-radar indie* went as too niche for the row, and with the last two the only users of the
+`niche` tone (dashed border), which still works. The chip shows `short` (*50%+ off*, *New hits*,
+*No AI*, *Lowest price*, *Under $10*, *Free demo*, *Co-op*); its tip and the crawlers' snapshot
+(`seo_snapshot.py`) keep the full `label`.
 
 - **A preset is a querystring and nothing else.** `applyPreset()` opens a history entry
   (`pushStep()`, so Back returns to the filters the shelf replaced), writes `p.query` into it
@@ -2620,14 +2621,14 @@ the crawlers' snapshot (`seo_snapshot.py`) keep the full `label`.
   not selecting the top band. The floor exists because QTPD-descending rewards hours per dollar,
   so at a 100-review gate *Best deals* led with *Tap Heroes* and *New and well-reviewed* led with
   an adult title.
-- **Length shelves exclude games with no ending** via `exc=idle,incremental,clicker,idler,
+- **Games with no ending are excluded** (by *Try before you buy* now, by the length shelves while they existed) via `exc=idle,incremental,clicker,idler,
   mmorpg,massively+multiplayer,free+to+play`. Their Length is enormous — the people who
   recommend an MMO or an idler have played it for hundreds of hours (it was the same under HLTB:
-  EVE Online's "main" was 1,777 h) — so divided by a small price they top every value ranking. Excluded from the
-  **length shelves**, and (idlers only, for *No AI*) from the two **Flags shelves** below, which run over a broad
+  EVE Online's "main" was 1,777 h) — so divided by a small price they top every value ranking. Excluded
+  (idlers only, for *No AI*) from the two **Flags shelves** below, which run over a broad
   band where an idler opens a QTPD sort (Cookie Clicker did, on the first cut of *No AI*, which sorted by QTPD
   until 2026-11-09). They are legitimate results everywhere else.
-- **The Flags shelves (2026-11-02).** *No AI, no strings* goes **first** (owner's call): no AI
+- **The Flags shelves (2026-11-02).** *No AI, no strings* (first in the row until 1 Jan 2027): no AI
   disclosure (`ai=hide`) and `noflags=ea,eula,fse,iap,drm,acct` — finished, no publisher EULA,
   no family-share block, no in-app purchases, no 3rd-party DRM or account notice — at 80%+ / 1k+,
   **newest release first** (`sort=release_ts`). Its `exc=` is its own shorter list (`NO_IDLE`:
@@ -2929,9 +2930,11 @@ summary line and *Show filters* are gone. The header is 129px and never pushes t
   redrawn by its own click. Esc first closes what is open inside the menu.
 - **View sits at the end of the row**, Preview and Colour in *Display*, and the grid's colour key at
   the end of its sort line, so `#resultBar` takes no height; pinned, it is back over the list.
-- **Widths:** the row is one line at every width with nothing changed. Under 1760px Wishlist and
-  Publisher share *More*; under 1680px *All filters* and *Sort* go (the headers and the grid's own
-  line sort). Many changed filters can still wrap it.
+- **One line, so a shelf never pushes the list down** (`fitFilterRow()`). Short of room, each button
+  names one filter and counts the rest (*on sale +1*), then tag chips fold behind a *+N* that opens
+  Tags. Under 2000px *Sort* goes (the headers and the grid's own line sort), under 1880px Wishlist and
+  Publisher share *More*, under 1680px *All filters* goes. Every shelf fits from 1366px up; a long
+  list of hand-picked filters can still wrap it.
 
 **Filters & controls.** All of it lives in **four collapsible accordion sections** whose
 open/closed state persists in `localStorage["qtpd.sections"]` (§3.4 L1). Defaults per group are
@@ -4063,8 +4066,8 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 - **Desktop filters take one line (1 Jan 2027).** The owner's screenshot showed the open panel filling
   a 2K screen. The filters are now a row of buttons, each opening a menu over the list, or a column
   beside it with *All filters*. The header is 129px instead of 1,014px with the filters in use. Phones
-  and windows under 1280px keep the panel. The shelves have short names and sit on one line that the
-  mouse wheel scrolls. Reset now also clears the QTPD range and the price basis, which it used to
+  and windows under 1280px keep the panel. The shelves went from eleven to the seven people shop by,
+  have short names and sit on one line that the mouse wheel scrolls. Reset now also clears the QTPD range and the price basis, which it used to
   leave on. §11 *The filter row*, *Preset shelves*; `test_filter_row.mjs`.
 
 - **Ineska's fourth round: laptop table, menus, phone header (1 Jan 2027).** Sixteen fixes,

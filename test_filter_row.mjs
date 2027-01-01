@@ -49,7 +49,7 @@ const isOpen = p => p.evaluate(() => !!document.querySelector("#barFilters").off
 
 console.log("\n== the row takes one line and no game off the screen ==");
 const p = await open(1920);
-for (const w of [1280, 1366, 1440, 1536, 1679, 1680, 1759, 1760, 1920, 2048, 2560]) {
+for (const w of [1280, 1366, 1440, 1536, 1679, 1680, 1879, 1880, 1920, 2048, 2560]) {
   await p.setViewportSize({ width: w, height: 1000 }); await wait(p, 150);
   const r = await p.evaluate(() => ({ row: document.querySelector("#filterRow").offsetHeight, bar: document.querySelector("#topbar").offsetHeight,
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -122,6 +122,25 @@ check(!await isOpen(p), "a click outside closes the menu");
 await p.evaluate(() => { state.qRangeTouched = true; state.qMinVal = 0.01; setBasis("before"); });
 await p.click("#rowReset"); await wait(p);
 check(await p.evaluate(() => !document.querySelector("#filterRow .fbg.on") && document.querySelector("#rowReset").hidden && !state.qRangeTouched), "Reset clears everything, the QTPD range and price basis too");
+
+console.log("\n== a shelf's filters stay on that one line ==");
+for (const w of [1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 1999, 2000, 2048]) {
+  await p.setViewportSize({ width: w, height: 1000 });
+  const tall = [];
+  for (const q of ["pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1", "rel=1yr&minscore=80&rev=4&ratesrc=all&adult=hide&sort=release_ts&dir=-1",
+    "ai=hide&noflags=ea,eula,fse,iap,drm,acct&minscore=80&rev=3,4&ratesrc=all&adult=hide&exc=idle,incremental,clicker,idler&sort=release_ts&dir=-1",
+    "pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1", "pc=sale&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
+    "flags=demo&minscore=80&rev=3,4&ratesrc=all&adult=hide&exc=idle,incremental,clicker,idler,mmorpg,massively+multiplayer,free+to+play&sort=qtpd&dir=-1"]) {
+    await p.evaluate(q => { PRESETS = [{ id: "x", label: "x", blurb: "", query: q }]; if (activePresetId() !== "x") applyPreset("x"); }, q); await wait(p, 60);
+    const h = await p.evaluate(() => document.querySelector("#filterRow").offsetHeight); if (h > 60) tall.push(`${q.slice(0, 20)} ${h}px`);
+  }
+  none(tall, `${w}px: every shelf`);
+}
+const fold = await p.evaluate(() => { const m = document.querySelector("#rowTagsMore"); return { text: m.textContent, seen: [...document.querySelectorAll("#rowTags .chip")].filter(c => c.offsetWidth).length }; });
+check(!!fold.seen && fold.text === `+${7 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
+await p.click("#rowTagsMore"); await wait(p);
+check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
+await p.keyboard.press("Escape"); await p.click("#rowReset"); await wait(p);
 
 console.log("\n== laptops: Wishlist and Publisher share More ==");
 await p.setViewportSize({ width: 1440, height: 1000 }); await wait(p);

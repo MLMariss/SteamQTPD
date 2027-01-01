@@ -30,7 +30,7 @@ The two review-band ideas that make the shelves work:
   * POPULAR shelves floor at 5,000 reviews. Below that, QTPD-descending surfaces obscure
     long-cheap titles nobody recognises, because the metric rewards hours per dollar and an
     unknown 90-hour game at $1 beats every famous one.
-  * NICHE shelves CEILING at 5,000 reviews. Without a ceiling they are just the popular
+  * NICHE shelves (none since 2027-01-01) CEILING at 5,000 reviews. Without a ceiling they are just the popular
     shelves again — the well-known games dominate on absolute quality. Capping review count is
     what makes "hidden" mean hidden.
 
@@ -84,8 +84,7 @@ ADULT_TAGS = {"Nudity", "Sexual Content", "Mature", "NSFW", "Hentai"}
 # the page does not produce.
 NO_ENDING = ["idle", "incremental", "clicker", "idler", "mmorpg", "massively multiplayer",
              "free to play"]
-# The length shelves carry an exc= list, and so do the two Flags shelves (No AI, no strings; Try
-# before you buy): over a broad band an idler with a 900-hour Length at $5 opens a QTPD sort
+# The two Flags shelves carry an exc= list (No AI, no strings; Try before you buy): over a broad band an idler with a 900-hour Length at $5 opens a QTPD sort
 # (Cookie Clicker did, on the first cut of No AI, which sorted by QTPD until 2026-11-09). The list names the
 # no-ending tags alone — adult content is handled by `adult=hide`, not by tag name (see the
 # HOUSE RULE above).
@@ -122,8 +121,26 @@ REL_WINDOW = {"1mo": 30, "3mo": 90, "6mo": 180, "1yr": 365}
 # score only 5.9% of games have, so a preset would mean something different for those games
 # than for the rest — and this script could not reproduce the frontend's answer exactly.
 PRESETS = [
-    # FIRST in the row (owner, 2026-11-02): the question players ask most now is "is this made
-    # with generative AI", and the answer composes with the other things they no longer want to
+    # What people look for when they are about to buy, strongest reason first (owner, 2027-01-01).
+    # Long games, Short and cheap, Hidden gems and Under-the-radar indie were dropped that day: too
+    # niche for the row. The filters behind them are all still on the page.
+    # Sibling to "deals", and deliberately the opposite question. That shelf asks "what is
+    # CHEAP" (a $10 ceiling) and a 15% cut on an $8 game clears it; this one asks "what is
+    # heavily MARKED DOWN" and does not care what the game costs — a 60%-off $60 game is the
+    # point, and it can never appear on the other shelf. Sorted by discount rather than qtpd
+    # for the same reason: the label promises a big cut, so the biggest cuts open the list.
+    # 50/80/5k leaves 267 games (measured 2026-09-16); dropping to 40% adds only 15, and 70%
+    # costs 87, so the knee is right about here.
+    dict(id="slashed", label="Half off or better", short="50%+ off", tone="popular",
+         blurb="50% or more off, 80%+ positive, and thousands of people have played it.",
+         q="pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1",
+         rev=(5000, None), minscore=80, on_sale=True, minsale=50),
+    dict(id="new", label="New and well-reviewed", short="New hits", tone="popular",
+         blurb="Released in the last year and already well liked.",
+         q="rel=1yr&minscore=80&rev=4&ratesrc=all&adult=hide&sort=release_ts&dir=-1",
+         rev=(5000, None), minscore=80, rel="1yr"),
+    # First in the row from 2026-11-02 to 2027-01-01 (owner): a question players ask a lot now is "is
+    # this made with generative AI", and the answer composes with the other things they no longer want to
     # put up with. Every condition is a Flags control, so the summary line names each one:
     #   ai=hide        — no AI disclosure (Valve's, developer-written, required since Jan 2024: a
     #                    game shipped before then that used AI has nothing to disclose — stated
@@ -153,21 +170,6 @@ PRESETS = [
          q="ai=hide&noflags=ea,eula,fse,iap,drm,acct&minscore=80&rev=3,4&ratesrc=all&adult=hide&"
            + NO_IDLE_Q + "&sort=release_ts&dir=-1",
          rev=(1000, None), minscore=80),
-    dict(id="deals", label="Best deals under $10", short="Under $10", tone="popular",
-         blurb="Discounted right now, under $10, and actually good.",
-         q="pc=sale&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
-         rev=(5000, None), minscore=70, pmax=10.0, on_sale=True),
-    # Sibling to "deals", and deliberately the opposite question. That shelf asks "what is
-    # CHEAP" (a $10 ceiling) and a 15% cut on an $8 game clears it; this one asks "what is
-    # heavily MARKED DOWN" and does not care what the game costs — a 60%-off $60 game is the
-    # point, and it can never appear on the other shelf. Sorted by discount rather than qtpd
-    # for the same reason: the label promises a big cut, so the biggest cuts open the list.
-    # 50/80/5k leaves 267 games (measured 2026-09-16); dropping to 40% adds only 15, and 70%
-    # costs 87, so the knee is right about here.
-    dict(id="slashed", label="Half off or better", short="50%+ off", tone="popular",
-         blurb="50% or more off, 80%+ positive, and thousands of people have played it.",
-         q="pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1",
-         rev=(5000, None), minscore=80, on_sale=True, minsale=50),
     # Not "deals" again: that one asks for value under $10, this one asks "is now the time to buy
     # it", at any price, so it opens on the biggest names rather than the best QTPD. Low = since
     # 29 Jun 2026, when price_log/ starts. Measured 2026-12-30: 1,685 games in the winter sale,
@@ -177,22 +179,10 @@ PRESETS = [
                "5,000+ reviews, biggest games first.",
          q="pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1",
          rev=(5000, None), minscore=80, on_sale=True),
-    dict(id="long", label="Long games, highly rated", short="Long games", tone="popular",
-         blurb="40 hours or more, 80%+ positive, with an actual ending.",
-         q="hmin=40&minscore=80&rev=4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
-         rev=(5000, None), minscore=80, hmin=40.0, no_ending=False),
-    dict(id="short", label="Short and cheap", short="Short & cheap", tone="popular",
-         blurb="Six hours or less, under $10 — a weekend, not a commitment.",
-         q="hmax=6&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
-         rev=(5000, None), minscore=70, pmax=10.0, hmax=6.0, no_ending=False),
-    dict(id="coop", label="Co-op picks", short="Co-op", tone="popular",
-         blurb="Games to play with someone else, well reviewed.",
-         q="inc=co-op&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
-         rev=(5000, None), minscore=70, tag="co-op"),
-    dict(id="new", label="New and well-reviewed", short="New hits", tone="popular",
-         blurb="Released in the last year and already well liked.",
-         q="rel=1yr&minscore=80&rev=4&ratesrc=all&adult=hide&sort=release_ts&dir=-1",
-         rev=(5000, None), minscore=80, rel="1yr"),
+    dict(id="deals", label="Best deals under $10", short="Under $10", tone="popular",
+         blurb="Discounted right now, under $10, and actually good.",
+         q="pc=sale&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
+         rev=(5000, None), minscore=70, pmax=10.0, on_sale=True),
     # A free demo is something the Steam store lists but cannot filter the catalogue by. 1k+ rather
     # than the popular 5k floor: demos are an indie habit, and at 5k the shelf is a few hundred
     # famous games. Measured 2026-11-02 with the no-ending exclusion: see presets.json.
@@ -200,14 +190,10 @@ PRESETS = [
          blurb="Has a free demo on Steam, 80%+ positive, 1,000+ reviews — play it first.",
          q="flags=demo&minscore=80&rev=3,4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(1000, None), minscore=80, no_ending=False),
-    dict(id="gems", label="Hidden gems", short="Hidden gems", tone="niche",
-         blurb="80%+ positive, but under 5,000 reviews — the ones that got missed.",
-         q="minscore=80&rev=2,3&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
-         rev=(100, 5000), minscore=80, no_ending=False),
-    dict(id="indie", label="Under-the-radar indie", short="Indie gems", tone="niche",
-         blurb="Indie, 90%+ positive, still under 5,000 reviews.",
-         q="inc=indie&minscore=90&rev=2,3&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
-         rev=(100, 5000), minscore=90, tag="indie", no_ending=False),
+    dict(id="coop", label="Co-op picks", short="Co-op", tone="popular",
+         blurb="Games to play with someone else, well reviewed.",
+         q="inc=co-op&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
+         rev=(5000, None), minscore=70, tag="co-op"),
 ]
 
 # Params the frontend's loadFromURL() understands. A preset naming anything else would land
