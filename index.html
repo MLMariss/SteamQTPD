@@ -7654,6 +7654,26 @@ function syncRevButtons(){
   document.querySelectorAll("[data-rev]").forEach(o =>
     o.setAttribute("aria-pressed", state.revBands.has(parseInt(o.dataset.rev, 10))));
 }
+// Every filter box and button, drawn from `state`. Back, Forward, a shelf and Reset replace the
+// filters wholesale, and loadFromURL() only touches the controls the address names — so the rest
+// went on showing prices, hours and a search that were no longer applied (Ineska 48).
+function syncFilterUI(){
+  const press = (attr, on) => document.querySelectorAll(`[data-${attr}]`).forEach(o =>
+    o.setAttribute("aria-pressed", on(o.dataset[attr])));
+  press("tagmode",  v => v === state.tagMode);
+  press("minscore", v => +v === state.minScore);
+  press("ratesrc",  v => v === state.ratingSource);
+  press("trend",    v => state.trendSet.has(v));
+  press("upd",      v => v === state.updatedWithin);
+  press("ptmetric", v => v === state.ptMetric);
+  $("#qb-after").setAttribute("aria-pressed", state.qBasis === "after");
+  $("#qb-before").setAttribute("aria-pressed", state.qBasis === "before");
+  $("#wishOnly").setAttribute("aria-pressed", state.wishOnly);
+  for(const [id, v] of [["#q", state.q], ["#minprice", state.minPrice], ["#maxprice", state.maxPrice],
+                        ["#minhours", state.minHours], ["#maxhours", state.maxHours]]) $(id).value = v ?? "";
+  $("#searchBox").classList.toggle("has-q", !!state.q);
+  syncPriceClassUI(); syncRelUI(); syncRevButtons(); syncReleaseUI(); syncFlagsUI(); syncPtHeader();
+}
 // Filters collapse/expand via the button ONLY — no scroll-driven auto-collapse (T7).
 // The nav is normal page flow: it scrolls away naturally and the sticky <thead> takes
 // over as the pinned bar, so the filter panel never ambushes the reader on scroll.
@@ -7729,18 +7749,15 @@ function init(data){
     state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     ratingScheme = RATING_SCHEME_DEFAULT;
     loadFromURL();
-    syncRelUI();     // loadFromURL only touches the buttons when the link carries rel=
-    syncSchemeUI();
-    document.querySelectorAll("[data-tagmode]").forEach(o => o.setAttribute("aria-pressed", o.dataset.tagmode===state.tagMode));
-    syncPriceClassUI();
+    syncFilterUI(); syncSchemeUI();
     computeSaleBounds(); syncMinSaleUI();
-    syncReleaseUI(); computeFullCounts(); ensureUpcoming();
+    computeFullCounts(); ensureUpcoming();
     // A real Back/Forward onto an entry pushStep() left carries the list's length and scroll
     // offset; anything else (a preset applied in place, an entry with no record) starts at
     // page one, as any other change of filters does.
     const saved = history.state;
     state.pagesShown = (saved && saved.pages) || 1;
-    recomputeDomain(); applyURLRange(); buildTagRail(); syncSortArrows(); syncPtHeader(); syncFlagsUI(); render();
+    recomputeDomain(); applyURLRange(); buildTagRail(); syncSortArrows(); render();
     // A real traversal with no record (Forward onto a jump) starts at the top, as the jump
     // itself did; applyPreset's synthetic event (isTrusted false) leaves the scroll alone.
     const y = saved && saved.y != null ? saved.y : (e.isTrusted ? 0 : null);
@@ -8032,24 +8049,13 @@ function init(data){
     setCo(""); hideCoSug();
     state.q=""; state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode="and";
     state.similarTo=null; state.similarTags=null; hideSimSug(); state.priceClass=new Set(["full","sale","free"]);
-    document.querySelectorAll("[data-tagmode]").forEach(o => o.setAttribute("aria-pressed", o.dataset.tagmode==="and"));
     state.minScore=0; state.revBands=new Set(REV_DEFAULT); state.minPrice=null; state.maxPrice=null; state.wishOnly=false;
     state.minSale=null; state.minSaleForcedFull=false;
     state.trendSet=new Set(["up","flat","down"]); state.updatedWithin="any"; state.ratingSource="recent"; state.ptMetric="up";
     state.minHours=null; state.maxHours=null; state.releasedWithin="any";
-    state.release=RELEASE_DEFAULT; state.preUpSort=null; syncReleaseUI(); computeFullCounts();
-    $("#q").value=""; $("#minprice").value=""; $("#maxprice").value="";
-    $("#minhours").value=""; $("#maxhours").value="";
-    syncRelUI();
-    syncPriceClassUI(); $("#wishOnly").setAttribute("aria-pressed","false");
-    document.querySelectorAll("[data-minscore]").forEach(o => o.setAttribute("aria-pressed", o.dataset.minscore==="0"));
-    document.querySelectorAll("[data-trend]").forEach(o => o.setAttribute("aria-pressed", "true"));
-    document.querySelectorAll("[data-ratesrc]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ratesrc==="recent"));
-    document.querySelectorAll("[data-ptmetric]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ptmetric==="up")); syncPtHeader();
-    syncRevButtons();
-    document.querySelectorAll("[data-upd]").forEach(o => o.setAttribute("aria-pressed", o.dataset.upd==="any"));
+    state.release=RELEASE_DEFAULT; state.preUpSort=null; computeFullCounts();
     state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
-    syncFlagsUI();
+    syncFilterUI();
     state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
     state.openCards.clear();                                    // nothing was flipped open at the start either
     update();
