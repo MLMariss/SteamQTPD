@@ -1005,7 +1005,7 @@ The merged browser file, restricted to `pics_merge.py`'s `FRONTEND_KEYS` (§9.6)
 **`presets.json`** — owned by `presets.py` (§4, §11):
 ```
 { "_format": "presets_v1", "generated_at", "min_healthy": 25, "broad_warn": 20000,
-  "presets": [ { id, label, blurb, tone: "popular"|"niche", query,
+  "presets": [ { id, label, short, blurb, tone: "popular"|"niche", query,
                  count_at_scrape, scored, sample: [title, …], flags: ["thin"|"broad"|…] } ],
   "problems": [ "<id>: <flags> (<n> results)", … ] }
 ```
@@ -2564,7 +2564,9 @@ results — *No AI, no strings* · *Best deals under $10* · *Half off or better
 price* · *Long games, highly rated* · *Short and cheap* · *Co-op picks* · *New and well-reviewed* ·
 *Try before you buy* · *Hidden gems* · *Under-the-radar indie* — labelled **"Start with"**. Eleven
 shelves in two tones: `popular` (the first nine) and `niche` (the last two), styled apart because they answer
-opposite questions. The row wraps to two lines below ~2000px wide.
+opposite questions. The chip shows `short` (*No AI*, *Under $10*, *50%+ off*, *Lowest price*, *Long
+games*, *Short & cheap*, *Co-op*, *New hits*, *Free demo*, *Hidden gems*, *Indie gems*); its tip and
+the crawlers' snapshot (`seo_snapshot.py`) keep the full `label`.
 
 - **A preset is a querystring and nothing else.** `applyPreset()` opens a history entry
   (`pushStep()`, so Back returns to the filters the shelf replaced), writes `p.query` into it
@@ -2579,8 +2581,10 @@ opposite questions. The row wraps to two lines below ~2000px wide.
   search, one price bound, a bookmarked view, a shared link. Anyone who had ever touched a
   filter never saw the shelves again. A preset row is **navigation, not a state indicator**, so
   it stays put; the only thing current filters change is which chip (if any) reads as active.
-  **On a phone (≤700px) the row is one line that swipes sideways** (Dec 2026): wrapped, ten shelves
-  took 224px and put the first game at 580px of an 839px screen; it is at 392px now. The lit shelf is
+  **The row is one line that scrolls sideways**, by swipe on a phone (Dec 2026: wrapped, ten shelves
+  took 224px and put the first game at 580px of an 839px screen; it is at 392px now) and by the mouse
+  wheel on a desktop (Jan 2027, `wirePresetWheel()`). The wheel is left to the page when the row has
+  nowhere further to go, and while the page is already scrolling. The lit shelf is
   scrolled into view, a redraw keeps the row where it was, and the right-hand fade goes at the end.
   One CSS trap made that fix non-obvious: `.presetbar{display:flex}` outranks the UA sheet's
   `[hidden]{display:none}`, so the row could never hide even when asked to — it needs an
@@ -2899,6 +2903,36 @@ popover), and in **desktop Grid** via its own **`#gridSort`** bar — split so `
 reflows when switching Table↔Grid on desktop. Both are wired by `bindSortControl()`, and
 `setSort()` / `syncMobileSort()` keep every entry point, the header arrow, and the URL in step.
 
+**The filter row, its menus and the pinned column (desktop, Jan 2027).** Open, the filter panel was
+1,014px tall on a 2K screen at 125% (2048×1152) and hid every game: it drew every option of ~35
+filters at once, though a visitor changes two or three. From 1280px up (`body.fdesk`) the panel, the
+summary line and *Show filters* are gone. The header is 129px and never pushes the list down.
+- **One set of controls, three places.** `#barFilters` is the same element with the same handlers in
+  every layout; `applyFilterMode()` (run by `applyLayout()` and once at boot) decides where it sits:
+  - **menus** (`body.fmenus`, the default): `#filterRow` holds a button per group, and `#barFilters`
+    hangs under the pressed one, showing only the controls whose `data-m` names that menu (`.m-on`).
+  - **pinned** (`body.fpinned`): *All filters* moves it into `#fside`, a 320px column beside the
+    list that sticks on screen and scrolls by itself; the four sections fold there as in the panel.
+    Saved in `localStorage["qtpd.filtersPinned"]`, and offered from `PIN_MIN_W` = 1680px, the least
+    that still fits every table column beside it. A narrower window shows the row and keeps the choice.
+  - **panel** (under 1280px): everything below, unchanged.
+- **Adding a filter:** give its `.field` a `data-m`, its summary chip a key in `MENU_OF` (a
+  `flag_*` key goes to Features by itself) and its default a line in `MENU_RESET`.
+  `test_filter_row.mjs` fails if a control belongs to no menu.
+- **What is on is worked out once.** `renderSummary()` builds the phone's chips and, from the same
+  calls, the list each button shows (`chip()`'s third argument is the shorter wording). Changed = gold
+  with a ✕ that puts the group back to its defaults; the landing view's three defaults are named in
+  grey (*Released*, *100+*, *no adult*). Features' ✕ restores `ADULT_DEFAULT`, never Any.
+- **Tags keep their cycle chips**, in the row after the Tags button, with the linger and fade.
+- **A menu stays open while its filters change** and closes on a click elsewhere, Esc, its button, or
+  once it has scrolled off. The outside-click listener is in the capture phase because a tag chip is
+  redrawn by its own click. Esc first closes what is open inside the menu.
+- **View sits at the end of the row**, Preview and Colour in *Display*, and the grid's colour key at
+  the end of its sort line, so `#resultBar` takes no height; pinned, it is back over the list.
+- **Widths:** the row is one line at every width with nothing changed. Under 1760px Wishlist and
+  Publisher share *More*; under 1680px *All filters* and *Sort* go (the headers and the grid's own
+  line sort). Many changed filters can still wrap it.
+
 **Filters & controls.** All of it lives in **four collapsible accordion sections** whose
 open/closed state persists in `localStorage["qtpd.sections"]` (§3.4 L1). Defaults per group are
 **leftmost** (repo convention, §3.4 R3), and any control moved off its default lights up **gold**
@@ -3091,11 +3125,9 @@ down (`HR_DOWN` = 10 px) slides it away. Phones (`body.narrow`) keep their own a
   frames later (so only the slide animates, not the arming), `hr-shown` while slid in. It
   disarms only where sticky and in-flow positions coincide — at the very top when shown, or
   scrolled back into its own space when hidden.
-- An open filter panel is **folded** before the bar arms or hides (owner's choice: a reveal
-  brings back the compact bar, not a 500px panel over the list). Folding shortens the page above
-  the reader, so the list is put back where it was, measured on `.wrap.body` — a no-op wherever
-  the browser's own scroll anchoring already did it. Reopened while stuck, the panel scrolls
-  inside the viewport (`max-height: calc(100vh - 150px)`) instead of running off its bottom.
+- An open filter menu hangs from the bar, so the bar arms only once the menu is off screen too, and
+  closes it. Opened while the bar is stuck, a menu scrolls inside the viewport. The pinned column
+  sticks under the bar while that is shown.
 - It never slides away from someone using it: focus in the bar (typing in search), an open
   suggestion list or an open popover.
 - **`/`** anywhere (not while typing, not with a modifier, not over the review digest) reveals
@@ -3122,8 +3154,8 @@ the corners and keeps a swipe in the open panel from scrolling the list.
   jump to the box as well.
 
 Two things are deliberately **not** serialized: the **hidden-games list** (session-only, see
-*Thumbnails & hiding*) and the three `localStorage` preferences — `qtpd.view`,
-`qtpd.sections`, `qtpd.tagsCollapsed` — which are per-device chrome, not the query a link is
+*Thumbnails & hiding*) and the four `localStorage` preferences — `qtpd.view`,
+`qtpd.sections`, `qtpd.tagsCollapsed`, `qtpd.filtersPinned` — which are per-device chrome, not the query a link is
 meant to reproduce. The `qmin`/`qmax` range is written only once the slider is manually moved
 (`qRangeTouched`), since it otherwise auto-fits the result set. Pagination is infinite-scroll
 at a fixed **`PAGE_SIZE = 66`** per page. *(The `100 / 500 / 2000` selector is gone —
@@ -4027,6 +4059,13 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **Desktop filters take one line (1 Jan 2027).** The owner's screenshot showed the open panel filling
+  a 2K screen. The filters are now a row of buttons, each opening a menu over the list, or a column
+  beside it with *All filters*. The header is 129px instead of 1,014px with the filters in use. Phones
+  and windows under 1280px keep the panel. The shelves have short names and sit on one line that the
+  mouse wheel scrolls. Reset now also clears the QTPD range and the price basis, which it used to
+  leave on. §11 *The filter row*, *Preset shelves*; `test_filter_row.mjs`.
 
 - **Ineska's fourth round: laptop table, menus, phone header (1 Jan 2027).** Sixteen fixes,
   INESKA_IMPROVEMENTS.md §36–51. Nothing in the table is cut off from 1280px up, and far fewer titles

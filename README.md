@@ -149,9 +149,10 @@ goes straight back to hidden. Each row also has a slim `[x]` to hide that game f
 Above the results is a row of one-click **preset shelves** — *No AI, no strings* · *Best deals
 under $10* · *Half off or better* · *At its lowest price* · *Long games, highly rated* · *Short and
 cheap* · *Co-op picks* · *New and well-reviewed* · *Try before you buy* · *Hidden gems* ·
-*Under-the-radar indie*. Each one is just a set of filters, so
-after you click it the summary line shows you exactly which controls it moved and you can edit
-or clear any of them. Click the lit shelf again to clear it.
+*Under-the-radar indie* — each under a short name ("No AI", "Under $10"), with the full one in its
+tip. The row is one line: swipe it, or turn the mouse wheel over it. Each one is just a set of
+filters, so after you click it the filter row (on a phone, the summary line) shows you exactly
+which controls it moved and you can edit or clear any of them. Click the lit shelf again to clear it.
 
 They are regenerated after every scrape (`presets.py`) so a shelf that has gone thin or turned
 up junk shows as a warning in the build rather than sitting there stale for months. The popular
@@ -204,7 +205,14 @@ Sort by any column incl. QTPD, Weighted, Playtime, rating, price, release date. 
 Sale** column's header splits into two sort targets — click **Price** to sort by current price,
 **Sale** to sort by discount depth. The **Tags** column header has a **hide** button that folds the
 column away and gives the space to bigger cover art and full titles. Where the header isn't
-visible (Card and Grid), sorting moves to the "sorted by …" chip on the filter summary line.
+visible, sorting moves to the "sorted by …" chip on the filter summary line (Card, and Grid on a
+phone) or to the sort line above the grid (Grid on a desktop).
+
+On a desktop the filters are a row of buttons under the search box, each opening a small menu over
+the list; a changed one turns gold, names its value and carries a ✕. **All filters** (windows from
+1680px) pins every filter in a column beside the list instead. Under 1280px *Show filters* opens them
+as a panel.
+
 Infinite-scroll pagination — it loads the next 66 rows when you reach the bottom, and the old
 `100 / 500 / 2000` selector is gone (setting it to 2000 only ever made the page slow). All
 filter/sort state lives in the URL, so any view is a shareable link.

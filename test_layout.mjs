@@ -148,8 +148,8 @@ await d.setViewportSize({ width: 1280, height: 900 });
 await d.waitForTimeout(150);
 const bar = await d.evaluate(() => {
   const mid = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; };
-  const c = getComputedStyle(document.querySelector(".sumreset")), x = getComputedStyle(document.querySelector(".filter-summary .chip.exc"));
-  return { rows: Math.abs(mid("#searchBox") - mid(".bar-tools")), level: Math.abs(mid(".sumreset") - mid(".filter-summary .sumf")), reset: c.backgroundColor, chip: x.backgroundColor };
+  const c = getComputedStyle(document.querySelector("#rowReset")), x = getComputedStyle(document.querySelector("#rowTags .chip.exc"));
+  return { rows: Math.abs(mid("#searchBox") - mid(".bar-tools")), level: Math.abs(mid("#rowReset") - mid("#rowTags .chip")), reset: c.backgroundColor + c.borderColor, chip: x.backgroundColor + x.borderColor };
 });
 check(bar.rows < 12, "1280px: the buttons share the first row with the search box");
 check(bar.level <= 2, "Reset is level with the chips");

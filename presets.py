@@ -145,7 +145,7 @@ PRESETS = [
     # Retuned 2026-11-09 (owner, from the live page): 1k+ reviews rather than 5k+, free-to-play
     # no longer excluded (see NO_IDLE), and newest release first instead of QTPD — the shelf
     # reads as "what has come out lately that I can buy without strings attached".
-    dict(id="noai", label="No AI, no strings", tone="popular",
+    dict(id="noai", label="No AI, no strings", short="No AI", tone="popular",
          blurb="No generative AI disclosed, no Early Access, no extra EULA, no family-share block, "
                "no in-app purchases, no 3rd-party DRM or account — 80%+ positive, 1,000+ reviews, "
                "newest first. AI, DRM and account notices are the developer's own; Steam has "
@@ -153,7 +153,7 @@ PRESETS = [
          q="ai=hide&noflags=ea,eula,fse,iap,drm,acct&minscore=80&rev=3,4&ratesrc=all&adult=hide&"
            + NO_IDLE_Q + "&sort=release_ts&dir=-1",
          rev=(1000, None), minscore=80),
-    dict(id="deals", label="Best deals under $10", tone="popular",
+    dict(id="deals", label="Best deals under $10", short="Under $10", tone="popular",
          blurb="Discounted right now, under $10, and actually good.",
          q="pc=sale&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
          rev=(5000, None), minscore=70, pmax=10.0, on_sale=True),
@@ -164,7 +164,7 @@ PRESETS = [
     # for the same reason: the label promises a big cut, so the biggest cuts open the list.
     # 50/80/5k leaves 267 games (measured 2026-09-16); dropping to 40% adds only 15, and 70%
     # costs 87, so the knee is right about here.
-    dict(id="slashed", label="Half off or better", tone="popular",
+    dict(id="slashed", label="Half off or better", short="50%+ off", tone="popular",
          blurb="50% or more off, 80%+ positive, and thousands of people have played it.",
          q="pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1",
          rev=(5000, None), minscore=80, on_sale=True, minsale=50),
@@ -172,39 +172,39 @@ PRESETS = [
     # it", at any price, so it opens on the biggest names rather than the best QTPD. Low = since
     # 29 Jun 2026, when price_log/ starts. Measured 2026-12-30: 1,685 games in the winter sale,
     # 207 on 18 Nov and 339 on 15 Dec with no big sale on. New lows alone: 319, 36 and 92.
-    dict(id="lowest", label="At its lowest price", tone="popular",
+    dict(id="lowest", label="At its lowest price", short="Lowest price", tone="popular",
          blurb="On sale, and as cheap as we have seen it since June 2026 — 80%+ positive, "
                "5,000+ reviews, biggest games first.",
          q="pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1",
          rev=(5000, None), minscore=80, on_sale=True),
-    dict(id="long", label="Long games, highly rated", tone="popular",
+    dict(id="long", label="Long games, highly rated", short="Long games", tone="popular",
          blurb="40 hours or more, 80%+ positive, with an actual ending.",
          q="hmin=40&minscore=80&rev=4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(5000, None), minscore=80, hmin=40.0, no_ending=False),
-    dict(id="short", label="Short and cheap", tone="popular",
+    dict(id="short", label="Short and cheap", short="Short & cheap", tone="popular",
          blurb="Six hours or less, under $10 — a weekend, not a commitment.",
          q="hmax=6&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(5000, None), minscore=70, pmax=10.0, hmax=6.0, no_ending=False),
-    dict(id="coop", label="Co-op picks", tone="popular",
+    dict(id="coop", label="Co-op picks", short="Co-op", tone="popular",
          blurb="Games to play with someone else, well reviewed.",
          q="inc=co-op&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",
          rev=(5000, None), minscore=70, tag="co-op"),
-    dict(id="new", label="New and well-reviewed", tone="popular",
+    dict(id="new", label="New and well-reviewed", short="New hits", tone="popular",
          blurb="Released in the last year and already well liked.",
          q="rel=1yr&minscore=80&rev=4&ratesrc=all&adult=hide&sort=release_ts&dir=-1",
          rev=(5000, None), minscore=80, rel="1yr"),
     # A free demo is something the Steam store lists but cannot filter the catalogue by. 1k+ rather
     # than the popular 5k floor: demos are an indie habit, and at 5k the shelf is a few hundred
     # famous games. Measured 2026-11-02 with the no-ending exclusion: see presets.json.
-    dict(id="demo", label="Try before you buy", tone="popular",
+    dict(id="demo", label="Try before you buy", short="Free demo", tone="popular",
          blurb="Has a free demo on Steam, 80%+ positive, 1,000+ reviews — play it first.",
          q="flags=demo&minscore=80&rev=3,4&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(1000, None), minscore=80, no_ending=False),
-    dict(id="gems", label="Hidden gems", tone="niche",
+    dict(id="gems", label="Hidden gems", short="Hidden gems", tone="niche",
          blurb="80%+ positive, but under 5,000 reviews — the ones that got missed.",
          q="minscore=80&rev=2,3&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(100, 5000), minscore=80, no_ending=False),
-    dict(id="indie", label="Under-the-radar indie", tone="niche",
+    dict(id="indie", label="Under-the-radar indie", short="Indie gems", tone="niche",
          blurb="Indie, 90%+ positive, still under 5,000 reviews.",
          q="inc=indie&minscore=90&rev=2,3&ratesrc=all&adult=hide&" + NO_ENDING_Q + "&sort=qtpd&dir=-1",
          rev=(100, 5000), minscore=90, tag="indie", no_ending=False),
@@ -437,7 +437,7 @@ def build():
             problems.append(f"{p['id']}: {', '.join(flags)} ({len(sel):,} results)")
 
         out.append(dict(
-            id=p["id"], label=p["label"], blurb=p["blurb"], tone=p["tone"], query=p["q"],
+            id=p["id"], label=p["label"], short=p["short"], blurb=p["blurb"], tone=p["tone"], query=p["q"],
             # Advisory only, and deliberately NOT rendered on the chip. This count comes from
             # a Python re-implementation of passFilters(); mirroring the frontend exactly took
             # three corrections (PICS tags override SteamSpy, HLTB realness was per-metric, the
