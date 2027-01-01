@@ -139,14 +139,18 @@
   .tagline{font-family:var(--mono); font-size:13px; color:var(--muted); letter-spacing:.02em;
         margin:0; font-weight:400}  /* an <h1> (the page's main heading for search) that must look like the old <div> */
   /* The H1 reads "Steam games ranked by quality time per dollar" (SEO handover, 2026-11-06): the
-     words people search for, in the page's main heading. On one line it is 363px, which fits the
-     desktop bar but ran ~70px off a phone with the filter panel open. Below the table breakpoint
-     (body.narrow) the lead-in drops to its own smaller line above "quality time per dollar", so
-     the block is as wide as the old tagline and every word stays visible: no CSS-hidden heading
-     text on the phone view, which is the one Google indexes. Owner's pick, 2026-11-06. */
-  body.narrow .brand{align-items:center}
-  body.narrow .tl-pre{display:block; font-size:10px; letter-spacing:.07em; text-transform:uppercase;
-        color:var(--muted-2); line-height:1.25}
+     words people search for, in the page's main heading. On one line it is 363px, which fits a
+     wide bar but ran ~70px off a phone with the filter panel open, and on laptops pushed Stats,
+     Lucky and the rest onto a second row: always at 1280px, and at 1366px whenever the count or
+     the age beside it was a character longer (Ineska 41). Below 1440px the lead-in drops to its
+     own smaller line above "quality time per dollar", so the block is as wide as the old tagline
+     and every word stays visible: no CSS-hidden heading text on the phone view, which is the one
+     Google indexes. Owner's pick, 2026-11-06 for phones, 2027-01-01 for laptops. */
+  @media (max-width:1439px){
+    .brand{align-items:center}
+    .tl-pre{display:block; font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+          color:var(--muted-2); line-height:1.25}
+  }
   .search{flex:1 1 240px; min-width:180px; position:relative}
   .search input{width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text);
         font-family:var(--sans); font-size:14px; padding:10px 34px 10px 36px; border-radius:9px; outline:none}
@@ -275,8 +279,11 @@
      The ? is the <summary> of a native <details>. Opened, it drops a panel over the list from
      the header: "How QTPD works", then the ten Ways to use QTPD. It takes no space while shut
      (owner, 2026-11-06: a row under the header cost the list too much), and its text stays in
-     the static HTML for crawlers. The panel hangs from .bar-main, not from the button, so on a
-     phone (where ? sits at the left of its row) it spans the bar instead of running off-screen.
+     the static HTML for crawlers. The panel hangs from .bar-main, not from the button, so it can
+     never run off the screen; it opens under its button all the same: --at is the button's left
+     edge, set when it is pressed, and the clamp keeps the panel inside the bar. Pinned to the
+     bar's right edge instead, the Stats menu opened 810px from its button once the buttons had
+     wrapped onto a second row (Ineska 41).
      .barwrap clips its children, so it un-clips while the menu is open, as it does for the
      search suggestions. scroll-margin: a #ways-to-use jump lands at the very top of the page,
      header in view: on a phone a jump to the button itself would scroll the sticky nav into its
@@ -287,8 +294,9 @@
   .help-menu > summary{list-style:none; -webkit-tap-highlight-color:transparent}
   .help-menu > summary::-webkit-details-marker{display:none}
   .help-menu[open] > summary{background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
-  .help-pop{position:absolute; z-index:45; top:calc(100% - 4px); right:var(--pad-x);
-        width:min(860px, calc(100% - 2 * var(--pad-x))); max-height:min(74vh, 700px); overflow:auto;
+  .help-pop, .stats-pop{position:absolute; z-index:45; top:calc(100% - 4px); width:var(--w);
+        left:clamp(var(--pad-x), var(--at, 100%), calc(100% - var(--w) - var(--pad-x)))}
+  .help-pop{--w:min(860px, calc(100% - 2 * var(--pad-x))); max-height:min(74vh, 700px); overflow:auto;
         overscroll-behavior:contain; background:#1a2336; border:1px solid var(--line); border-radius:12px;
         box-shadow:0 18px 44px #000c, 0 0 0 1px #0004; padding:14px 18px 16px; text-align:left;
         font-family:var(--sans); white-space:normal; cursor:auto}
@@ -303,10 +311,8 @@
   .wtu-grid h3 a:hover{color:var(--gold)}
   .wtu-grid p{margin:0; font-size:13px; line-height:1.5; color:var(--muted)}
   /* Stats menu: the same native <details> as the ? beside it (.help-menu styles its button and
-     un-clips .barwrap), with a short list of the three data pages. It hangs from .bar-main like
-     .help-pop, so on a phone it stays inside the bar wherever the button wraps to. */
-  .stats-pop{position:absolute; z-index:45; top:calc(100% - 4px); right:var(--pad-x);
-        width:min(330px, calc(100% - 2 * var(--pad-x))); background:#1a2336; border:1px solid var(--line);
+     un-clips .barwrap), with a short list of the three data pages. Placed like .help-pop. */
+  .stats-pop{--w:min(330px, calc(100% - 2 * var(--pad-x))); background:#1a2336; border:1px solid var(--line);
         border-radius:12px; box-shadow:0 18px 44px #000c, 0 0 0 1px #0004; padding:6px;
         text-align:left; font-family:var(--sans); white-space:normal; cursor:auto}
   .stats-pop a{display:block; padding:9px 12px; border-radius:8px; text-decoration:none;
@@ -1262,11 +1268,12 @@
      close to the .sumf filter chips they sit beside. */
   .filter-summary .chip{margin:3px 3px 3px 0; padding:3px 10px; font-size:13px}
   .filter-summary .sumf.plain{background:var(--panel); border-color:var(--line); color:var(--muted)}
-  /* #8 — warning-styled Reset, floated to the line's top-right corner. */
-  .filter-summary .sumreset{float:right; margin-left:10px; appearance:none; background:#3a2026;
-        border:1px solid var(--coral); color:var(--coral); font-family:var(--mono); font-size:12px; font-weight:600;
+  /* #8 — warning-styled Reset, floated to the line's top-right corner, level with the chips. Solid,
+     because outlined it looked like one more excluded tag beside it (Ineska 42). */
+  .filter-summary .sumreset{float:right; margin:3px 0 0 10px; appearance:none; background:var(--coral);
+        border:1px solid var(--coral); color:#160c10; font-family:var(--mono); font-size:12px; font-weight:600;
         letter-spacing:.04em; text-transform:uppercase; padding:3px 12px; border-radius:7px; cursor:pointer}
-  .filter-summary .sumreset:hover{background:var(--coral); color:#160c10}
+  .filter-summary .sumreset:hover{background:#ffb0b0; border-color:#ffb0b0}
   .filter-summary .sumreset:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
 
   /* Popover host — shared by the L2 summary editors and the L4 CSV column-picker. */
@@ -1687,11 +1694,11 @@
      unfound on touch. So while a card's preview is running it grows a second control, opposite
      the stop badge: ⤢ pulls that preview up into the player. The swipe is the accelerator, not
      the way in. Unlike .gplay this takes its OWN tap — it does something different from the art
-     underneath it — so it is a real button with real pointer-events. */
+     underneath it — so it is a real button with real pointer-events. Drawn rather than typed: the
+     ⤢ character came out as a hairline a third of the disc wide (Ineska 47). */
   .gexp{position:absolute; right:8px; bottom:8px; z-index:5; display:none; appearance:none;
         padding:0; border:0; cursor:pointer; align-items:center; justify-content:center;
-        width:28px; height:28px; border-radius:50%;
-        font-family:var(--mono); font-size:13px; line-height:1; color:#0e1320;
+        width:28px; height:28px; border-radius:50%; color:#0e1320;
         background:var(--gold); box-shadow:0 0 0 2px #0b0f18b3, 0 2px 10px #000a}
   body.can-stage .gart.rotating .gexp{display:flex}
   body.stage-open .gart .gexp{display:none}          /* it is already up there */
@@ -2189,11 +2196,13 @@ try{
           menu.addEventListener("click", e => {
             if(e.target.closest('a[href="#wishBox"]')){ e.preventDefault(); openWish(); }
           });
-          // The Stats menu closes the same two ways.
+          // The Stats menu closes the same two ways. Each opens under its own button (see .help-pop).
           for(const m of [menu, document.getElementById("statsMenu")]){
+            const btn = m.querySelector("summary");
+            btn.addEventListener("click", () => m.style.setProperty("--at", btn.offsetLeft + "px"));
             document.addEventListener("click", e => { if(m.open && !m.contains(e.target)) m.open = false; });
             document.addEventListener("keydown", e => {
-              if(e.key === "Escape" && m.open){ m.open = false; m.querySelector("summary").focus(); }
+              if(e.key === "Escape" && m.open){ m.open = false; btn.focus(); }
             });
           }
           window.addEventListener("hashchange", onHash);
@@ -6401,7 +6410,7 @@ function gridCardHTML(g){
            onerror="stepThumb(this,true)" onload="stepThumb(this,false)" />
       ${disc}${g.unknown ? unkBadge(g, "gup") : g.upcoming ? upBadge(g, "gup") : v1Soon(g) ? v1Badge(g, "gup") : ""}<span class="gplay" aria-hidden="true"><i class="gp-play">▶</i><i class="gp-stop">■</i></span>
       <button type="button" class="gexp" tabindex="-1" aria-label="Watch bigger"
-              title="Watch this one bigger — pull the preview into the player at the top of the screen, then keep scrolling and tap any other card to watch that instead. Swiping up on a playing card does the same.">⤢</button>
+              title="Watch this one bigger — pull the preview into the player at the top of the screen, then keep scrolling and tap any other card to watch that instead. Swiping up on a playing card does the same."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
     </div>
     <div class="gmeta">
       <div class="gmeta-top"><div class="gname" title="${esc(g.title)}">${esc(g.title)}</div>${rateHtml}</div>
