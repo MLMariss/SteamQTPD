@@ -151,7 +151,8 @@ well-reviewed* · *No AI, no strings* · *At its lowest price* · *Best deals un
 you buy* · *Co-op picks* — each under a short name ("No AI", "Under $10"), with the full one in its
 tip. The row is one line: swipe it, or turn the mouse wheel over it. Each one is just a set of
 filters, so after you click it the filter row (on a phone, the summary line) shows you exactly
-which controls it moved and you can edit or clear any of them. Click the lit shelf again to clear it.
+which controls it moved and you can edit or clear any of them. A shelf brings its own sort, unless you
+have picked one yourself: that one stays until you click the logo. Click the lit shelf again to clear it.
 
 They are regenerated after every scrape (`presets.py`) so a shelf that has gone thin or turned
 up junk shows as a warning in the build rather than sitting there stale for months. Most

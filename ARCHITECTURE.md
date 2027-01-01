@@ -2590,12 +2590,18 @@ Seven shelves: what people look for when they are about to buy, strongest reason
   One CSS trap made that fix non-obvious: `.presetbar{display:flex}` outranks the UA sheet's
   `[hidden]{display:none}`, so the row could never hide even when asked to — it needs an
   explicit `.presetbar[hidden]{display:none}`.
-- **Active detection is set-equality on the querystring**, not string equality:
-  `activePresetId()` sorts both sides' `key=value` pairs before comparing, so param order never
-  matters. Empty query → `""` (default view, no chip lit); a query matching no shelf → `null`
-  (the user's own filters). Clicking the lit chip clears it, so a preset is never a one-way door.
-  The repaint runs from `syncURL()`, not from `update()` — `update()` renders *before* it syncs,
-  so painting there left a shelf looking active after the user had edited away from it.
+- **Active detection compares the filters, and only the filters.** `activePresetId()` drops `sort` / `dir`
+  and the explicit `adult=hide`, sorts every list, and compares what is left: the page writes the same
+  filters in another form than a shelf does, and until Jan 2027 any rewrite of the address (sorting by a
+  column and back was enough) put the chip out for good. Empty → `""` (default view, no chip lit); a
+  query matching no shelf → `null` (the user's own filters). Clicking the lit chip clears it, so a preset
+  is never a one-way door. The repaint runs from `syncURL()`, not from `update()` — `update()` renders
+  *before* it syncs, so painting there left a shelf looking active after the user had edited away from it.
+- **A sort picked by hand outlasts the shelf's own** (owner, 1 Jan 2027). `pickedSort()` records it in
+  `state.userSort` from every control that sorts (headers, the row's Sort, the grid's line, the phone's
+  popover) and `applyPreset()` puts it in place of the shelf's. The logo and *Recommended filters* forget
+  it; so does a reload. A sort the page chose itself (a shelf's, Tag match, soonest-first in Upcoming) is
+  not one. Tag match is not carried to a shelf that requires no tag.
 - **No count on the chip, no titles on the chip.** `presets.json` carries both, and neither is
   rendered — see §5. The live count is one click away in the meta strip and is always right.
 - **Applying a shelf does not scroll.** It used to `scrollIntoView()` the table, which pushed the
@@ -4067,6 +4073,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **Sorting: one arrow, and a picked sort stays (1 Jan 2027).** The QTPD header kept a down arrow
+  whatever the sort was; only the sorted column has one now. A sort picked by hand outlasts the shelf's
+  own, and a shelf stays lit however it is sorted. §11 *Preset shelves*; `test_layout.mjs`,
+  `test_filter_row.mjs`.
 
 - **The page shows the filters it opens with (1 Jan 2027).** The landing view listed 30,915 of 146,381
   games with nothing that looked switched on. Its three default filters are now gold like any other,
