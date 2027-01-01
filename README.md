@@ -198,7 +198,7 @@ chips you can edit in place, with a **Clear all** shortcut.
 per device; **Grid** is a box-art grid — tap a card to flip it to price / length / a Steam link.
 Grid is the default on a phone, Table on desktop, and your pick is remembered. Alongside the
 switcher: **Lucky** (jump to a random game from the current results), **CSV** (export the
-filtered set, with a column picker) and **🔗** (copy the current view's link).
+filtered set, with a column picker) and the **link** button (copy the current view's link).
 
 Sort by any column incl. QTPD, Weighted, Playtime, rating, price, release date. The **Price /
 Sale** column's header splits into two sort targets — click **Price** to sort by current price,

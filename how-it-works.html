@@ -61,16 +61,16 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   /* Same tokens as index.html, so the two pages read as one site. */
   :root{
-    --bg:#0e1320; --panel:#192133; --line:#2c3858;
-    --text:#f1f4fb; --title:#ffffff; --muted:#b9c4dd; --muted-2:#94a0c0; --gold:#ffc24d;
-    --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"Chivo Mono",ui-monospace,monospace;
+    --bg:#161718; --panel:#1f2022; --line:#2f3133;
+    --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97; --gold:#e9b44c;
+    --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:var(--sans);
   }
   *{box-sizing:border-box}
-  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.6}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-variant-numeric:tabular-nums; line-height:1.6}
   main{max-width:760px; margin:0 auto; padding:28px 16px 56px}
   .crumbs{font-family:var(--mono); font-size:12px; color:var(--muted-2); margin-bottom:18px}
   .crumbs a{color:var(--muted)}
@@ -81,13 +81,13 @@
   strong{color:var(--text)}
   .lede{font-size:1.08rem}
   .video{position:relative; aspect-ratio:16/9; margin:22px 0 6px; background:var(--panel);
-         border:1px solid var(--line); border-radius:10px; overflow:hidden}
+         border:1px solid var(--line); border-radius:4px; overflow:hidden}
   .video iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
   .caption{font-size:13px; color:var(--muted-2); margin:0}
   .formula{font-family:var(--mono); font-size:1.05rem; color:var(--gold); background:var(--panel);
-           border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:12px 0}
+           border:1px solid var(--line); border-radius:4px; padding:14px 16px; margin:12px 0}
   .cta{display:inline-block; margin-top:8px; padding:10px 16px; border:1px solid var(--gold);
-       border-radius:9px; font-weight:600; text-decoration:none}
+       border-radius:4px; font-weight:600; text-decoration:none}
   .cta:hover{background:#3a2f17}
   footer{margin-top:44px; padding-top:16px; border-top:1px solid var(--line);
          font-family:var(--mono); font-size:12px; color:var(--muted-2)}
