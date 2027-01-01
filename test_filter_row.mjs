@@ -178,6 +178,36 @@ await p.click("#rowTagsMore"); await wait(p);
 check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
 await p.keyboard.press("Escape"); await p.evaluate(() => resetAll()); await wait(p);
 
+console.log("\n== shelves and sorting ==");
+await p.evaluate(() => {
+  PRESETS = [{ id: "new", label: "New", blurb: "", query: "rel=1yr&minscore=80&adult=hide&sort=release_ts&dir=-1" },
+             { id: "demo", label: "Demo", blurb: "", query: "flags=demo&minscore=70&adult=hide&exc=idle,massively+multiplayer,free+to+play&sort=qtpd&dir=-1" },
+             { id: "coop", label: "Co-op", blurb: "", query: "inc=co-op&minscore=70&adult=hide&sort=qtpd&dir=-1" }];
+  resetAll();
+});
+const shelfNow = () => p.evaluate(() => [document.querySelector('.preset[aria-pressed="true"]')?.dataset.preset || "", state.sortKey, state.sortDir]);
+const shelf1 = async id => { await p.click(`[data-preset="${id}"]`); await wait(p, 80); };
+await shelf1("new"); same(await shelfNow(), ["new", "release_ts", -1], "with no sort picked, a shelf brings its own");
+await shelf1("demo"); same(await shelfNow(), ["demo", "qtpd", -1], "...and so does the next one");
+await p.evaluate(() => { cycleTag("idle", 1); }); await wait(p, 80);
+same((await shelfNow())[0], "", "changing a filter puts the shelf out");
+await p.evaluate(() => { cycleTag("idle", -1); }); await wait(p, 80);
+same((await shelfNow())[0], "demo", "putting it back lights it again");
+await p.click('thead [data-sort="price_final"]'); await p.click('thead [data-sort="price_final"]'); await wait(p, 80);
+same(await shelfNow(), ["demo", "price_final", 1], "sorting by a column leaves the shelf lit");
+await shelf1("new"); same(await shelfNow(), ["new", "price_final", 1], "another shelf keeps the sort that was picked, direction too");
+await shelf1("new"); same(await shelfNow(), ["", "price_final", 1], "...and so does turning a shelf off");
+await p.click('thead [data-sort="qtpd"]'); await shelf1("new");
+same(await shelfNow(), ["new", "qtpd", -1], "QTPD picked by hand counts too");
+await p.evaluate(() => { resetAll(); cycleTag("war", 1); }); await p.evaluate(() => setSort("tagmatch")); await shelf1("new");
+same(await shelfNow(), ["new", "release_ts", -1], "Tag match needs a required tag, so a shelf without one brings its own sort");
+await p.evaluate(() => { resetAll(); setView("grid"); }); await wait(p);
+await p.click('#gridSort [data-sortk="title"]'); await shelf1("new");
+same(await shelfNow(), ["new", "title", 1], "a sort picked in Grid view is kept the same way");
+await p.evaluate(() => { setView("table"); document.querySelector("#logoToggle").click(); }); await wait(p); await shelf1("new");
+same(await shelfNow(), ["new", "release_ts", -1], "the logo forgets it: shelves bring their own again");
+await p.evaluate(() => resetAll()); await wait(p);
+
 console.log("\n== laptops: Wishlist and Publisher share More ==");
 await p.setViewportSize({ width: 1440, height: 1000 }); await wait(p);
 await press(p, "more"); await wait(p);

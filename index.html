@@ -3119,7 +3119,7 @@ const state = { data:null, q:"", co:"", coSugIdx:-1, tagQuery:"", similarTo:null
                 // chrome is not part of the query a shared link is meant to reproduce.
                 stageAppid:null,
                 pageSize:PAGE_SIZE, pagesShown:1,
-                wishlist:null, wishOnly:false, sortKey:"qtpd", sortDir:-1, ratingSource:"recent", ptMetric:"up", fullCounts:{},
+                wishlist:null, wishOnly:false, sortKey:"qtpd", sortDir:-1, userSort:null, ratingSource:"recent", ptMetric:"up", fullCounts:{},
                 view:"table", tagLinger:new Map(),   // tagLinger: tag -> clearedAt (ms) for chips fading out after a cycle-to-neutral
                 // PICS "Flags" cluster. Each key is independent; "any" = no filter.
                 //   ea/eula/fse/vrOnly/demo/iap/online/drm/acct/kac/xplat/ws : "any" | "hide" (flag absent) | "only" (flag present)
@@ -7069,7 +7069,7 @@ function resetAll(){
   state.release=RELEASE_DEFAULT; state.preUpSort=null; computeFullCounts();
   state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
   syncFilterUI();
-  state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
+  state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; state.userSort=null; syncSortArrows();   // the default sort, the one the page loads with
   state.openCards.clear();                                    // nothing was flipped open at the start either
   update();
 }
@@ -7333,7 +7333,7 @@ function buildSortPopover(anchor){
     if(d){
       const dir = +d.dataset.sortdir;
       if(dir === state.sortDir) return;            // it's a two-state control now, not a flip
-      state.sortDir = dir; syncSortArrows(); render(); syncURL(); renderContent();
+      state.sortDir = dir; pickedSort(); syncSortArrows(); render(); syncURL(); renderContent();
     }
   };
   showPopover(anchor);
@@ -7458,14 +7458,14 @@ let PRESETS = null;
 // Anyone who had ever touched a filter never saw the shelves again, which is the opposite of
 // what a discovery row is for. It is navigation, not a state indicator, so it stays put; the
 // only thing the current filters change is which chip (if any) shows as active.
-function presetQueryNow(){
-  return new URLSearchParams(location.search).toString();
-}
+// Which shelf the filters on now are, by filters alone: the sort is the user's to change, and a shelf
+// stays lit under any. The page also writes the same filters differently than a shelf does (no
+// adult=hide, tags in the order they were clicked), so both sides are brought to one form.
 function activePresetId(){
-  const cur = presetQueryNow();
-  if(!cur) return "";                                   // default view: none active, row shows
-  const norm = q => [...new URLSearchParams(q).entries()].map(([k,v]) => k+"="+v).sort().join("&");
-  const c = norm(cur);
+  const norm = q => [...new URLSearchParams(q)].filter(([k, v]) => !["sort","dir"].includes(k) && !(k === "adult" && v === ADULT_DEFAULT))
+    .map(([k, v]) => k + "=" + v.split(",").map(t => k === "inc" || k === "exc" ? canon(t.toLowerCase()) : t).sort().join()).sort().join("&");
+  const c = norm(location.search);
+  if(!c) return "";                                     // default view: none active, row shows
   const hit = (PRESETS || []).find(p => norm(p.query) === c);
   return hit ? hit.id : null;                           // null = the user's own filters
 }
@@ -7509,7 +7509,15 @@ function syncPresetFade(){
 function applyPreset(id){
   const p = (PRESETS || []).find(x => x.id === id); if(!p) return;
   // Clicking the active shelf again clears it, so a preset is never a one-way door.
-  const next = (activePresetId() === id) ? "" : p.query;
+  const q = new URLSearchParams(activePresetId() === id ? "" : p.query);
+  // A sort picked by hand outlasts the shelf's own (owner, 2027-01-01), until the logo or Recommended
+  // filters goes home. Tag match has nothing to rank by on a shelf that requires no tag.
+  const s = state.userSort;
+  if(s && (s.key !== "tagmatch" || q.has("inc"))){
+    q.delete("sort"); q.delete("dir");
+    if(s.key !== "qtpd" || s.dir > 0){ q.set("sort", s.key); q.set("dir", s.dir < 0 ? "d" : "a"); }
+  }
+  const next = q.toString();
   pushStep();   // a shelf is a jump: Back returns to the filters it replaced
   history.replaceState(null, "", next ? "?" + next : location.pathname);
   dispatchEvent(new PopStateEvent("popstate"));
@@ -7805,6 +7813,8 @@ function setGsortMenu(open){
   m.classList.toggle("open", open);
   const b = document.getElementById("gsortMoreBtn"); if(b) b.setAttribute("aria-expanded", open ? "true" : "false");
 }
+// Remembers the sort on now as the user's own pick; called wherever one is made by hand.
+function pickedSort(){ state.userSort = {key: state.sortKey, dir: state.sortDir}; }
 function setSort(key){
   if(tagMatchBlocked(key)) return;
   if(state.sortKey === key){ state.sortDir *= -1; }
@@ -7813,6 +7823,7 @@ function setSort(key){
     if(key === "tagmatch") state.preTagSort = {key: state.sortKey, dir: state.sortDir};
     state.sortKey = key; state.sortDir = (key === "title") ? 1 : -1;
   }
+  pickedSort();
   syncSortArrows();            // header arrows + the mobile and grid sort controls
   render(); syncURL();
 }
@@ -8499,10 +8510,11 @@ function init(data){
       if(sel.value === "tagmatch" && state.sortKey !== "tagmatch") state.preTagSort = {key: state.sortKey, dir: state.sortDir};
       state.sortKey = sel.value;
       state.sortDir = (sel.value === "title") ? 1 : -1;   // A→Z for names, high→low otherwise
+      pickedSort();
       syncSortArrows(); render(); syncURL();
     });
     const d = document.getElementById(dirId);
-    if(d) d.addEventListener("click", () => { state.sortDir *= -1; syncSortArrows(); render(); syncURL(); });
+    if(d) d.addEventListener("click", () => { state.sortDir *= -1; pickedSort(); syncSortArrows(); render(); syncURL(); });
   };
   bindSortControl("msort", "msortdir");
   // Desktop grid sort: build the field buttons, wire clicks (row + overflow menu), the dir flip,
@@ -8521,7 +8533,7 @@ function init(data){
           if(k === "tagmatch") state.preTagSort = {key: state.sortKey, dir: state.sortDir};
           state.sortKey = k; state.sortDir = (k === "title") ? 1 : -1;
         }
-        setGsortMenu(false); syncSortArrows(); render(); syncURL();
+        pickedSort(); setGsortMenu(false); syncSortArrows(); render(); syncURL();
         return;
       }
       if(e.target.closest("#gsortMoreBtn")){
@@ -8530,7 +8542,7 @@ function init(data){
       }
     });
     const gd = document.getElementById("gsortdir");
-    if(gd) gd.addEventListener("click", () => { state.sortDir *= -1; syncSortArrows(); render(); syncURL(); });
+    if(gd) gd.addEventListener("click", () => { state.sortDir *= -1; pickedSort(); syncSortArrows(); render(); syncURL(); });
     // Close the overflow menu on any outside click.
     document.addEventListener("click", e => {
       if(!e.target.closest("#gsortMore")) setGsortMenu(false);
