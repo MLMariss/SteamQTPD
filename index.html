@@ -177,9 +177,9 @@
      headers, all similar height. #1 no container vertical padding; #2 the wishlist row gets its
      own balanced vertical space (min-height matches a section header) and centres its box in it;
      #3 drop the divider between the wishlist row and Value so the input isn't sandwiched between
-     two lines. (Mobile reorders the wishlist row to the bottom — see the layout-card block.) */
+     two lines. (Mobile reorders the wishlist row to the bottom — see the body.narrow block.) */
   .bar-filters > .ctl-row:first-child{margin:0; padding:6px 0; min-height:47px; align-items:center}
-  body:not(.layout-card) .bar-filters > .filter-section[data-section="value"]{border-top:0}
+  body:not(.narrow) .bar-filters > .filter-section[data-section="value"]{border-top:0}
   .topbar.compact .bar-filters{display:none}             /* instant, no animation */
   /* The brand reads identically whether the filter panel is open or shut — same 28px logo, same
      tagline. Collapsing the filters used to also shrink the logo to 23px and drop "quality time
@@ -1641,10 +1641,10 @@
      jumps under the finger. There is no clipping ancestor on the path
      body > .wrap.body > .tablecard (and .tablescroll goes overflow:visible once narrow), so
      sticky works here with nothing else changed.
-     `top` TRACKS the nav rather than assuming a height: past 24px of scroll, body.nav-scrolled
-     hides .bar-main and the sticky nav shrinks, so --nav-h is written from a ResizeObserver on
-     #topbar (syncNavH). z-index sits below .topbar's 40, so opening the filter panel covers the
-     player instead of fighting it. */
+     `top` TRACKS the nav rather than assuming a height: the filter summary wraps to as many lines
+     as the filters need, so --nav-h (what stays on screen of the stuck nav) is written from a
+     ResizeObserver on #topbar (syncNavH). z-index sits below .topbar's 40, so opening the filter
+     panel covers the player instead of fighting it. */
   body.narrow .stage{position:sticky; top:var(--nav-h,0px); z-index:35;
         background:linear-gradient(180deg,#141c2c,#111827); border-bottom:1px solid var(--line);
         border-radius:10px 10px 0 0; padding:0 10px 4px; box-shadow:0 10px 22px #0007}
@@ -1811,7 +1811,6 @@
   body.layout-card .center{justify-content:flex-start !important}
   body.layout-card .ratecell,body.layout-card .ptcell,body.layout-card .pricebox{flex:1 1 auto}
   body.layout-card .age,body.layout-card .updated,body.layout-card .updcad{text-align:left}
-  body.layout-card .grouplabel{width:auto; text-align:left}
 
   /* logical field order: verdict → price → ratings → length → dates → tags */
   body.layout-card td[data-label="Game"]{order:1}
@@ -1849,15 +1848,19 @@
   body.layout-card td[data-label="Tags"]::before{width:auto}
   body.layout-card td[data-label="Tags"] .tags{justify-content:flex-start; margin-top:5px}
 
+  /* The filter panel on a phone. Keyed on body.narrow, not layout-card: the panel is the same in
+     Card and Grid, and Grid is what a phone opens on. (Until Jan 2027 these rules reached Card
+     only, so in Grid the tag labels sat in a side column and Import ran off the edge; Ineska 44.) */
   /* filter controls that carried fixed pixel widths: let them fill the row on narrow screens */
-  body.layout-card .rangefield{min-width:0; flex-basis:100%; max-width:none}
-  body.layout-card .wishbox{flex:1 1 240px}
-  body.layout-card .wishbox input{width:auto; flex:1; min-width:0}
-  body.layout-card .cowrap{flex:1 1 240px; display:flex}
+  body.narrow .rangefield{min-width:0; flex-basis:100%; max-width:none}
+  body.narrow .wishbox{flex:1 1 240px}
+  body.narrow .wishbox input{width:auto; flex:1; min-width:0}
+  body.narrow .cowrap{flex:1 1 240px; display:flex}
   /* price min/max steppers: desktop's 22×17px arrows are too small to tap on a phone —
      give them a roomier target (and a little gap) without changing the desktop look. */
-  body.layout-card .steppers{gap:3px}
-  body.layout-card .steppers button{width:30px; height:23px; font-size:13px}
+  body.narrow .steppers{gap:3px}
+  body.narrow .steppers button{width:30px; height:23px; font-size:13px}
+  body.narrow .grouplabel{width:auto; flex-basis:100%; text-align:left}   /* a tag group's name, on its own line above its tags */
 
   /* ── Mobile-polish (2026-07): readability groups, leaner bar, demoted wishlist ──────────── */
   /* #2: per-page is meaningless on an infinite-scroll phone list — hide it for a leaner bar. */
@@ -1876,8 +1879,8 @@
   body.layout-card tbody td[data-label="Tags"]{border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
   /* #5: on mobile the filter panel leads with the quick filter sections; the wishlist import
      (rarely the first thing wanted) sinks to the bottom, still available when the nav is open. */
-  body.layout-card .bar-filters{display:flex; flex-direction:column}   /* class, not #id, so .topbar.compact's display:none still wins */
-  body.layout-card .bar-filters > .ctl-row{order:20; border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
+  body.narrow .bar-filters{display:flex; flex-direction:column}   /* class, not #id, so .topbar.compact's display:none still wins */
+  body.narrow .bar-filters > .ctl-row{order:20; border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
 
   /* ── Mobile top-bar: fit + sticky (all narrow screens) ────────────────────────────────────
      #1 leaner bar so nothing runs off the right edge; #5 the compact nav sticks to the top while
@@ -1890,17 +1893,29 @@
   body.narrow .barwrap{overflow:visible}
   body.narrow .bar-main{border-radius:14px 14px 0 0}
   body.narrow .collapse-handle{border-radius:0 0 14px 14px}
-  body.narrow .topbar.compact{position:sticky; top:0}
+  /* While browsing, only the filter-summary + the Show-filters bar stay on screen: the first row
+     (logo, search, tools) scrolls off with the page, because the bar sticks at minus that row's
+     height (--bar-off, see syncNavH). Nothing changes size when it sticks, and that is the point:
+     hiding the row past 24px of scroll made the bar ~106px shorter, scroll anchoring pulled the
+     page back above 24px, the row came back, and the header flickered by itself (Ineska 46).
+     Keyed on body.narrow so Card and Grid behave identically. */
+  body.narrow .topbar{position:sticky; top:calc(-1 * var(--bar-off, 0px))}
+  /* Stuck (body.nav-scrolled), it meets the list in a straight line instead of rounded corners. */
+  body.narrow.nav-scrolled .barwrap{border-radius:14px 14px 0 0}
+  body.narrow.nav-scrolled .collapse-handle{border-radius:0}
+  /* The open filter panel fills the screen and scrolls inside the bar, as on desktop, and the list
+     behind it stays put (setFiltersCompact). In the page's own flow, Show filters tapped mid-list
+     opened it above the screen: the header vanished and no filters appeared (Ineska 49).
+     34px = the Hide filters bar. */
+  body.narrow .bar-filters{max-height:calc(100vh - 34px); max-height:calc(100dvh - 34px); overflow-y:auto}
+  body.narrow.nav-scrolled .bar-filters{overscroll-behavior:contain}
+  body.narrow:has(.topbar:not(.compact)) .totop{display:none}       /* it would sit on the Hide filters bar */
   body.narrow .topbar.compact .meta{display:none}   /* count/updated dupes the summary line — drop it to slim the sticky browsing nav */
   /* Phone-only brand slimming: the tagline would push the search box onto its own line, and this
      bar is sticky while browsing. Desktop keeps the full brand in both states. */
   body.narrow .topbar.compact .tagline{display:none}
   body.narrow .topbar.compact .logo{font-size:23px}
   body.narrow .topbar:not(.compact) .collapse-handle{position:sticky; bottom:0; z-index:41; box-shadow:0 -7px 18px #0008}
-  /* Once scrolled, the sticky compact nav shrinks to just the filter-summary + the Show-filters
-     bar — the logo/search/view/tools row (bar-main) hides until you scroll back to the top or open
-     the filters. Keyed on body.narrow so Card and Grid behave identically. */
-  body.narrow.nav-scrolled .topbar.compact .bar-main{display:none}
 
   /* ── Phones (~≤560px): tighter spacing and type (only reached when layout-card is active) ── */
   @media (max-width:560px){
@@ -2199,7 +2214,8 @@ try{
             menu.open = false;
             if(typeof setFiltersCompact !== "function") return;
             setFiltersCompact(false);
-            document.getElementById("wishBox").scrollIntoView({block:"center"});
+            // "nearest" on a phone: the panel scrolls by itself there, and the page must not (setFiltersCompact).
+            document.getElementById("wishBox").scrollIntoView({block: isNarrow() ? "nearest" : "center"});
             if(matchMedia("(hover:hover)").matches) document.getElementById("steamid").focus({preventScroll:true});
           };
           const onHash = () => {
@@ -5093,13 +5109,18 @@ function gameOf(appid){
   return _gameIdx.get(String(appid)) || null;
 }
 
-// The sticky player's `top`. It cannot be a constant: past 24px of scroll body.nav-scrolled
-// hides .bar-main and the compact nav shrinks, and opening the filter panel grows it again. A
-// ResizeObserver on #topbar (see wire()) keeps this honest without measuring on every frame.
+// --nav-h: how much of the nav stays on screen, the `top` of what docks under it (the phone's
+// player, the desktop table header). On a phone the nav's first row scrolls off before the rest
+// sticks: --bar-off is that row's height plus the 1px line under it. Neither can be a constant,
+// since both rows wrap. A ResizeObserver on #topbar (see wire()) keeps them honest without
+// measuring on every frame.
+let BAR_OFF = 0;
 function syncNavH(){
   const tb = document.getElementById("topbar"); if(!tb) return;
-  document.documentElement.style.setProperty(
-    "--nav-h", Math.max(0, Math.round(tb.getBoundingClientRect().height)) + "px");
+  const bar = tb.getBoundingClientRect(), css = document.documentElement.style;
+  BAR_OFF = isNarrow() ? Math.round(tb.querySelector(".bar-main").getBoundingClientRect().bottom - bar.top) + 1 : 0;
+  css.setProperty("--bar-off", BAR_OFF + "px");
+  css.setProperty("--nav-h", Math.max(0, Math.round(bar.height) - BAR_OFF) + "px");
 }
 
 // The player's poster frame. Same content-verified source chain as the table thumb and the grid
@@ -6810,6 +6831,7 @@ FLAG_SUM.forEach(f => { SUMMARY_EDITORS["flag_" + f.key] = {title:f.title, cur:(
 function openSummaryEditor(anchor, key){
   const EXPAND = {q:["value","#q"], price:["value","#minprice"], hours:["value","#minhours"], minsale:["value","#sale-up"], qrange:["value","#qmin"], tags:["tags",null]};
   if(key === "co"){ setFiltersCompact(false); const el = $("#co"); el.focus(); el.scrollIntoView({block:"nearest"}); return; }
+  if(key === "q" && isNarrow()){ window.scrollTo(0, 0); $("#q").focus(); return; }     // it is in the row that scrolls off, not in the panel
   if(EXPAND[key]){
     setFiltersCompact(false);
     const [sec, focusSel] = EXPAND[key];
@@ -7640,9 +7662,14 @@ function setFiltersCompact(compact){
   // player off the top — and picking filters is a deliberate change of task anyway. So the
   // panel closes it rather than the two fighting over the space.
   if(!compact) stageClose();
+  const list = document.querySelector(".wrap.body"), was = list.getBoundingClientRect().top;
   $("#topbar").classList.toggle("compact", compact);
   $("#collapseLabel").textContent = compact ? "⌄ Show filters" : "⌃ Hide filters";
   syncNavH();
+  // On a phone the panel opens over the list, so opening and closing it must not move the list:
+  // the reader comes back to the game they left. Measured, so it is a no-op wherever the browser's
+  // own scroll anchoring already did it (see foldPanel, which does the same for desktop).
+  if(isNarrow()) window.scrollBy(0, list.getBoundingClientRect().top - was);
 }
 
 function init(data){
@@ -7673,6 +7700,13 @@ function init(data){
   applySections();
   computeSaleBounds(); syncMinSaleUI();
   render();
+  // A #wishBox address opened the panel before there was any list (see openWish). On a phone the
+  // panel lies over the list, so open it again now: the tags have since pushed the box down the
+  // panel, and the page has followed its footer to the end of the list.
+  if(location.hash === "#wishBox" && isNarrow()){
+    setFiltersCompact(true); window.scrollTo(0, 0);
+    dispatchEvent(new HashChangeEvent("hashchange"));
+  }
 
   // Warm the search-suggestion title cache once the first paint is out of the way. Built
   // lazily it costs ~200ms, and it would be spent on the keystroke that first opens the
@@ -7707,13 +7741,10 @@ function init(data){
     const saved = history.state;
     state.pagesShown = (saved && saved.pages) || 1;
     recomputeDomain(); applyURLRange(); buildTagRail(); syncSortArrows(); syncPtHeader(); syncFlagsUI(); render();
-    // Scrolled twice: the first scroll past 24px collapses the phone nav (body.nav-scrolled),
-    // which moves everything below it up by the nav's height, and scroll anchoring keeps the
-    // wrong rows in view — Back landed ~100px off. The second scroll runs once the nav has
-    // settled. A real traversal with no record (Forward onto a jump) starts at the top, as the
-    // jump itself did; applyPreset's synthetic event (isTrusted false) leaves the scroll alone.
+    // A real traversal with no record (Forward onto a jump) starts at the top, as the jump
+    // itself did; applyPreset's synthetic event (isTrusted false) leaves the scroll alone.
     const y = saved && saved.y != null ? saved.y : (e.isTrusted ? 0 : null);
-    if(y != null) requestAnimationFrame(() => { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); });
+    if(y != null) requestAnimationFrame(() => window.scrollTo(0, y));
   });
 
   // Header search: toggle the persistent red ✕ whenever the field holds text; the ✕ clears it.
@@ -8240,8 +8271,8 @@ function init(data){
     else if(e.key === "ArrowRight"){ e.preventDefault(); stepMedia(stageBox(), 1); }
     else if(e.key === "Escape"){ e.preventDefault(); stageClose(); }
   });
-  // The player sticks to the bottom of the nav, and the nav changes height — .bar-main is hidden
-  // past 24px of scroll, and the filter panel grows it. Measure rather than assume.
+  // The player sticks to the bottom of the nav, and the nav changes height: the filter summary
+  // wraps, and the filter panel grows it. Measure rather than assume.
   syncNavH();
   if(window.ResizeObserver) new ResizeObserver(syncNavH).observe($("#topbar"));
 
@@ -8352,13 +8383,14 @@ function init(data){
     if(fromRel){ const rb = document.getElementById("relYearsBtn"); if(rb && rb.offsetParent) rb.focus(); }
   });
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePopover(); });
-  // Mobile: once scrolled a little, shrink the sticky compact nav to just the summary + Show-filters
-  // bar (CSS hides bar-main under body.nav-scrolled). Passive + class-only so scrolling stays smooth.
+  // Phones: body.nav-scrolled once the nav's first row has scrolled off and the rest is stuck. It
+  // must never change the nav's height (see the body.narrow .topbar rules). Passive + class-only so
+  // scrolling stays smooth.
   // Second threshold on the same handler: once you're a screenful-and-a-half down, the topbar is
   // long gone, so offer the way back (body.can-top shows #toTop). One listener, two class flips.
   let _navScrolled = false, _canTop = false;
   const onNavScroll = () => {
-    const s = window.scrollY > 24;
+    const s = BAR_OFF > 0 && window.scrollY >= BAR_OFF;
     if(s !== _navScrolled){ _navScrolled = s; document.body.classList.toggle("nav-scrolled", s); }
     const t = window.scrollY > 900;
     if(t !== _canTop){ _canTop = t; document.body.classList.toggle("can-top", t); }
