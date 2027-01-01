@@ -88,9 +88,10 @@ SteamQTPD. These facts extend the rules above; where they differ, these win.
   `adult=hide` on its own. That second lock was removed deliberately (2026-09-16, at the
   owner's instruction): "Nudity" and "Mature" sit on plenty of games whose adult content is
   incidental, and excluding the tag by name threw out the game rather than the scene. Dropping
-  it returned ~1,100 games to the shelves (seven at the time; there are **eleven** now — *Half
+  it returned ~1,100 games to the shelves (seven at the time; there were **eleven** by the end of 2026 — *Half
   off or better* was added the same day, *No AI, no strings* and *Try before you buy* on 2026-11-02,
-  *At its lowest price* on 2026-12-30). Do not re-add it without being asked.
+  *At its lowest price* on 2026-12-30; back to **seven** on 2027-01-01, when the four niche ones were
+  dropped). Do not re-add it without being asked.
   **Known residuals**, to be stated rather than implied away: a PICS-covered game whose adult
   flag is unset but whose tags say otherwise now passes; so does a game whose only adult signal
   is its title — no flag, no tag, innocuous SteamSpy tags. Neither is identifiable from the data
