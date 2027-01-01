@@ -2207,7 +2207,13 @@ try{
           }
           window.addEventListener("hashchange", onHash);
           if(location.hash === "#ways-to-use") menu.open = true;
-          else if(location.hash === "#wishBox") document.addEventListener("DOMContentLoaded", openWish);
+          else if(location.hash === "#wishBox"){
+            // Off the address once read: the browser makes its own jump to the box too, at whatever
+            // moment the page finishes loading, and on a phone that scrolls the list behind the panel.
+            history.replaceState(null, "", location.pathname + location.search);
+            document.addEventListener("DOMContentLoaded", openWish);
+            window.openWishLink = openWish;         // init() opens it again on a phone, once there is a list
+          }
         })();
         </script>
       </div>
@@ -7685,10 +7691,7 @@ function init(data){
   // A #wishBox address opened the panel before there was any list (see openWish). On a phone the
   // panel lies over the list, so open it again now: the tags have since pushed the box down the
   // panel, and the page has followed its footer to the end of the list.
-  if(location.hash === "#wishBox" && isNarrow()){
-    setFiltersCompact(true); window.scrollTo(0, 0);
-    dispatchEvent(new HashChangeEvent("hashchange"));
-  }
+  if(window.openWishLink && isNarrow()){ setFiltersCompact(true); window.scrollTo(0, 0); openWishLink(); }
 
   // Warm the search-suggestion title cache once the first paint is out of the way. Built
   // lazily it costs ~200ms, and it would be spent on the keystroke that first opens the
