@@ -191,7 +191,7 @@ you've touched.
 Hover any filter toggle for a one-line tooltip explaining it — **or tap it on a phone**, where
 the fields that carry an explanation are marked with a small `?`. Click the **QTPD logo** to
 show/hide the whole filter bar; when it's collapsed, your active filters show as clickable
-chips you can edit in place, with a **Reset** shortcut.
+chips you can edit in place, with a **Clear all** shortcut.
 
 **Three views.** **Table** (desktop) and **Card** (mobile) are the same detailed view relabelled
 per device; **Grid** is a box-art grid — tap a card to flip it to price / length / a Steam link.
@@ -207,9 +207,13 @@ visible, sorting moves to the "sorted by …" chip on the filter summary line (C
 phone) or to the sort line above the grid (Grid on a desktop).
 
 On a desktop the filters are a row of buttons under the search box, each opening a small menu over
-the list; a changed one turns gold, names its value and carries a ✕. **All filters** (windows from
-1680px) pins every filter in a column beside the list instead. Under 1280px *Show filters* opens them
-as a panel.
+the list. A filter that is hiding games is gold, names its value and carries a ✕. **All filters** opens
+every one of them in a wide panel over the list. Under 1280px *Show filters* opens them as a panel.
+
+The page opens with two filters on: 100 reviews or more, and no adult games. The **hidden** button beside
+the game count says how many games each filter leaves out and can show them. **Clear all** turns every
+filter off except the adult one, which has its own ✕; the logo or **Recommended filters** brings the
+first view back.
 
 Infinite-scroll pagination — it loads the next 66 rows when you reach the bottom, and the old
 `100 / 500 / 2000` selector is gone (setting it to 2000 only ever made the page slow). All

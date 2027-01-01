@@ -1,4 +1,5 @@
-// test_filter_row.mjs — the desktop filter row, its menus, the pinned column and the one-line shelves
+// test_filter_row.mjs — the desktop filter row, its menus, the All filters panel, what is hidden and
+// why, and the one-line shelves
 // (ARCHITECTURE.md §11, "The filter row").
 //
 // Same setup as test_filters.mjs: the REAL index.html in Chromium with every JSON layer absent, then
@@ -61,7 +62,7 @@ await p.setViewportSize({ width: 1920, height: 1000 }); await wait(p);
 
 console.log("\n== every control is in exactly one menu, and a menu shows only its own ==");
 const all = await p.evaluate(() => {
-  const list = [...document.querySelectorAll("#barFilters :is(button, input)")].filter(e => !e.closest(".section-head") && e.id !== "clear");
+  const list = [...document.querySelectorAll("#barFilters :is(button, input)")].filter(e => !e.closest(".section-head, .fm-foot") && e.id !== "clear");
   const menus = new Set([...document.querySelectorAll(".fbg")].map(e => e.dataset.fm));
   return { lost: list.filter(e => !menus.has(e.closest("[data-m]")?.dataset.m)).map(e => e.id || e.textContent), total: list.length };
 });
@@ -83,23 +84,26 @@ await press(p, "display");
 check(!await isOpen(p), "a second click on the button closes it");
 
 console.log("\n== buttons say what is on ==");
-same(await button(p, "reviews"), { text: "100+", on: false }, "the review floor, a default, is named but not gold");
-same(await button(p, "features"), { text: "no adult", on: false }, "so is the adult default");
-same(await button(p, "release"), { text: "Released", on: false }, "...and Released");
-check(await p.evaluate(() => document.querySelector("#rowReset").hidden), "nothing is changed, so there is no Reset");
+same(await button(p, "reviews"), { text: "100+", on: true }, "the review floor is a default, and gold: it hides games");
+same(await button(p, "features"), { text: "no adult", on: true }, "so is the adult default");
+same(await button(p, "release"), { text: "Released", on: false }, "Released games names the list, and is never gold");
 await press(p, "price");
 await p.fill("#maxprice", "50"); await wait(p, 400);
 same(await button(p, "price"), { text: "≤ $50", on: true }, "a price ceiling");
 await p.click('[data-pc="full"]'); await p.click("#qb-before"); await wait(p);
-same(await button(p, "price"), { text: "full-price QTPD +2", on: true }, "three price filters: one named, the rest counted");
+same(await button(p, "price"), { text: "≤ $50 +2", on: true }, "three price settings: one that hides games is named, the rest counted");
 check(await isOpen(p), "the menu stays open while its filters are changed");
 await p.click('.fbg[data-fm="price"] > .fb-x'); await wait(p);
 same(await p.evaluate(() => [state.maxPrice, state.priceClass.size, state.qBasis, document.querySelector("#maxprice").value]), [null, 3, "after", ""], "its ✕ clears that group");
 await press(p, "features");
 await p.click('[data-adult="any"]'); await wait(p);
-same(await button(p, "features"), { text: "adult included", on: true }, "switching the adult default off shows");
+same(await button(p, "features"), { text: "adult included", on: false }, "switching the adult default off is named, and not gold: it hides nothing");
+await p.click('[data-adult="hide"]'); await p.click('[data-flag="ea"][data-val="hide"]'); await wait(p);
 await p.click('.fbg[data-fm="features"] > .fb-x'); await wait(p);
-same([await p.evaluate(() => state.flags.adultF), await button(p, "features")], ["hide", { text: "no adult", on: false }], "...and ✕ puts it back to Exclude, never to Any");
+same([await p.evaluate(() => [state.flags.ea, state.flags.adultF]), await button(p, "features")], [["any", "hide"], { text: "no adult", on: true }], "Features' ✕ turns off the others and leaves adult games hidden");
+await p.click('.fbg[data-fm="features"] > .fb-x'); await wait(p);
+check(await p.evaluate(() => state.flags.adultF === "any"), "...and only when nothing else is on, the adult filter itself");
+await p.evaluate(() => resetAll()); await wait(p);
 
 console.log("\n== tags: chips in the row, menus that survive their own redraws ==");
 await press(p, "tags");
@@ -121,10 +125,46 @@ await p.mouse.click(1000, 800); await wait(p);
 check(!await isOpen(p), "a click outside closes the menu");
 await p.evaluate(() => { state.qRangeTouched = true; state.qMinVal = 0.01; setBasis("before"); });
 await p.click("#rowReset"); await wait(p);
-check(await p.evaluate(() => !document.querySelector("#filterRow .fbg.on") && document.querySelector("#rowReset").hidden && !state.qRangeTouched), "Reset clears everything, the QTPD range and price basis too");
+check(await p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg.on")].map(g => g.dataset.fm).join() === "features" && !state.qRangeTouched && state.qBasis === "after"), "Clear all leaves the adult filter alone on, the QTPD range and price basis off");
+
+console.log("\n== what is hidden, and why ==");
+const pill = () => p.evaluate(() => document.querySelector("#meta .hidpill")?.textContent || "");
+const meta = () => p.evaluate(() => document.querySelector("#meta").firstElementChild.textContent);
+const reset = () => p.evaluate(() => document.querySelector("#rowReset").hidden ? "" : document.querySelector("#rowReset").textContent);
+const why = () => p.evaluate(() => [...document.querySelectorAll(".whypop .wy-l")].filter(l => l.querySelector("[data-off]")).map(l => l.querySelector("b").textContent + " " + l.querySelector(".wy-n").textContent));
+await p.evaluate(() => {               // 200 games: 120 with few reviews, 30 adult, 20 of them both
+  state.data.games.forEach((g, i) => { g.review_count = i < 120 ? 50 : 5000; g.store_adult = i >= 100 && i < 130; });
+  resetAll();
+});
+await wait(p);
+same([await meta(), await pill(), await reset()], ["70 of 200 games", "130 hidden ▾", "Clear all"], "the count says how many are hidden");
+await p.click("#meta .hidpill"); await wait(p);
+same(await why(), ["Fewer than 100 reviews +100", "Adult content +10"], "each filter says how many games it alone leaves out");
+check(await p.evaluate(() => document.querySelector(".wy-r").textContent.startsWith("20 more")), "...and the overlap is named, so the numbers add up");
+await p.click(".whypop [data-reset]"); await wait(p);
+same([await meta(), await pill(), await why()], ["170 of 200 games", "30 hidden ▾", ["Adult content +30"]], "Clear all shows everything but adult games");
+check(await p.evaluate(() => state.flags.adultF === "hide" && !visibleGames().some(isAdult)), "...which stay hidden");
+await p.click(".whypop [data-home]"); await wait(p);
+same([await meta(), new URL(p.url()).search], ["70 of 200 games", ""], "Recommended filters brings the first view back");
+await p.click('.whypop [data-off="0"]'); await wait(p);
+same(await meta(), "170 of 200 games", "a line's button turns off that filter alone");
+await p.keyboard.press("Escape"); await wait(p);
+check(await p.evaluate(() => !document.querySelector("#popHost.on") && !!document.activeElement.closest(".hidpill")), "Esc closes it, focus back on the count");
+same(await reset(), "Recommended filters", "with nothing left to clear, the button offers the recommended filters");
+await p.click("#rowReset"); await wait(p);
+same([await meta(), await reset()], ["70 of 200 games", "Clear all"], "...and they are one click away");
+await p.evaluate(() => { state.flags.adultF = "only"; update(); }); await p.click("#rowReset"); await wait(p);
+check(await p.evaluate(() => state.flags.adultF === "hide"), "clearing 'adult only' goes back to hidden");
+await p.evaluate(() => { state.minPrice = 20; state.tagsInc.add("war"); state.q = ""; update(); });
+const sum = await p.evaluate(() => { const was = JSON.stringify([state.minPrice, [...state.tagsInc], state.flags]); const n = whyLines().map(l => countAfter(l.off)); return { n: n.every(x => x > state._totalFiltered), kept: was === JSON.stringify([state.minPrice, [...state.tagsInc], state.flags]) }; });
+check(sum.n && sum.kept, "counting what a filter hides changes none of them");
+await p.fill("#q", "Game 150"); await wait(p, 300);
+check(await pill() === "", "a typed search asked for particular games: nothing is called hidden");
+await p.evaluate(() => { state.data.games.forEach(g => { g.review_count = 5000; g.store_adult = false; }); document.querySelector("#logoToggle").click(); }); await wait(p, 200);
+same([await p.evaluate(() => [state.q, state.minPrice, state.tagsInc.size]), new URL(p.url()).search], [["", null, 0], ""], "the logo goes home");
 
 console.log("\n== a shelf's filters stay on that one line ==");
-for (const w of [1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 1999, 2000, 2048]) {
+for (const w of [1280, 1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 1999, 2000, 2048]) {
   await p.setViewportSize({ width: w, height: 1000 });
   const tall = [];
   for (const q of ["pc=sale&minsale=50&minscore=80&rev=4&ratesrc=all&adult=hide&sort=discount_pct&dir=-1", "rel=1yr&minscore=80&rev=4&ratesrc=all&adult=hide&sort=release_ts&dir=-1",
@@ -140,7 +180,7 @@ const fold = await p.evaluate(() => { const m = document.querySelector("#rowTags
 check(!!fold.seen && fold.text === `+${7 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
 await p.click("#rowTagsMore"); await wait(p);
 check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
-await p.keyboard.press("Escape"); await p.click("#rowReset"); await wait(p);
+await p.keyboard.press("Escape"); await p.evaluate(() => resetAll()); await wait(p);
 
 console.log("\n== laptops: Wishlist and Publisher share More ==");
 await p.setViewportSize({ width: 1440, height: 1000 }); await wait(p);
@@ -152,40 +192,35 @@ await p.click('.fbg[data-fm="more"] > .fb-x'); await wait(p);
 check(await p.evaluate(() => state.co === ""), "...and clears it");
 await p.keyboard.press("Escape");
 
-console.log("\n== the pinned column ==");
-await p.setViewportSize({ width: 1680, height: 1000 }); await wait(p);
-await p.click("#pinBtn"); await wait(p, 200);
-const column = () => p.evaluate(() => { const c = document.querySelector(".fside-in").getBoundingClientRect(), t = document.querySelector(".tablecard").getBoundingClientRect();
-  const over = [...document.querySelectorAll("#barFilters :is(button, input)")].filter(e => e.offsetWidth && e.getBoundingClientRect().right > c.right - 1).length;
-  return { shown: !!c.width, beside: c.right <= t.left, screen: c.top >= 0 && c.bottom <= innerHeight, over, top: c.top, bar: document.querySelector("#topbar").getBoundingClientRect().bottom,
-           row: document.querySelector("#filterRow").offsetWidth, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-await p.evaluate(() => { for (const s of ["flags", "tags"]) openSectionByName(s); });
-let c = await column();
-check(c.shown && c.beside && c.screen && !c.row && c.sideways <= 0, "All filters puts the filters beside the list, in place of the row");
-check(!c.over, "every button fits the column");
-none(await p.evaluate(() => [...document.querySelectorAll("tbody td, thead th")].filter(td => { const b = td.getBoundingClientRect(); return b.width && [...td.querySelectorAll("*")].some(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest(".pop") && r.right > b.right + 1; }); }).map(td => td.dataset.label || td.textContent)), "1680px: the table beside it still cuts nothing off");
+console.log("\n== All filters: everything at once, over the list ==");
+for (const w of [1280, 1440, 2048]) {
+  await p.setViewportSize({ width: w, height: 1000 }); await wait(p, 150);
+  const at = () => p.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); }; return [r("#topbar"), r("#viewSwitch"), r(".tablecard"), r('.fbg[data-fm="display"]')]; });
+  const before = await at();
+  await press(p, "all"); await wait(p);
+  same(await at(), before, `${w}px: the bar, View, Display and the list stay exactly where they were`);
+  const r = await p.evaluate(() => { const e = document.querySelector("#barFilters"), b = e.getBoundingClientRect(), bar = document.querySelector("#topbar").getBoundingClientRect(), f = document.querySelector(".fm-foot").getBoundingClientRect();
+    const list = [...e.querySelectorAll("button, input")].filter(x => !x.closest(".section-head, #dispGrp, .tag-mini, .taggroup") && x.id !== "clear" && getComputedStyle(x).display !== "none" && !["wishOnly", "wishClear", "steamidClear", "coClear", "tagSearchClear"].includes(x.id));
+    return { missing: list.filter(x => !x.offsetWidth).map(x => x.id || x.textContent), out: list.filter(x => { const q = x.getBoundingClientRect(); return q.left < b.left || q.right > b.right; }).map(x => x.id || x.textContent),
+      under: b.top >= bar.bottom, screen: b.bottom <= innerHeight && b.right <= innerWidth, foot: f.bottom <= innerHeight && f.height > 0, wide: b.width }; });
+  none([...r.missing, ...r.out], `${w}px: every filter is in it, and fits`);
+  check(r.under && r.screen && r.foot && r.wide >= 1000, `${w}px: under the bar, on screen, its last line always in view (${Math.round(r.wide)}px wide)`);
+  await p.keyboard.press("Escape");
+}
+await press(p, "all");
 await p.click('#barFilters [data-minscore="80"]'); await wait(p);
-check(await p.evaluate(() => state.minScore === 80 && !document.querySelector("#sideReset").hidden), "a filter works from there");
-await p.mouse.move(1200, 700); await p.mouse.wheel(0, 2500); await wait(p, 400);
-c = await column(); check(c.screen && c.top === 10, "deep in the list it is still there");
-await p.mouse.wheel(0, -200); await wait(p, 500);
-c = await column(); check(c.screen && c.top >= c.bar && c.bar > 0, "...and makes room for the bar that slides in");
-await p.evaluate(() => scrollTo(0, 0)); await wait(p, 200);
-await p.setViewportSize({ width: 1600, height: 1000 }); await wait(p, 200);
-check(await p.evaluate(() => document.body.classList.contains("fmenus") && !!document.querySelector("#filterRow").offsetWidth), "a window too small for it gets the row");
-await p.setViewportSize({ width: 1900, height: 1000 }); await wait(p, 200);
-check((await column()).shown, "...and the column again when there is room");
-await p.click("#unpinBtn"); await wait(p, 200);
-check(await p.evaluate(() => document.body.classList.contains("fmenus") && localStorage.getItem("qtpd.filtersPinned") === "0"), "Unpin goes back to the row");
+check(await isOpen(p) && await p.evaluate(() => document.querySelector("#allDone").textContent === `Show ${state._totalFiltered} games`), "it stays open and says how many games there are to see");
+await p.click("#allDone"); await wait(p);
+check(!await isOpen(p), "...and that button closes it");
+await press(p, "all"); await press(p, "price"); await wait(p);
+check(await p.evaluate(() => !document.querySelector("#barFilters").classList.contains("fm-all") && !document.querySelector("#qmin").closest(".ctl-row").querySelector('[data-m="length"]').offsetWidth), "another button swaps it for that one menu");
+await p.keyboard.press("Escape");
 await p.close();
-const again = await open(1920, "", { "qtpd.filtersPinned": "1" });
-check(await again.evaluate(() => document.body.classList.contains("fpinned") && !!document.querySelector("#fside #barFilters")), "a pinned column is remembered");
-await again.close();
 
 console.log("\n== under 1280px: the panel, as before ==");
 const n = await open(1100);
 await n.click("#collapseBtn"); await wait(n);
-check(await n.evaluate(() => !document.querySelector("#filterRow").offsetWidth && ["steamid", "minprice", "qmin"].every(i => document.getElementById(i).offsetWidth) && !!document.querySelector("#resultBar #viewSwitch")), "Show filters opens every section, and View sits over the list");
+check(await n.evaluate(() => !document.querySelector("#filterRow").offsetWidth && ["steamid", "minprice", "qmin"].every(i => document.getElementById(i).offsetWidth) && !document.querySelector(".fm-foot").offsetWidth && !!document.querySelector("#resultBar #viewSwitch")), "Show filters opens every section, and View sits over the list");
 await n.setViewportSize({ width: 1400, height: 1000 }); await wait(n, 200);
 check(!await isOpen(n) && await n.evaluate(() => !!document.querySelector("#filterRow #viewSwitch")), "a window that grows swaps the open panel for the row");
 await n.setViewportSize({ width: 1100, height: 1000 }); await wait(n, 200);

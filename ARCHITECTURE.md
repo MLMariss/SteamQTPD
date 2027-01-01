@@ -2904,37 +2904,52 @@ popover), and in **desktop Grid** via its own **`#gridSort`** bar — split so `
 reflows when switching Table↔Grid on desktop. Both are wired by `bindSortControl()`, and
 `setSort()` / `syncMobileSort()` keep every entry point, the header arrow, and the URL in step.
 
-**The filter row, its menus and the pinned column (desktop, Jan 2027).** Open, the filter panel was
-1,014px tall on a 2K screen at 125% (2048×1152) and hid every game: it drew every option of ~35
-filters at once, though a visitor changes two or three. From 1280px up (`body.fdesk`) the panel, the
-summary line and *Show filters* are gone. The header is 129px and never pushes the list down.
-- **One set of controls, three places.** `#barFilters` is the same element with the same handlers in
-  every layout; `applyFilterMode()` (run by `applyLayout()` and once at boot) decides where it sits:
-  - **menus** (`body.fmenus`, the default): `#filterRow` holds a button per group, and `#barFilters`
-    hangs under the pressed one, showing only the controls whose `data-m` names that menu (`.m-on`).
-  - **pinned** (`body.fpinned`): *All filters* moves it into `#fside`, a 320px column beside the
-    list that sticks on screen and scrolls by itself; the four sections fold there as in the panel.
-    Saved in `localStorage["qtpd.filtersPinned"]`, and offered from `PIN_MIN_W` = 1680px, the least
-    that still fits every table column beside it. A narrower window shows the row and keeps the choice.
-  - **panel** (under 1280px): everything below, unchanged.
+**The filter row and its menus (desktop, Jan 2027).** Open, the filter panel was 1,014px tall on a 2K
+screen at 125% (2048×1152) and hid every game: it drew every option of ~35 filters at once, though a
+visitor changes two or three. From 1280px up (`body.fdesk`) the panel, the summary line and *Show
+filters* are gone. The header is 129px and never pushes the list down.
+- **One set of controls.** `#barFilters` is the same element with the same handlers everywhere.
+  `#filterRow` holds a button per group, and `#barFilters` hangs under the pressed one, showing only the
+  controls whose `data-m` names that menu (`.m-on`). Under 1280px it is the panel below, unchanged.
+- **All filters** opens the same element with every group (`.fm-all`): 1,120px wide, over the list from
+  its left edge, closed by its *Show N games* button, Esc, or a click on the list. The first version was
+  a 320px column beside the list. It moved View and Display, took the filter row away and squeezed the
+  table (owner, the same day), so now nothing outside the panel moves.
 - **Adding a filter:** give its `.field` a `data-m`, its summary chip a key in `MENU_OF` (a
-  `flag_*` key goes to Features by itself) and its default a line in `MENU_RESET`.
+  `flag_*` key goes to Features by itself) and its off state a line in `MENU_RESET`.
   `test_filter_row.mjs` fails if a control belongs to no menu.
 - **What is on is worked out once.** `renderSummary()` builds the phone's chips and, from the same
-  calls, the list each button shows (`chip()`'s third argument is the shorter wording). Changed = gold
-  with a ✕ that puts the group back to its defaults; the landing view's three defaults are named in
-  grey (*Released*, *100+*, *no adult*). Features' ✕ restores `ADULT_DEFAULT`, never Any.
+  calls, `_on`: the list each button shows (`chip()`'s third argument is the shorter wording).
+- **Gold means "this is hiding games"**, whoever turned it on, and comes with a ✕ that turns it off.
+  A setting that hides nothing is named in grey: the *Released* / *Upcoming* list, full-price QTPD,
+  all-time scores, *adult included*.
 - **Tags keep their cycle chips**, in the row after the Tags button, with the linger and fade.
 - **A menu stays open while its filters change** and closes on a click elsewhere, Esc, its button, or
   once it has scrolled off. The outside-click listener is in the capture phase because a tag chip is
   redrawn by its own click. Esc first closes what is open inside the menu.
 - **View sits at the end of the row**, Preview and Colour in *Display*, and the grid's colour key at
-  the end of its sort line, so `#resultBar` takes no height; pinned, it is back over the list.
+  the end of its sort line, so `#resultBar` takes no height.
 - **One line, so a shelf never pushes the list down** (`fitFilterRow()`). Short of room, each button
-  names one filter and counts the rest (*on sale +1*), then tag chips fold behind a *+N* that opens
-  Tags. Under 2000px *Sort* goes (the headers and the grid's own line sort), under 1880px Wishlist and
-  Publisher share *More*, under 1680px *All filters* goes. Every shelf fits from 1366px up; a long
-  list of hand-picked filters can still wrap it.
+  names one filter and counts the rest (*on sale +1*), then the row drops words (`.tight`: *All*,
+  *Released*, *Clear*), then tag chips fold behind a *+N* that opens Tags. Under 2000px *Sort* goes (the
+  headers and the grid's own line sort), under 1880px Wishlist and Publisher share *More*. Every shelf
+  fits from 1280px up; a long list of hand-picked filters can still wrap it.
+
+**What is hidden, and why (Jan 2027).** The page opens on two filters, 100+ reviews and no adult games,
+which leave out 79% of the catalogue; the review floor alone accounts for 98% of that. Nothing said so.
+- **The count** reads *30,915 of 146,317 games*, with a *115,402 hidden* button (`hidPill()`, also on the
+  phone's line). `openWhy()` gives each filter a line: how many games come back if it alone is turned off
+  (`countAfter()` runs the real filters on a copy of the state), and how many two or more leave out
+  together, so the numbers add up. Not shown for a typed search, which asked for particular games. Games
+  of unknown status are left out of the total, being listed by search only.
+- **Clear all** (`clearAll()`) turns off every filter and the search. **It never turns off the adult
+  filter**: that goes only by its own ✕, its line in the breakdown, or its control (CLAUDE.md). The
+  *Features* ✕ clears the other features first and reaches the adult filter only when it is alone.
+  The list (Released / Upcoming) and the sort stay.
+- **Recommended filters** (`resetAll()`) is the way back: the logo, a line in the breakdown, and the
+  Clear all button itself once there is nothing left to clear.
+- Released is a list, not a filter: 67k upcoming games have no price, reviews or QTPD, and fetching
+  them costs ~12 MB. The breakdown links to them.
 
 **Filters & controls.** All of it lives in **four collapsible accordion sections** whose
 open/closed state persists in `localStorage["qtpd.sections"]` (§3.4 L1). Defaults per group are
@@ -3025,29 +3040,22 @@ sort-only.
 
 Outside the accordions: the **title search**, the **wishlist import** row (a global action,
 §12), and — when the bar is collapsed — the **filter summary line** of clickable chips with
-inline popover editors, a **`Reset`** chip, and the **`sorted by …`** chip that is how sorting
+inline popover editors, a **Clear all** / **Recommended filters** button, and the **`sorted by …`** chip that is how sorting
 is reached on mobile (§3.4 L2, R5, R6). The `.bar-tools` cluster holds the **view switcher**
 (Table · Card · Grid) and **`Lucky`** (random pick from the filtered set, shown only once a
 filter is active), **`CSV`** (column-picker export of the whole filtered set) and **`🔗`**
 (copy the current state URL).
 
-**The landing view's defaults are on the summary line (2026-11-09, owner).** Min reviews 100+,
-Adult content *Exclude* and *Released* only each get a chip while they are at their default —
-`reviews: 100/1k/5k+`, `no adult`, `released only`, the same text the chip carries when a user
-picks that setting — so the line answers "why is this not all 136k games" and each default is one
-click from its popover. They are **muted** (`.sumf.plain.dflt`, the `sorted by` chip's look), not
-gold: gold means *changed from the default* on this page, and **Reset** and **Lucky** still key
-off changed filters only, so the landing view shows neither. A default chip is drawn only while
-that default is actually narrowing the list — a typed title search lifts all three
-(`searching()` / `adultMode()` / `releaseMode()`), Find similar and the Publisher filter lift the
-review floor only, Wishlist and a future-dated `year:` lift *Released*, and the review floor skips
-upcoming games, so its chip is dropped in the Upcoming view. A chip never names a filter that is
-not running. Once a default is changed, its chip turns gold in the same slot (`renderSummary()`,
-`DEFAULT_TIPS`).
+**The landing view's defaults are on the summary line (2026-11-09, owner).** Min reviews 100+ and
+Adult content *Exclude* each get a chip while they are at their default (`reviews 100+`, `no adult`), so
+the line answers "why is this not every game" and each is one click from its popover. They were muted
+until Jan 2027 and are gold now (*What is hidden, and why*). A default's chip is drawn only while it is
+narrowing the list: a typed title search lifts both (`searching()` / `adultMode()`), Find similar and
+the Publisher filter lift the review floor only, and the floor skips upcoming games (`revNarrows()`). A
+grey chip names the list: *released games*, *upcoming games* or *released + upcoming*. **Lucky** still
+keys off changed filters only.
 
-The **QTPD logo wordmark doubles as a filter toggle** — clicking it opens/closes the whole
-filter nav (identical to the "Show / Hide filters" collapse handle, which stays). The logo is a
-real `<button>` (keyboard-focusable, `title`/`aria-label` set) rather than a decorative `<div>`.
+The **QTPD logo goes home**: the recommended filters, no search, sorted by QTPD, top of the list.
 
 **Sort.** Click any header to sort (`setSort`); the active header shows a gold arrow
 **absolutely positioned under its first letter** (the last one for hours), so it costs no column width or row height
@@ -3129,8 +3137,7 @@ down (`HR_DOWN` = 10 px) slides it away. Phones (`body.narrow`) keep their own a
   disarms only where sticky and in-flow positions coincide — at the very top when shown, or
   scrolled back into its own space when hidden.
 - An open filter menu hangs from the bar, so the bar arms only once the menu is off screen too, and
-  closes it. Opened while the bar is stuck, a menu scrolls inside the viewport. The pinned column
-  sticks under the bar while that is shown.
+  closes it. Opened while the bar is stuck, a menu scrolls inside the viewport.
 - It never slides away from someone using it: focus in the bar (typing in search), an open
   suggestion list or an open popover.
 - **`/`** anywhere (not while typing, not with a modifier, not over the review digest) reveals
@@ -3157,8 +3164,8 @@ the corners and keeps a swipe in the open panel from scrolling the list.
   jump to the box as well.
 
 Two things are deliberately **not** serialized: the **hidden-games list** (session-only, see
-*Thumbnails & hiding*) and the four `localStorage` preferences — `qtpd.view`,
-`qtpd.sections`, `qtpd.tagsCollapsed`, `qtpd.filtersPinned` — which are per-device chrome, not the query a link is
+*Thumbnails & hiding*) and the three `localStorage` preferences — `qtpd.view`,
+`qtpd.sections`, `qtpd.tagsCollapsed` — which are per-device chrome, not the query a link is
 meant to reproduce. The `qmin`/`qmax` range is written only once the slider is manually moved
 (`qRangeTouched`), since it otherwise auto-fits the result set. Pagination is infinite-scroll
 at a fixed **`PAGE_SIZE = 66`** per page. *(The `100 / 500 / 2000` selector is gone —
@@ -4062,6 +4069,13 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **The page says what it hides (1 Jan 2027).** The landing view showed 30,915 of 146,381 games with
+  nothing that looked switched on. Its two default filters are now gold like any other, with a ✕; a
+  *115,402 hidden* button beside the count says which filter leaves out how many and can show them;
+  *Reset* became *Clear all*, which never reveals adult games; the logo and *Recommended filters* go
+  back. *All filters* is a wide panel over the list instead of a column that squeezed it, so the bar
+  stays put and it works from 1280px. §11 *The filter row*, *What is hidden, and why*.
 
 - **Desktop filters take one line (1 Jan 2027).** The owner's screenshot showed the open panel filling
   a 2K screen. The filters are now a row of buttons, each opening a menu over the list, or a column

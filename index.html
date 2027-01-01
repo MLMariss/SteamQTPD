@@ -1271,12 +1271,13 @@
      close to the .sumf filter chips they sit beside. */
   .filter-summary .chip{margin:3px 3px 3px 0; padding:3px 10px; font-size:13px}
   .filter-summary .sumf.plain{background:var(--panel); border-color:var(--line); color:var(--muted)}
-  /* #8 — warning-styled Reset, floated to the line's top-right corner, level with the chips. Solid,
-     because outlined it looked like one more excluded tag beside it (Ineska 42). */
-  .filter-summary .sumreset{float:right; margin:3px 0 0 10px; appearance:none; background:var(--coral);
-        border:1px solid var(--coral); color:#160c10; font-family:var(--mono); font-size:12px; font-weight:600;
-        letter-spacing:.04em; text-transform:uppercase; padding:3px 12px; border-radius:7px; cursor:pointer}
-  .filter-summary .sumreset:hover{background:#ffb0b0; border-color:#ffb0b0}
+  /* Clear all / Recommended filters, floated to the line's top-right corner, level with the chips. Words
+     alone: it is there from the first view on, so it must not shout, and with an outline it looked like
+     one more excluded tag (Ineska 42). */
+  .filter-summary .sumreset{float:right; margin:3px 0 0 10px; appearance:none; background:none; border:1px solid transparent;
+        color:var(--coral); font-family:var(--mono); font-size:13px; padding:2px 4px; border-radius:7px; cursor:pointer}
+  .filter-summary .sumreset:hover{border-color:currentColor}
+  .filter-summary .sumreset.home{color:var(--blue)}
   .filter-summary .sumreset:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
 
   /* Popover host — shared by the L2 summary editors and the L4 CSV column-picker. */
@@ -1918,20 +1919,19 @@
   }
   @media (prefers-reduced-motion:reduce){ .qfill{transition:none} .section-head .sec-caret{transition:none} }
 
-  /* ── The filter row, its menus and the pinned column (desktop, Jan 2027) ───────────────────────
+  /* ── The filter row and its menus (desktop, Jan 2027) ─────────────────────────────────────────
      Open, the filter panel was ~1000px tall on a 2K screen and hid every game, because it drew every
      option of ~35 filters at once. On a window with room for the table (body.fdesk) the same controls,
-     the same elements, are now drawn one group at a time:
-       body.fmenus   a row of buttons under the search box; #barFilters hangs under the pressed one as
-                     a menu, over the list, showing only that group (.m-on on [data-m]);
-       body.fpinned  "All filters": #barFilters sits in .fside, a column beside the list.
-     Under 1280px neither class is set and the panel works as it always has. applyFilterMode(). */
+     the same elements, are now drawn one group at a time: a row of buttons under the search box, and
+     #barFilters hangs under the pressed one as a menu, over the list, showing only that group (.m-on
+     on [data-m]). "All filters" (.fm-all) opens it with every group. Under 1280px the class is not set
+     and the panel works as it always has. applyFilterMode(). */
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-  .frow, .fside{display:none}
-  body.fdesk .topbar .filter-summary, body.fdesk .collapse-handle, body.fmenus .resultbar{display:none}
-  body.fmenus .barwrap{position:relative}
-  body.fmenus .barwrap:has(.fm-open){overflow:visible}
-  body.fmenus .frow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px var(--pad-x);
+  .frow{display:none}
+  body.fdesk .topbar .filter-summary, body.fdesk .collapse-handle, body.fdesk .resultbar{display:none}
+  body.fdesk .barwrap{position:relative}
+  body.fdesk .barwrap:has(.fm-open){overflow:visible}
+  body.fdesk .frow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px var(--pad-x);
         min-height:52px; box-sizing:border-box; border-top:1px solid var(--line)}
   .frow-end{display:flex; align-items:center; gap:8px; margin-left:auto}
   .fbg{display:inline-flex}
@@ -1944,7 +1944,7 @@
   .fb-x{display:none; padding:0 10px 0 7px; border-left:0; border-radius:0 9px 9px 0}
   .fb:hover, .fb-x:hover{color:var(--text); border-color:var(--muted-2)}
   .fb:focus-visible, .fb-x:focus-visible{outline:2px solid var(--blue); outline-offset:1px}
-  /* Changed from the default = gold, as everywhere on the page, and its caret becomes a ✕. */
+  /* Gold = this filter is hiding games, whoever turned it on, and its caret becomes a ✕ that turns it off. */
   .fbg.on > :is(.fb, .fb-x){background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
   .fbg.on > .fb{border-right:0; border-radius:9px 0 0 9px; padding-right:3px}
   .fbg.on > .fb::after{content:none}
@@ -1954,9 +1954,11 @@
   .fbg.open{border-radius:9px; outline:2px solid var(--blue); outline-offset:1px}
   .fb.fb-reset{border-color:transparent; background:none; color:var(--coral); padding:0 8px}
   .fb.fb-reset:hover{border-color:var(--coral); color:#ffb0b0}
+  .fb.fb-reset.home{color:var(--blue)}
+  .fb.fb-reset.home:hover{border-color:var(--blue); color:var(--text)}
   .fb.fb-more{height:26px; padding:0 8px; border-radius:999px; border-style:dashed}
   .fb[hidden], .fbg[data-fm="more"]{display:none}
-  .fb-pin svg{flex:none}
+  .fbg > .fb svg{flex:none}
   .ftags{display:contents}
   .ftags .chip{font-size:13px; padding:3px 10px}
   .ftags .sumlbl{font-family:var(--mono); font-size:13px; color:var(--muted-2)}
@@ -1973,20 +1975,26 @@
   /* Sort is the one button that is also elsewhere (the table's headers, the grid's own line), so it is
      the one to go where a shelf's filters would not fit beside it. */
   @media (max-width:1999px){ #rowSort{display:none} }
-  @media (max-width:1679px){ .fb-pin{display:none} }          /* PIN_MIN_W: no room for the column */
+  /* Short of room (fitFilterRow): All filters → All, Released games → Released, Clear all → Clear. */
+  .frow.tight .fb-w{display:none}
+  body.fdesk .frow.tight, .frow.tight .frow-end{gap:5px}
+  .frow.tight .fb{padding-left:6px; padding-right:6px; gap:5px; font-size:12.5px}
+  .frow.tight .fb-x{padding-left:5px; padding-right:7px}
+  @media (max-width:1365px){ .frow.tight .fb::after{display:none} }
+  .fbg[data-fm="release"] .fb-w{font-weight:500; color:var(--text)}
   @media (max-width:1535px){
-    body.fmenus .frow, .frow-end{gap:6px}
+    body.fdesk .frow, .frow-end{gap:6px}
     .frow .fb{padding-left:8px; padding-right:8px; gap:6px; font-size:12.5px}
     .frow .fbg.on > .fb{padding-right:2px}
     .frow #viewSwitch button{padding-left:8px; padding-right:8px; font-size:12.5px}
   }
   @media (max-width:1439px){
-    body.fmenus .frow, .frow-end{gap:5px}
+    body.fdesk .frow, .frow-end{gap:5px}
     .frow .fb{padding-left:6px; padding-right:6px; gap:5px}
     .frow .fb-x{padding-left:5px; padding-right:7px}
   }
 
-  /* Both desktop layouts draw a filter as one line: its name, then its buttons. */
+  /* A menu draws a filter as one line: its name, then its buttons. */
   body.fdesk .bar-filters{--ctl-h:32px; border-top:0; cursor:auto}
   body.fdesk .bar-filters .ctl-row{display:grid; gap:8px 34px; align-items:center; margin:0; padding:0; min-height:0; cursor:auto}
   body.fdesk .bar-filters .section-body, body.fdesk .bar-filters .tagrail-wrap{cursor:auto}
@@ -2002,69 +2010,70 @@
   body.fdesk .ct-all{display:none}
   body.fdesk .chip .ct{min-width:calc(var(--d) * 1ch)}
 
-  body.fmenus .topbar.compact .bar-filters.fm-open{display:block}
-  body.fmenus .bar-filters{position:absolute; z-index:44; top:var(--fm-y,100%); left:var(--fm-x,12px); width:max-content;
+  body.fdesk .topbar.compact .bar-filters.fm-open{display:block}
+  body.fdesk .bar-filters{position:absolute; z-index:44; top:var(--fm-y,100%); left:var(--fm-x,12px); width:max-content;
         max-width:min(1060px, calc(100% - 2 * var(--pad-x))); box-sizing:border-box; padding:14px 16px;
         max-height:calc(100vh - var(--nav-h,130px) - 14px); overflow-y:auto; overscroll-behavior:contain;
         scrollbar-width:thin; scrollbar-color:var(--muted-2) transparent;
         background:#1a2336; border:1px solid var(--line); border-radius:12px; box-shadow:0 18px 44px #000c, 0 0 0 1px #0004}
   /* …with a publisher list open it must not scroll: the list hangs below the menu's own edge */
-  body.fmenus .bar-filters:has(#coSug:not([hidden])){overflow:visible}
-  body.fmenus .bar-filters :is([data-m]:not(.m-on), .ctl-row:not(:has(.m-on)):not(.m-on), .section-head, .section-head-wrap){display:none}
-  body.fmenus .bar-filters .filter-section{display:block; border:0}
-  body.fmenus .bar-filters .filter-section:not(:has(.m-on)){display:none}
-  body.fmenus .bar-filters .filter-section .section-body{display:block; padding:0}
-  body.fmenus .bar-filters .tagsearch{flex-basis:210px}
-  body.fmenus .bar-filters [data-m="features"]{grid-template-columns:auto auto}
-  body.fmenus .bar-filters #dispGrp.m-on{display:grid; grid-template-columns:auto auto; gap:8px 18px; align-items:center; justify-items:start}
+  body.fdesk .bar-filters:has(#coSug:not([hidden])){overflow:visible}
+  body.fdesk .bar-filters :is([data-m]:not(.m-on), .ctl-row:not(:has(.m-on)):not(.m-on), .section-head, .section-head-wrap){display:none}
+  body.fdesk .bar-filters .filter-section{display:block; border:0}
+  body.fdesk .bar-filters .filter-section:not(:has(.m-on)){display:none}
+  body.fdesk .bar-filters .filter-section .section-body{display:block; padding:0}
+  body.fdesk .bar-filters .tagsearch{flex-basis:210px}
+  body.fdesk .bar-filters [data-m="features"]{grid-template-columns:auto auto}
+  body.fdesk .bar-filters #dispGrp.m-on{display:grid; grid-template-columns:auto auto; gap:8px 18px; align-items:center; justify-items:start}
   /* the price itself first, then the two settings about QTPD */
-  body.fmenus .bar-filters [data-section="value"] .field:has(#qb-after){order:1}
-  body.fmenus .bar-filters .rangefield{order:2}
+  body.fdesk .bar-filters [data-section="value"] .field:has(#qb-after){order:1}
+  body.fdesk .bar-filters .rangefield{order:2}
 
-  /* The pinned column. Its track runs the length of the list, and the column sticks inside it, under
-     the top bar while that is showing. 320px is the least that holds every filter's buttons, and
-     1680px the least window that still fits every table column beside it (PIN_MIN_W). */
-  :root{--side-w:320px}
-  body.fpinned .wrap.body{display:flow-root; position:relative; padding-left:calc(var(--gut) + var(--side-w) + 12px)}
-  body.fpinned .fside{display:block; position:absolute; z-index:5; top:10px; bottom:70px; left:var(--gut); width:var(--side-w)}
-  .fside-in{position:sticky; top:10px; display:flex; flex-direction:column; max-height:calc(100vh - var(--nav-h,76px) - 20px);
-        box-sizing:border-box; background:linear-gradient(180deg,#1a2336,#161e2f); border:1px solid var(--line); border-radius:14px}
-  body.hr-ready .fside-in{transition:top .2s ease}
-  body.hr-armed.hr-shown .fside-in{top:calc(var(--nav-h,0px) + 10px)}
-  .fside-head{display:flex; align-items:center; gap:4px; padding:8px 8px 8px 14px; border-bottom:1px solid var(--line);
-        font-family:var(--mono); font-size:13px; color:var(--text)}
-  .fside-head > span{margin-right:auto}
-  .fside-head .fb{height:28px; font-size:12px; padding:0 9px}
-  .fside-body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--muted-2) transparent}
-  body.fpinned .bar-filters{display:flex; flex-direction:column; padding:4px 13px 12px}
-  /* release first, then the sections, then the wishlist and publisher boxes, as on a phone */
-  body.fpinned .bar-filters > .ctl-row{display:contents}
-  body.fpinned .bar-filters [data-m="release"]{padding:8px 0}
-  body.fpinned .bar-filters :is([data-m="wishlist"], [data-m="co"]){order:2; padding-top:10px}
-  body.fpinned .bar-filters [data-m="wishlist"]{border-top:1px solid var(--line)}
-  body.fpinned .bar-filters .filter-section{display:block; order:1; border-top:1px solid var(--line)}
-  body.fpinned .bar-filters .filter-section > .section-head,
-  body.fpinned .bar-filters .section-head-wrap > .section-head{padding:11px 2px; flex-wrap:nowrap}
-  body.fpinned .bar-filters .section-head .sec-count{margin-left:auto; flex-basis:auto}
-  body.fpinned .bar-filters .filter-section.open > .section-body{padding:0 0 13px}
-  body.fpinned .bar-filters .seg button{font-size:12px; padding-left:5px; padding-right:5px}
-  body.fpinned .bar-filters .seg.salestep .saleval{font-size:12px}
-  body.fpinned .bar-filters .pricesep:first-child{display:none}
-  body.fpinned .bar-filters .numinput input{width:48px}
-  body.fpinned .bar-filters :is(.cowrap, .wishbox){flex:1 1 200px}
-  body.fpinned .bar-filters .wishbox input{width:auto; flex:1; min-width:0}
-  body.fpinned .bar-filters .taglegend{display:none}
-  body.fpinned .bar-filters .tagsearch{flex:1 1 120px}
-  body.fpinned .bar-filters .tagmode-lbl{display:none}
-  body.fpinned .bar-filters .tagmode .seg button{padding:0 10px; height:32px}
-  body.fpinned .bar-filters .taggroup{gap:6px}
-  body.fpinned .bar-filters .grouplabel{width:auto; flex-basis:100%; text-align:left; font-size:12px}
-  body.fpinned .bar-filters .grouptags{flex-basis:100%; gap:6px}
-  body.fpinned .bar-filters .chip{font-size:12.5px; padding:3px 9px; max-width:100%; white-space:normal; text-align:left}
-  body.fpinned .bar-filters .tag-mini{position:static; padding:0 0 10px; flex-wrap:wrap}
-  body.fpinned .bar-filters .tag-mini:not(:empty){display:flex}
-  body.fpinned .bar-filters .filter-section.open .tag-mini{display:none}
-  @media (max-width:1879px){ :root:has(body.fpinned){--cell:8px} }   /* the column takes what the wide cells need */
+  /* All filters: every group at once, over the list from its left edge down to the bottom of the window.
+     The bar above it does not change, and the list under it does not move. */
+  body.fdesk .topbar.compact .bar-filters.fm-all{display:grid; grid-template-columns:1fr 1fr; gap:0 40px; align-items:start;
+        top:calc(100% + 6px); left:0; width:min(1120px, 100%); max-width:none; padding:0 20px}
+  .bar-filters.fm-all > *{grid-column:1 / -1}
+  body.fdesk .bar-filters.fm-all > .ctl-row{grid-template-columns:auto 1fr 1fr; padding:16px 0 2px}
+  body.fdesk .bar-filters.fm-all > .ctl-row .wishrow{flex-wrap:nowrap}
+  .bar-filters.fm-all :is(.cowrap, .wishbox){flex:1; min-width:0}
+  .bar-filters.fm-all .wishbox input{width:auto; flex:1; min-width:0}
+  .bar-filters.fm-all .filter-section{padding:10px 0 4px}
+  .bar-filters.fm-all .filter-section:is([data-section="value"], [data-section="quality"]){grid-column:auto}
+  .bar-filters.fm-all .filter-section::before{display:block; margin:0 0 9px; padding-bottom:6px; border-bottom:1px solid var(--line);
+        font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--gold)}
+  .bar-filters.fm-all [data-section="value"]::before{content:"Value"}
+  .bar-filters.fm-all [data-section="quality"]::before{content:"Quality"}
+  .bar-filters.fm-all [data-section="flags"]::before{content:"Features"}
+  .bar-filters.fm-all [data-section="tags"]::before{content:"Tags"}
+  body.fdesk .bar-filters.fm-all [data-m="features"]{grid-template-columns:repeat(3, 1fr); gap:8px 30px}
+  .bar-filters.fm-all [data-m="features"] .seg button{padding-left:6px; padding-right:6px}
+  .bar-filters.fm-all .field:has([data-deck]){order:1; grid-column:span 2}      /* the widest, so last and across two columns */
+  .fm-foot{display:flex; align-items:center; gap:10px; position:sticky; bottom:0; z-index:2; margin:0 -20px; padding:10px 20px;
+        background:#1a2336; border-top:1px solid var(--line)}
+  .fb.fm-done{margin-left:auto; background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
+  .fb.fm-done:hover{border-color:var(--gold); color:var(--gold)}
+  body:not(.fdesk) .fm-foot{display:none}
+
+  /* How many games the filters leave out, beside the count; opens the breakdown (openWhy). */
+  .hidpill{appearance:none; font-family:var(--mono); font-size:13px; line-height:1; padding:6px 10px; margin:-4px 0 -4px 4px;
+        border-radius:999px; border:1px solid var(--gold-deep); background:var(--gold-soft); color:var(--gold); cursor:pointer; white-space:nowrap}
+  .hidpill:hover{border-color:var(--gold)}
+  .filter-summary .hidpill{padding:5px 8px; margin:0 1px}
+  .hidpill:focus-visible{outline:2px solid var(--blue); outline-offset:1px}
+  .popover.whypop{max-width:none; width:min(500px, calc(100vw - 16px)); box-sizing:border-box; padding:16px 18px; max-height:calc(100vh - 16px);
+        overflow:auto; background:#1a2336; font-size:13.5px; line-height:1.45; color:var(--muted)}
+  .whypop .wy-t{font-size:15px; font-weight:600; color:var(--title)}
+  .whypop .wy-s{margin:3px 0 10px}
+  .whypop .wy-l{display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--line)}
+  .whypop .wy-l > span{min-width:0; overflow-wrap:anywhere}
+  .whypop .wy-l b{display:block; font-weight:600; color:var(--text)}
+  .whypop .wy-n{margin-left:auto; flex:none; font-family:var(--mono); color:var(--gold)}
+  .whypop .pop-opt{flex:none}
+  .whypop .wy-r{padding:8px 0; border-top:1px solid var(--line); font-size:12.5px}
+  .whypop .wy-f{display:flex; flex-wrap:wrap; gap:8px; padding-top:12px; border-top:1px solid var(--line)}
+  .whypop .wy-f [disabled]{opacity:.55; cursor:default}
+  @media (max-width:1535px){ body.fdesk .meta .meta-more{display:none} }       /* room for the pill beside the search box */
 
   /* ---- Review Digest (REVIEW_DIGEST_PLAN.md) -------------------------------------
      Pulls 500 real Steam reviews on demand and packages them, with the AI prompt
@@ -2201,8 +2210,7 @@ try{
   // Detailed view is a table on desktop, cards on mobile — so layout-card is purely
   // viewport-driven (the Table/Card buttons just relabel the same detailed view per device).
   if(_narrow) document.body.classList.add("narrow");
-  else document.body.classList.add("fdesk", localStorage.getItem("qtpd.filtersPinned") === "1"
-    && matchMedia("(min-width:1680px)").matches ? "fpinned" : "fmenus");
+  else document.body.classList.add("fdesk");
   // Tags collapse by choice, or automatically below 1366px where the open table no longer fits.
   if(localStorage.getItem("qtpd.tagsCollapsed") === "1" || matchMedia("(max-width:1365px)").matches)
     document.body.classList.add("tags-collapsed");
@@ -2216,7 +2224,7 @@ try{
   <div class="barwrap">
     <div class="bar-main">
       <div class="brand">
-        <button class="logo" id="logoToggle" type="button" title="Back to the start — clear every filter, the search box and the sort, and return to the top of the list." aria-label="Back to the start">Q<b>T</b>PD</button>
+        <button class="logo" id="logoToggle" type="button" title="Home — the list as the page opens: recommended filters, no search, sorted by QTPD." aria-label="Home">Q<b>T</b>PD</button>
         <h1 class="tagline"><span class="tl-pre">Steam games ranked by </span>quality time per dollar</h1>
       </div>
       <label class="search" id="searchBox" title="Search — game titles. Words match in any order, also inside longer words; case, accents and punctuation are ignored. &quot;a phrase&quot; = those whole words in order · =&quot;Title&quot; = exactly that title · -word = leave out · a OR b = either · year:2020, year:2015-2018, before:2010, after:2022 = release date (also before:2024-06, after:2024-03-15).">
@@ -2391,24 +2399,24 @@ try{
 
     <!-- The desktop filters (ARCHITECTURE.md §11, "The filter row"). One button per group of filters,
          naming what is on; each opens #barFilters below as a menu holding that group's controls only.
-         "All filters" pins the same controls beside the list instead. Under 1280px this row is hidden
+         "All filters" opens it with all of them. Under 1280px this row is hidden
          and the summary line, #barFilters as a panel and "Show filters" do the job. -->
     <div class="frow" id="filterRow" role="group" aria-label="Filters">
-      <button class="fb fb-pin" id="pinBtn" type="button" title="All filters — pin every filter in a column beside the list, so several can be changed without opening a menu each time."><svg width="15" height="13" viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".7" y=".7" width="13.6" height="11.6" rx="2"/><path d="M5.2 1v11"/></svg>All filters</button>
-      <span class="fbg" data-fm="release"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Release — which catalogue the list is made from: games out now, games announced but not out yet, or both."><span class="fb-l">Release</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Release back to its default" aria-label="Clear Release">✕</button></span>
-      <span class="fbg" data-fm="price"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Price — price range, sales, lowest price on file, and the QTPD range itself."><span class="fb-l">Price</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Price back to its default" aria-label="Clear Price">✕</button></span>
-      <span class="fbg" data-fm="length"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Length — how many hours a game takes, and which median the Playtime column sorts by."><span class="fb-l">Length</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Length back to its default" aria-label="Clear Length">✕</button></span>
-      <span class="fbg" data-fm="rating"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Rating — minimum review score, over which period, and whether it is rising or falling."><span class="fb-l">Rating</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Rating back to its default" aria-label="Clear Rating">✕</button></span>
-      <span class="fbg" data-fm="reviews"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Reviews — how many reviews a game needs to be listed."><span class="fb-l">Reviews</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Reviews back to its default" aria-label="Clear Reviews">✕</button></span>
-      <span class="fbg" data-fm="dates"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Dates — when a game came out, and when it was last updated."><span class="fb-l">Dates</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Dates back to its default" aria-label="Clear Dates">✕</button></span>
-      <span class="fbg" data-fm="features"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Features — Early Access, demos, AI, DRM, anti-cheat, co-op, controller, Steam Deck, adult content and more."><span class="fb-l">Features</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Features back to its default" aria-label="Clear Features">✕</button></span>
-      <span class="fbg" data-fm="wishlist"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Wishlist — load your Steam wishlist and show only those games."><span class="fb-l">Wishlist</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Wishlist back to its default" aria-label="Clear Wishlist">✕</button></span>
-      <span class="fbg" data-fm="co"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Publisher — only games by one publisher or developer."><span class="fb-l">Publisher</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Publisher back to its default" aria-label="Clear Publisher">✕</button></span>
-      <span class="fbg" data-fm="more"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="More — your Steam wishlist, and games by one publisher or developer."><span class="fb-l">More</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — More back to its default" aria-label="Clear More">✕</button></span>
-      <span class="fbg" data-fm="tags"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Tags — genre, theme and mode. Require a tag, or exclude it."><span class="fb-l">Tags</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Clear — Tags back to its default" aria-label="Clear Tags">✕</button></span>
+      <span class="fbg" data-fm="all"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="All filters — every filter at once, in a panel over the list. Close it to see the games." aria-label="All filters"><svg width="15" height="13" viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".7" y=".7" width="13.6" height="11.6" rx="2"/><path d="M5.2 1v11"/></svg><span class="fb-l">All<span class="fb-w"> filters</span></span></button></span>
+      <span class="fbg" data-fm="release"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Release — which catalogue the list is made from: games out now, games announced but not out yet, or both."><b class="fb-v"></b><span class="fb-w">games</span></button></span>
+      <span class="fbg" data-fm="price"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Price — price range, sales, lowest price on file, and the QTPD range itself."><span class="fb-l">Price</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Price filter" aria-label="Turn off the Price filter">✕</button></span>
+      <span class="fbg" data-fm="length"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Length — how many hours a game takes, and which median the Playtime column sorts by."><span class="fb-l">Length</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Length filter" aria-label="Turn off the Length filter">✕</button></span>
+      <span class="fbg" data-fm="rating"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Rating — minimum review score, over which period, and whether it is rising or falling."><span class="fb-l">Rating</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Rating filter" aria-label="Turn off the Rating filter">✕</button></span>
+      <span class="fbg" data-fm="reviews"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Reviews — how many reviews a game needs to be listed."><span class="fb-l">Reviews</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Reviews filter" aria-label="Turn off the Reviews filter">✕</button></span>
+      <span class="fbg" data-fm="dates"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Dates — when a game came out, and when it was last updated."><span class="fb-l">Dates</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Dates filter" aria-label="Turn off the Dates filter">✕</button></span>
+      <span class="fbg" data-fm="features"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Features — Early Access, demos, AI, DRM, anti-cheat, co-op, controller, Steam Deck, adult content and more."><span class="fb-l">Features</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Features filter" aria-label="Turn off the Features filter">✕</button></span>
+      <span class="fbg" data-fm="wishlist"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Wishlist — load your Steam wishlist and show only those games."><span class="fb-l">Wishlist</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Wishlist filter" aria-label="Turn off the Wishlist filter">✕</button></span>
+      <span class="fbg" data-fm="co"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Publisher — only games by one publisher or developer."><span class="fb-l">Publisher</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Publisher filter" aria-label="Turn off the Publisher filter">✕</button></span>
+      <span class="fbg" data-fm="more"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="More — your Steam wishlist, and games by one publisher or developer."><span class="fb-l">More</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no More filter" aria-label="Turn off the More filter">✕</button></span>
+      <span class="fbg" data-fm="tags"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Tags — genre, theme and mode. Require a tag, or exclude it."><span class="fb-l">Tags</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Tags filter" aria-label="Turn off the Tags filter">✕</button></span>
       <span class="ftags" id="rowTags"></span>
       <button class="fb fb-more" id="rowTagsMore" type="button" hidden></button>
-      <button class="fb fb-reset" id="rowReset" type="button" data-reset="1" title="Reset — clear every filter">Reset</button>
+      <button class="fb fb-reset" id="rowReset" type="button" data-reset="1">Clear all</button>
       <span class="frow-end" id="rowEnd">
         <button class="fb" id="rowSort" type="button" data-sumf="sort" title="Sort — what the list is ordered by. The table's column headers sort it too."><span class="fb-l">Sort</span><b class="fb-v"></b></button>
         <span class="fbg" data-fm="display"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Display — hover previews, and how review scores are coloured."><span class="fb-l">Display</span></button></span>
@@ -2450,7 +2458,7 @@ try{
             <div class="simsug" id="coSug" hidden></div>
           </div>
         </div>
-        <button class="linkbtn" id="clear" style="margin-left:auto" title="Reset all filters — clear every filter, the search box, and the sort back to their defaults. Same as clicking the QTPD wordmark.">Reset all filters</button>
+        <button class="linkbtn" id="clear" style="margin-left:auto" data-reset="1">Clear all</button>
       </div>
 
       <!-- L1: accordion filter sections. Each folds independently; open/closed persists in
@@ -2796,6 +2804,10 @@ try{
              title="Click a tag to require it · again to exclude it · once more to clear. Counts show how many current results have each tag."></div>
         </div></div>
       </div>
+      <div class="fm-foot" data-m="all">
+        <button class="fb fb-reset" id="allReset" type="button" data-reset="1">Clear all</button>
+        <button class="fb fm-done" id="allDone" type="button"></button>
+      </div>
     </div>
 
     <button class="collapse-handle" id="collapseBtn"><span id="collapseLabel">⌄ Show filters</span></button>
@@ -2804,15 +2816,6 @@ try{
 </div>
 
 <div class="wrap body">
-  <!-- Pinned filters: #barFilters moves in here while "All filters" is on (applyFilterMode). -->
-  <aside class="fside" id="fside" aria-label="Filters">
-    <div class="fside-in">
-      <div class="fside-head"><span>Filters</span>
-        <button class="fb fb-reset" id="sideReset" type="button" data-reset="1" title="Reset — clear every filter">Reset</button>
-        <button class="fb" id="unpinBtn" type="button" title="Unpin — put the filters back in the row under the search box.">Unpin</button></div>
-      <div class="fside-body" id="sideBody"></div>
-    </div>
-  </aside>
   <!-- Results bar: the view switcher, sitting on top of the thing it switches, plus a legend
        for the grid's two unlabelled signals (the % and the gold edge). Both were reported as
        "no idea what this is" — the switcher because it had no context, the card marks because
@@ -3085,6 +3088,8 @@ function revFloorOn(){
   if(state.revBands.size === 0) return false;
   return !(searching() && sameSet(state.revBands, REV_DEFAULT));
 }
+const REV_ALL = [0,2,3,4];
+function revNarrows(){ return revFloorOn() && state.revBands.size < REV_ALL.length && releaseMode() !== "upcoming"; }
 function adultMode(){
   const af = state.flags.adultF;
   return (af === "hide" && qNamed()) ? "any" : af;
@@ -4157,12 +4162,15 @@ function cmpTitle(a, b, dir){
   return dir * TITLE_COLLATOR.compare(ak, bk);
 }
 
-function visibleGames(){
-  let g = state.data.games.filter(passNonRange);
-  if(rangeActive()) g = g.filter(x => {
+function listedGames(){
+  const g = state.data.games.filter(passNonRange);
+  return !rangeActive() ? g : g.filter(x => {
     const q = colValue(x);
     return q != null && q >= state.qMinVal && (state.qMaxUnbounded || q <= state.qMaxVal);
   });
+}
+function visibleGames(){
+  const g = listedGames();
   const k = state.sortKey, dir = state.sortDir;
   // The Reviews column (data-sort="rating_pct") sorts on whichever period #3 selects, using
   // the same resolver as the Min rating floor so a sorted list and a filtered one agree.
@@ -4357,7 +4365,7 @@ function render(){
       ? "<b>Loading upcoming games…</b>"
       : (releaseMode() === "upcoming" && UP_STATUS === "error")
       ? "<b>Upcoming games couldn't be loaded.</b><br>Try again later, or switch Release back to Released."
-      : typoMsg() || "<b>No games match these filters.</b><br>Loosen the QTPD range, clear tags, or reset.";
+      : typoMsg() || "<b>No games match these filters.</b><br>Turn off one of the gold filters, or use Clear all.";
     renderMeta();
     return;
   }
@@ -5566,7 +5574,7 @@ function computeFullCounts(){
   let n = 0;
   state.data.games.forEach(g => {
     if(r === "released" ? g.upcoming : (r === "upcoming" && !g.upcoming && !v1Soon(g))) return;
-    n++;
+    if(!g.unknown) n++;                // listed for a typed search only (passNonRange), so not "hidden" either
     canonSet(g).forEach(t => counts[t] = (counts[t]||0)+1);
   });
   state.scopeCount = n;                // the meta line's "/ N games": the same catalogue
@@ -6731,9 +6739,9 @@ function openSectionByName(name){
   const st = loadSectionState();
   if(!st[name]){ st[name] = true; try{ localStorage.setItem("qtpd.sections", JSON.stringify(st)); }catch(e){} applySections(); }
 }
-// Count of non-default filters per section — shown as a small "N active" badge on the header.
+// Count of the filters on per section, the two the page opens with included — shown as a small "N active" badge on the header.
 function sectionActiveCounts(){
-  const revActive = sameSet(state.revBands, REV_DEFAULT) ? 0 : 1;
+  const revActive = revNarrows() ? 1 : 0;
   return {
     value: (state.qBasis !== "after" ? 1 : 0)
          + ((state.minPrice != null || state.maxPrice != null) ? 1 : 0) + (state.priceClass.size < 3 ? 1 : 0)
@@ -6750,7 +6758,7 @@ function sectionActiveCounts(){
       if(F.demo !== "any") n++; if(F.iap !== "any") n++; if(F.online !== "any") n++;
       if(F.drm !== "any") n++; if(F.acct !== "any") n++; if(F.kac !== "any") n++;
       if(F.xplat !== "any") n++; if(F.ws !== "any") n++; if(F.coop !== "any") n++;
-      if(F.ai !== "any") n++; if(F.ctrl !== "any") n++; if(F.deck !== "any") n++; if(F.adultF !== ADULT_DEFAULT) n++;
+      if(F.ai !== "any") n++; if(F.ctrl !== "any") n++; if(F.deck !== "any") n++; if(adultMode() !== "any") n++;
       return n; })(),
   };
 }
@@ -6762,7 +6770,8 @@ function updateSectionCounts(){
   });
 }
 
-// Paint each control gold ONLY when it's been changed from its default — so an open section shows
+// Paint each control gold when it's been changed from its default, and the two filters the page opens
+// with (100+ reviews, no adult) while they hide games — so an open section shows
 // at a glance what's been touched. Mirrors the default definitions in sectionActiveCounts(): a
 // group at its default reads neutral (blue-ish); a non-default group's pressed button(s) go gold
 // via the `.changed` class. Segmented groups are matched by their data-* attribute. Sale/Wishlist
@@ -6778,10 +6787,9 @@ function markChangedControls(){
   setGroup("[data-minscore]",     state.minScore > 0);
   setGroup("[data-ratesrc]",      state.ratingSource !== "recent");
   setGroup("[data-trend]",        state.trendSet.size > 0 && state.trendSet.size < 3);
-  setGroup("[data-rev]",          !sameSet(state.revBands, REV_DEFAULT));
+  setGroup("[data-rev]",          revNarrows());
   setGroup("[data-upd]",          state.updatedWithin !== "any");
   setGroup("[data-rel]",          state.releasedWithin !== "any");
-  setGroup("[data-release]",      state.release !== RELEASE_DEFAULT);
   setGroup("[data-ptmetric]",     state.ptMetric !== "up");
   setGroup('[data-pc="full"],[data-pc="sale"],[data-pc="free"]', state.priceClass.size < 3);
   // FLAGS — all segmented, all tri-state
@@ -6793,7 +6801,7 @@ function markChangedControls(){
     setGroup('[data-flag="xplat"]', F.xplat !== "any");
     setGroup('[data-flag="ws"]',    F.ws    !== "any");
     setGroup("[data-deck]",  F.deck !== "any");
-    setGroup("[data-adult]", F.adultF !== ADULT_DEFAULT);
+    setGroup("[data-adult]", adultMode() !== "any");
     setGroup('[data-flag="ea"]',     F.ea     !== "any");
     setGroup('[data-flag="vrOnly"]', F.vrOnly !== "any");
     setGroup('[data-flag="demo"]',   F.demo   !== "any");
@@ -6888,43 +6896,50 @@ const FLAG_SUM = [
                  text:{hide:"no adult", any:"adult included", only:"adult only"}},
 ].map(f => ({def:"any", ...f,
   sel: v => f.seg ? `[data-${f.seg}="${v}"]` : `[data-flag="${f.key}"][data-val="${v}"]`}));
-// The landing view's three defaults — Min reviews 100+, Adult content Exclude, Released only — are
-// named on the line too (owner, 2026-11-09), so it is clear why the list is not ALL games and each
-// can be clicked away. Muted, not gold: gold on this page means "you changed this", and Reset and
-// Lucky still key off changed filters alone. Each shows only while it is actually narrowing the
-// list: a typed search lifts all three (searching / adultMode / releaseMode), Find similar and the
-// Publisher filter lift the review floor alone, and the floor skips upcoming games — so a chip the
-// search has lifted disappears rather than claiming a filter that is not running. The text is the
-// same one the chip carries when a user picks that setting themselves.
+// Gold means one thing on a chip and on a filter button: this is hiding games (owner, 2027-01-01).
+// That includes the two filters the page opens with, Min reviews 100+ and Adult content Exclude. They
+// used to be grey, so the landing view showed 30,915 of 146,381 games and nothing that looked switched
+// on. A chip that hides nothing (the Released / Upcoming list, full-price QTPD, adult included) is grey.
+// Each default is drawn only while it runs: a typed search lifts both (searching / adultMode), Find
+// similar and the Publisher filter lift the review floor alone, and the floor skips upcoming games.
 const DEFAULT_TIPS = {
   rev:     "On by default: games with fewer than 100 reviews are hidden. A title search lifts it. Click to change.",
-  release: "On by default: released games only. A title search also shows upcoming ones. Click to change.",
   adult:   "On by default: games the Steam store flags as adult are hidden. A title search lifts it. Click to change.",
 };
+let _on = {}, _reset = "";       // what renderSummary() found on, per menu · what the reset button does now
+const RESET_TEXT = {
+  clear: ["Clear all", "Clear all — turn off every filter and the search. Adult games stay hidden until you turn that filter off itself."],
+  home:  ["Recommended filters", "Recommended filters — back to the ones the page opens with: 100 reviews or more, no adult games."],
+};
+const fmtN = n => n.toLocaleString("en-US");
 function renderSummary(){
   const host = $("#filterSummary"); if(!host) return;
   const parts = [];
-  let changed = 0;                                         // chips for filters moved off their default
-  const on = {};                                           // the same, per menu of the desktop filter row (renderFilterRow)
-  const note = (key, text, isChanged) => { const m = menuOf(key); if(m) (on[m] = on[m] || []).push({text, changed:isChanged}); };
+  let changed = 0, hiding = 0;                             // moved off the page's defaults · on, and not the adult default
+  const on = {};                                           // every chip, per menu of the desktop filter row (renderFilterRow)
+  const note = (key, text, lit) => { const m = menuOf(key); if(m) (on[m] = on[m] || []).push({key, text, lit}); };
   // `short`: how the filter row says it, where the button already names the subject.
-  const chip = (key, text, short) => { changed++; note(key, short || text, true); return `<button class="sumf" data-sumf="${key}">${esc(text)}</button>`; };
-  const dchip = (key, text, tip, short) => { note(key, short || text, false); return `<button class="sumf plain dflt" data-sumf="${key}" title="${esc(tip)}">${esc(text)}</button>`; };
+  // `o.def`: a default, with its tip. `o.lit` false: it hides no games.
+  const chip = (key, text, short, {lit = true, def = ""} = {}) => {
+    if(!def) changed++;
+    if(lit && !(def && key === "flag_adultF")) hiding++;
+    note(key, short || text, lit);
+    return `<button class="sumf${lit ? "" : " plain"}" data-sumf="${key}"${def ? ` title="${esc(def)}"` : ""}>${esc(text)}</button>`;
+  };
   const range = (lo, hi, u = "", a = "") => lo == null ? `≤ ${u}${hi}${a}` : hi == null ? `≥ ${u}${lo}${a}` : `${u}${lo}–${u}${hi}${a}`;
-  const revShort = () => { const b = [...state.revBands].sort((x,y)=>x-y), all = [0,2,3,4];
-    return !b.length ? "none" : b.length === 4 ? "any" : b.join() === all.slice(-b.length).join() ? REV_LBLS[b[0]].replace("+","") + "+" : b.map(i => REV_LBLS[i]).join("/"); };
-  const revText = () => { const t = [...state.revBands].sort((a,b)=>a-b).map(i => REV_LBLS[i]).join("/"); return state.revBands.size ? `reviews: ${t}` : "reviews: none"; };
+  const revShort = () => { const b = [...state.revBands].sort((x,y)=>x-y);
+    return b.join() === REV_ALL.slice(-b.length).join() ? REV_LBLS[b[0]].replace("+","") + "+" : b.map(i => REV_LBLS[i]).join("/"); };
   if(state.q) parts.push(chip("q", qLabel()));
   if(state.co.trim()) parts.push(chip("co", `by “${state.co.trim()}”${CO_STATUS === "loading" ? " (loading…)" : CO_STATUS === "error" ? " (unavailable)" : ""}`, `“${state.co.trim()}”`));
-  if(state.qBasis === "before") parts.push(chip("basis", "full-price QTPD"));
+  if(state.qBasis === "before") parts.push(chip("basis", "full-price QTPD", "", {lit:false}));
   // Name the period on the chip — a bare "rating ≥ 70%" hid which score was being tested.
   // Only when the period is the DEFAULT, though: all-time already earns its own chip below,
   // and printing both gave "rating ≥ 70% all-time · all-time scores". The two chips stay
   // separate so each is independently removable; they just never say the same thing twice.
   if(state.minScore > 0) parts.push(chip("minscore", `rating ≥ ${state.minScore}%${state.ratingSource === "recent" ? " 30d" : ""}`, `≥ ${state.minScore}%`));
-  if(state.ratingSource !== "recent") parts.push(chip("ratesrc", "all-time scores", "all-time"));
-  if(!sameSet(state.revBands, REV_DEFAULT)) parts.push(chip("rev", revText(), revShort()));
-  else if(revFloorOn() && releaseMode() !== "upcoming") parts.push(dchip("rev", revText(), DEFAULT_TIPS.rev, revShort()));
+  if(state.ratingSource !== "recent") parts.push(chip("ratesrc", "all-time scores", "all-time", {lit:false}));
+  if(revNarrows()) parts.push(chip("rev", `reviews ${revShort()}`, revShort(), {def: sameSet(state.revBands, REV_DEFAULT) ? DEFAULT_TIPS.rev : ""}));
+  else if(!sameSet(state.revBands, REV_DEFAULT)) changed++;      // every band on: nothing to name, but not how the page opens
   if(state.minPrice != null || state.maxPrice != null){ const lo = state.minPrice != null ? `$${state.minPrice}` : "$0"; const hi = state.maxPrice != null ? `$${state.maxPrice}` : "∞"; parts.push(chip("price", `${lo}–${hi}`, range(state.minPrice, state.maxPrice, "$"))); }
   if(state.priceClass.size < 3){ const lbl = {full:"full price",sale:"on sale",free:"free"}; const t = ["full","sale","free"].filter(c => state.priceClass.has(c)).map(c => lbl[c]).join(" / "); parts.push(chip("pc", t)); }
   if(state.minSale != null) parts.push(chip("minsale", `sale ≥ ${state.minSale}%`, `≥ ${state.minSale}% off`));
@@ -6933,19 +6948,20 @@ function renderSummary(){
   if(state.updatedWithin !== "any"){ const t = state.updatedWithin === "1yr+" ? "not updated 1yr+" : `updated ≤ ${state.updatedWithin}`; parts.push(chip("upd", t)); }
   if(state.releasedWithin !== "any"){ const v = state.releasedWithin; const t = parseRelYears(v) ? `released ${relYearsText(v)}` : v === "1yr+" ? "released 1yr+ ago" : `released ≤ ${v}`; parts.push(chip("rel", t)); }
   if(state.qRangeTouched){ const lo = state.qMinVal <= 0.001 ? "0" : fmtQval(state.qMinVal); const hi = state.qMaxUnbounded ? "∞" : fmtQval(state.qMaxVal); parts.push(chip("qrange", `QTPD ${lo}–${hi}`)); }
-  if(state.release !== RELEASE_DEFAULT) parts.push(chip("release",
-    (state.release === "upcoming" ? "upcoming only" : "released + upcoming")
-    + (UP_STATUS === "loading" ? " (loading…)" : UP_STATUS === "error" ? " (unavailable)" : ""),
-    state.release === "upcoming" ? "Upcoming" : "All"));
-  else if(releaseMode() === "released") parts.push(dchip("release", "released only", DEFAULT_TIPS.release, "Released"));
+  // Which list this is, not a filter on it: always named, never gold.
+  { const rm = releaseMode(), wait = rm === "released" ? "" : UP_STATUS === "loading" ? " (loading…)" : UP_STATUS === "error" ? " (unavailable)" : "";
+    const t = {released:"Released", upcoming:"Upcoming", all:"Released + upcoming"}[rm];
+    if(state.release !== RELEASE_DEFAULT || rm === "released")
+      parts.push(chip("release", t.toLowerCase() + " games" + wait, t, {lit:false, def: state.release === RELEASE_DEFAULT ? "The list of games that are out. Click for upcoming ones." : ""}));
+    else note("release", t, false); }
   if(state.wishOnly) parts.push(chip("wishonly", "wishlist only", "only"));
   // Flags: one chip per flag moved off its default. They had none, which was harmless while only
   // the panel could set a flag — but a shelf can now (No AI, no strings), and a shelf must show
   // every control it moved. Each chip opens the same choice the Flags panel offers.
   for(const f of FLAG_SUM){
     const v = state.flags[f.key];
-    if(v !== f.def && f.text[v]) parts.push(chip("flag_" + f.key, f.text[v]));
-    else if(f.key === "adultF" && adultMode() === "hide") parts.push(dchip("flag_" + f.key, f.text.hide, DEFAULT_TIPS.adult));
+    if(v !== f.def && f.text[v]) parts.push(chip("flag_" + f.key, f.text[v], "", {lit: !(f.key === "adultF" && v === "any")}));
+    else if(f.key === "adultF" && adultMode() === "hide") parts.push(chip("flag_" + f.key, f.text.hide, "", {def: DEFAULT_TIPS.adult}));
   }
 
   // Tags close the line as their OWN inline cycle-chips (not a "+2 −1" count) — the same
@@ -6963,70 +6979,59 @@ function renderSummary(){
 
   const sortName = SORT_LABELS[state.sortKey] || state.sortKey;
   const sortChip = `<button class="sumf plain" data-sumf="sort">${esc(sortName)} ${state.sortDir < 0 ? "↓" : "↑"}</button>`;
-  const count = state._totalFiltered != null ? state._totalFiltered : "";
+  const count = state._totalFiltered != null ? fmtN(state._totalFiltered) : "";
   const lead = [parts.join(" "), tagsPart].filter(Boolean).join(" ");
-  const active = changed > 0 || !!tagsPart;                // any non-default filter (incl. lingering tags) — the default chips alone are not
-  // Warning-styled Reset in the top-right corner of the line — only when there's something to reset.
-  const resetBtn = active ? `<button class="sumreset" data-reset="1" title="Clear all filters">Reset</button>` : "";
-  host.innerHTML = resetBtn + (lead
-    ? `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games · sorted by</span> ${sortChip}`
-    : `<span class="sumlbl">All ${count} games · sorted by</span> ${sortChip}`);
-  renderFilterRow(on, simLbl + tagsFrag + modeChip, active, `${sortName} ${state.sortDir < 0 ? "↓" : "↑"}`, count);
+  const nTags = state.tagsInc.size + state.tagsExc.size;
+  if(nTags) on.tags = [{key:"tags", text:String(nTags), lit:true}];
+  const active = changed > 0 || !!tagsPart;                // any non-default filter (incl. lingering tags)
+  // One button, two jobs: turn off what is on, or, with nothing left to turn off, bring back the
+  // filters the page opens with. The adult default is not counted: Clear all leaves it on.
+  _on = on; _reset = hiding || nTags ? "clear" : changed ? "home" : "";
+  const resetBtn = _reset ? `<button class="sumreset${_reset === "home" ? " home" : ""}" data-reset="1" title="${esc(RESET_TEXT[_reset][1])}">${RESET_TEXT[_reset][0]}</button>` : "";
+  host.innerHTML = resetBtn + `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games</span>${hidPill()} <span class="sumlbl">· sorted by</span> ${sortChip}`;
+  renderFilterRow(simLbl + tagsFrag + modeChip, `${sortName} ${state.sortDir < 0 ? "↓" : "↑"}`, count);
   applyLingerOpacities();
   // #6 — Random only makes sense once the user has narrowed to a list; hide it otherwise.
   const rb = $("#randomBtn"); if(rb) rb.style.display = active ? "" : "none";
 }
 
-// ── The filter row, its menus and the pinned column (desktop) ───────────────────────────────
-// What each class means and why: "The filter row, its menus and the pinned column" in the CSS.
-// The controls exist once, in #barFilters. This decides where that element sits and which of its
-// controls show; what they do is wired in init() and does not know which layout it is in.
-const PIN_MIN_W = 1680;            // repeated in the pre-paint script at the top of <body> and in the CSS
-const PIN_MQ = `(min-width:${PIN_MIN_W}px)`;
+// ── The filter row and its menus (desktop) ──────────────────────────────────────────────────
+// The controls exist once, in #barFilters. Under 1280px it is the panel that Show filters opens; from
+// there up it is the menu under whichever button of the row is pressed, and this decides which of its
+// controls show. What they do is wired in init() and does not know which layout it is in.
 const MENU_OF = {co:"co", wishonly:"wishlist", release:"release", basis:"price", price:"price", pc:"price", minsale:"price",
   qrange:"price", flag_low:"price", hours:"length", minscore:"rating", ratesrc:"rating", trend:"rating", rev:"reviews", upd:"dates", rel:"dates"};
 const menuOf = key => MENU_OF[key] || (key.startsWith("flag_") ? "features" : null);
-const MENU_PARTS = {more:["wishlist", "co"]};              // a menu that holds others' controls
+const MENU_PARTS = {more:["wishlist", "co"],                // menus that hold others' controls
+  all:["all", "release", "price", "length", "rating", "reviews", "dates", "features", "wishlist", "co", "tags"]};
 const menuParts = m => MENU_PARTS[m] || [m];
 const fmBtn = m => document.querySelector(`.fbg[data-fm="${m}"] > .fb`);
-let _fmode = null, _fmenu = null;                          // layout in use · menu open now
+let _fdesk = null, _fmenu = null;                          // the row is in use · menu open now
 
 function applyFilterMode(){
-  let saved = false; try{ saved = localStorage.getItem("qtpd.filtersPinned") === "1"; }catch(e){}
-  const mode = isNarrow() ? "panel" : saved && window.matchMedia(PIN_MQ).matches ? "pinned" : "menus";
-  if(mode === _fmode) return;
+  const desk = !isNarrow();
+  if(desk === _fdesk) return;
   closeFMenu();
-  _fmode = mode;
-  for(const [cls, on] of [["fdesk", mode !== "panel"], ["fmenus", mode === "menus"], ["fpinned", mode === "pinned"]])
-    document.body.classList.toggle(cls, on);
-  if(mode !== "panel") setFiltersCompact(true);            // a panel left open by a window that has since grown
-  const panel = $("#barFilters"), bar = $("#resultBar");
-  if(mode === "pinned") $("#sideBody").append(panel); else $("#collapseBtn").before(panel);
-  if(mode === "menus"){                                    // View joins the row, Preview and Colour a menu, the key the sort line
-    $("#rowEnd").prepend($("#rowSort"), $("#viewGrp")); panel.append($("#dispGrp")); $("#gridSort").append($("#rbLegend"));
+  _fdesk = desk;
+  document.body.classList.toggle("fdesk", desk);
+  const bar = $("#resultBar");
+  if(desk){                                                // View joins the row, Preview and Colour a menu, the key the sort line
+    setFiltersCompact(true);                               // a panel left open by a window that has since grown
+    $("#rowEnd").prepend($("#rowSort"), $("#viewGrp")); $("#barFilters").append($("#dispGrp")); $("#gridSort").append($("#rbLegend"));
   } else bar.append($("#viewGrp"), $("#dispGrp"), $("#rbLegend"));
 }
-function setPinned(on){
-  try{ localStorage.setItem("qtpd.filtersPinned", on ? "1" : "0"); }catch(e){}
-  const list = document.querySelector(".tablecard"), was = list.getBoundingClientRect().top;
-  applyLayout(); fitTags();
-  if(hrArmed) window.scrollBy(0, list.getBoundingClientRect().top - was);      // mid-list, the rows stay where they were
-  (on ? $("#unpinBtn") : $("#pinBtn")).focus({preventScroll:true});
-}
-// `focus`: the control to land on. Without one the first is focused only for a keyboard user.
-function openFMenu(m, focus){
-  if(_fmode !== "menus") return;
+function openFMenu(m){
+  if(!_fdesk) return;
   if(!fmBtn(m).offsetParent) m = "more";                   // its button is folded into More on this window
   closeFMenu();
   _fmenu = m;
   const panel = $("#barFilters"), btn = fmBtn(m), parts = menuParts(m);
   panel.querySelectorAll("[data-m]").forEach(e => e.classList.toggle("m-on", parts.includes(e.dataset.m)));
-  panel.classList.add("fm-open");
+  panel.classList.add("fm-open"); panel.classList.toggle("fm-all", m === "all");
   btn.parentElement.classList.add("open"); btn.setAttribute("aria-expanded", "true");
   btn.dataset.tip = btn.title || btn.dataset.tip || ""; btn.title = "";     // its tip would lie over the menu
   placeFMenu();
   panel.scrollTop = 0;
-  if(focus) focus.focus({preventScroll:true});
 }
 function placeFMenu(){
   if(!_fmenu) return;
@@ -7040,53 +7045,157 @@ function closeFMenu(){
   const btn = fmBtn(_fmenu);
   _fmenu = null;
   hideCoSug();
-  $("#barFilters").classList.remove("fm-open");
+  $("#barFilters").classList.remove("fm-open", "fm-all");
   btn.parentElement.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
   btn.title = btn.dataset.tip;
 }
-// A gold button's ✕: that menu's filters back to their defaults.
+// A gold button's ✕: that menu's filters off. State only, so openWhy can also ask "what if".
 const MENU_RESET = {
   price(){ state.minPrice = state.maxPrice = null; state.priceClass = new Set(["full","sale","free"]); state.minSale = null;
            state.minSaleForcedFull = false; state.qBasis = "after"; state.flags.low = "any"; state.qRangeTouched = false; },
   length(){ state.minHours = state.maxHours = null; },
   rating(){ state.minScore = 0; state.ratingSource = "recent"; state.trendSet = new Set(["up","flat","down"]); },
-  reviews(){ state.revBands = new Set(REV_DEFAULT); },
+  reviews(){ state.revBands = new Set(REV_ALL); },
   dates(){ state.updatedWithin = state.releasedWithin = "any"; },
-  features(){ for(const f of FLAG_SUM) if(f.key !== "low") state.flags[f.key] = f.def; },
+  features(){ for(const f of FLAG_SUM) if(f.key !== "low" && f.key !== "adultF") state.flags[f.key] = f.def; },
   wishlist(){ state.wishOnly = false; },
-  co(){ setCo(""); hideCoSug(); },
+  co(){ state.co = ""; },
   tags(){ state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode = "and"; state.similarTo = state.similarTags = null; },
 };
+// The adult filter is never turned off along the way: not by Clear all, and by Features' ✕ only when it
+// is the one thing that ✕ is for (CLAUDE.md: nobody sees adult games without asking for them).
+const adultOff = () => { state.flags.adultF = state.flags.adultF === "only" ? ADULT_DEFAULT : "any"; };
+const adultAlone = () => (_on.features || []).every(v => v.key === "flag_adultF");
 function resetFMenu(m){
-  if(m === "release") return setRelease(RELEASE_DEFAULT);
-  menuParts(m).forEach(k => MENU_RESET[k]());
-  syncFilterUI(); update();
+  if(m === "features" && adultAlone()) adultOff();
+  else menuParts(m).forEach(k => MENU_RESET[k]());
+  afterReset();
 }
-// `on`: what renderSummary() found, per menu. A button names its filters, changed ones first; with
-// more than two it names one and counts the rest.
-function renderFilterRow(on, tagsHTML, active, sort, count){
-  const nTags = state.tagsInc.size + state.tagsExc.size;
-  if(nTags) on.tags = [{text:String(nTags), changed:true}];
+// Home: everything back to how the page loads, its two default filters on. Sort is part of "everything":
+// it was left out, so a user who had changed it had no way back except remembering what it had been.
+function resetAll(){
+  setCo(""); hideCoSug();
+  state.q=""; state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode="and";
+  state.similarTo=null; state.similarTags=null; hideSimSug(); state.priceClass=new Set(["full","sale","free"]);
+  state.minScore=0; state.revBands=new Set(REV_DEFAULT); state.minPrice=null; state.maxPrice=null; state.wishOnly=false;
+  state.minSale=null; state.minSaleForcedFull=false; state.qBasis="after"; state.qRangeTouched=false;
+  state.trendSet=new Set(["up","flat","down"]); state.updatedWithin="any"; state.ratingSource="recent"; state.ptMetric="up";
+  state.minHours=null; state.maxHours=null; state.releasedWithin="any";
+  state.release=RELEASE_DEFAULT; state.preUpSort=null; computeFullCounts();
+  state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
+  syncFilterUI();
+  state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
+  state.openCards.clear();                                    // nothing was flipped open at the start either
+  update();
+}
+function clearAll(){
+  state.q = ""; hideSimSug();
+  for(const k in MENU_RESET) MENU_RESET[k]();
+  if(state.flags.adultF === "only") adultOff();
+  state.openCards.clear();
+  afterReset();
+}
+function afterReset(){ setCo(state.co); hideCoSug(); syncFilterUI(); update(); }
+
+// ── "115,466 hidden": how many games the filters leave out, and which filter leaves out how many ──
+// Not for a typed search: that asked for particular games, so the rest are not missing.
+function hiddenCount(){
+  if(qNamed() || state._totalFiltered == null || (UP_STATUS === "loading" && releaseMode() !== "released")) return 0;
+  return Math.max(0, state.scopeCount - state._totalFiltered);
+}
+const hidPill = () => hiddenCount()
+  ? `<button type="button" class="hidpill" data-why="1" title="Hidden games — see which filter leaves out how many, and show them.">${fmtN(hiddenCount())} hidden ▾</button>` : "";
+// How many games would be listed after `off`. Asks the real filters, on copies of the state they read.
+function countAfter(off){
+  const KEYS = ["co","tagsInc","tagsExc","tagMode","similarTo","similarTags","priceClass","qBasis","minScore","revBands","minPrice","maxPrice",
+    "trendSet","updatedWithin","releasedWithin","minHours","maxHours","minSale","minSaleForcedFull","wishOnly","ratingSource","qRangeTouched",
+    "qMinVal","qMaxUnbounded","flags","hidden"];
+  const was = KEYS.map(k => state[k]);
+  KEYS.forEach((k, i) => { const v = was[i]; state[k] = v instanceof Set ? new Set(v) : k === "flags" ? {...v} : v; });
+  try{ off(); return listedGames().length; }
+  finally{ KEYS.forEach((k, i) => { state[k] = was[i]; }); }
+}
+const WHY_NAMES = {price:"Price", length:"Length", rating:"Rating", reviews:"Reviews", dates:"Dates", features:"Features", wishlist:"Wishlist", co:"Publisher", tags:"Tags"};
+// One line per filter that is on: its name, what it says, and what turning it off does.
+function whyLines(){
+  const lines = [];
+  for(const m in WHY_NAMES){
+    const lit = (_on[m] || []).filter(v => v.lit && v.key !== "flag_adultF");
+    if(!lit.length) continue;
+    const few = m === "reviews" && sameSet(state.revBands, REV_DEFAULT);
+    lines.push({name: few ? "Fewer than 100 reviews" : WHY_NAMES[m], off: MENU_RESET[m],
+      sub: few ? "too few to say if a game is good"
+        : m === "tags" ? [...[...state.tagsInc].map(t => "✓ " + tagLabel(t)), ...[...state.tagsExc].map(t => "✕ " + tagLabel(t))].join(", ")
+        : lit.map(v => v.text).join(" · ")});
+  }
+  if(adultMode() !== "any") lines.push(adultMode() === "only"
+    ? {name:"Games that are not adult", sub:"you picked adult games only", off:adultOff}
+    : {name:"Adult content", sub:"as flagged by the Steam store", off:adultOff});
+  if(state.hidden.size) lines.push({name:"Games you hid", sub:"with the ✕ beside them", off: () => state.hidden.clear()});
+  return lines;
+}
+function openWhy(anchor){
+  const pop = $("#popover");
+  let lines = [];
+  const paint = () => {
+    const now = state._totalFiltered, all = hiddenCount();
+    lines = whyLines().map(l => ({...l, n: countAfter(l.off) - now}));
+    const rest = all - lines.reduce((n, l) => n + l.n, 0);
+    pop.innerHTML = `<div class="wy-t">${all ? `Why ${fmtN(all)} games are hidden` : "No games are hidden"}</div>`
+      + (_reset !== "home" && revNarrows() && sameSet(state.revBands, REV_DEFAULT) ? `<div class="wy-s">The list opens on games with enough reviews to trust the ranking. Turn off whatever you don't want.</div>` : `<div class="wy-s"></div>`)
+      + lines.map((l, i) => `<div class="wy-l"><span><b>${esc(l.name)}</b>${esc(l.sub)}</span><span class="wy-n">+${fmtN(Math.max(0, l.n))}</span><button type="button" class="pop-opt" data-off="${i}">Show them</button></div>`).join("")
+      + (rest > 0 && lines.length > 1 ? `<div class="wy-r">${fmtN(rest)} more are left out by two or more of these at once.</div>` : "")
+      + (releaseMode() === "released" ? `<div class="wy-l"><span><b>Not released yet</b>a list of their own: no price or reviews yet</span><button type="button" class="pop-opt" style="margin-left:auto" data-up="1">Go to Upcoming</button></div>` : "")
+      + `<div class="wy-f">${_reset === "clear" ? `<button type="button" class="pop-opt" data-reset="1">Clear all</button>` : ""}`
+      + `<button type="button" class="pop-opt" data-home="1"${atHome() ? " disabled" : ""}>${atHome() ? "✓ " : ""}Recommended filters</button></div>`;
+  };
+  paint();
+  pop.classList.add("whypop");
+  pop.onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.up){ closePopover(); setRelease("upcoming"); return; }
+    if(b.dataset.home) resetAll();
+    else if(b.dataset.reset) clearAll();
+    else { lines[+b.dataset.off].off(); afterReset(); }
+    paint();                                               // stays open: the numbers show what that did
+    const f = pop.querySelector("button"); if(f) f.focus({preventScroll:true});
+  };
+  showPopover(anchor);
+}
+// Exactly the filters the page opens with.
+const atHome = () => state.release === RELEASE_DEFAULT && sameSet(state.revBands, REV_DEFAULT) && state.flags.adultF === ADULT_DEFAULT
+  && !state.q && !state.hidden.size && !Object.values(_on).flat().some(v => v.key !== "release" && v.key !== "rev" && v.key !== "flag_adultF");
+
+// A button names its filters, the ones hiding games first; with more than two it names one and counts
+// the rest.
+function renderFilterRow(tagsHTML, sort, count){
   document.querySelectorAll("#filterRow .fbg").forEach(el => {
-    const list = menuParts(el.dataset.fm).flatMap(k => on[k] || []).sort((a, b) => b.changed - a.changed).map(v => v.text);
-    el.classList.toggle("on", menuParts(el.dataset.fm).some(k => (on[k] || []).some(v => v.changed)));
-    el._on = list;
+    const m = el.dataset.fm, list = menuParts(m).flatMap(k => _on[k] || []).sort((a, b) => b.lit - a.lit);
+    el._on = m === "all" ? [] : list.map(v => v.text);
+    el.classList.toggle("on", m !== "all" && list.some(v => v.lit));
   });
+  const fx = document.querySelector('.fbg[data-fm="features"] > .fb-x');
+  fx.title = adultAlone() ? "Turn off — show adult games too" : "Turn off — no Features filter, except the adult one";
   $("#rowTags").innerHTML = tagsHTML;
-  $("#rowReset").hidden = $("#sideReset").hidden = !active;
+  for(const id of ["#rowReset", "#allReset", "#clear"]){
+    const b = $(id), [text, tip] = RESET_TEXT[_reset || "home"];
+    b.innerHTML = text.replace(/( \w+)$/, '<span class="fb-w">$1</span>'); b.title = tip; b.hidden = !_reset; b.classList.toggle("home", _reset === "home");
+  }
+  $("#allDone").textContent = `Show ${count} games`;
   $("#rowSort .fb-v").textContent = sort;
   const live = `${count} games`; if($("#rowLive").textContent !== live) $("#rowLive").textContent = live;
   fitFilterRow();
   placeFMenu();                                            // its button may have moved
 }
 // One line, whatever is on: a second one would push the list down each time a shelf is clicked. Short
-// of room, each button names one filter and counts the rest, then tag chips fold behind a "+N" that
+// of room, each button names one filter and counts the rest, then words go (.tight), then tag chips fold behind a "+N" that
 // opens Tags. If even that is not enough the row wraps, and then it may as well say everything.
 function fitFilterRow(){
-  if(_fmode !== "menus") return;
+  if(!_fdesk) return;
   const chips = [...document.querySelectorAll("#rowTags .chip")], more = $("#rowTagsMore"), end = $("#rowEnd"), first = fmBtn("release");
   const wraps = () => end.offsetTop - first.offsetTop > 8;
-  const show = (values, folded) => {
+  const show = (values, folded, tight) => {
+    $("#filterRow").classList.toggle("tight", !!tight);
     document.querySelectorAll("#filterRow .fbg").forEach(el => { const v = el.querySelector(".fb-v"), l = el._on || [];
       if(v) v.textContent = l.length > values ? `${l[0]} +${l.length - 1}` : l.join(" · "); });
     chips.forEach((c, i) => { c.hidden = i >= chips.length - folded; });
@@ -7095,7 +7204,9 @@ function fitFilterRow(){
   };
   show(2, 0);
   if(!wraps()) return;
-  for(let n = 0; n <= chips.length; n++){ show(1, n); if(!wraps()) return; }
+  show(1, 0);
+  if(!wraps()) return;
+  for(let n = 0; n <= chips.length; n++){ show(1, n, true); if(!wraps()) return; }
   show(2, 0);
 }
 function wireFilterRow(){
@@ -7115,13 +7226,13 @@ function wireFilterRow(){
       ? [...$("#barFilters").querySelectorAll("button, input")].find(x => x.offsetParent && !x.disabled) : null;
     if(to) to.focus({preventScroll:true});
   });
-  for(const id of ["#rowReset", "#sideReset"]) $(id).addEventListener("click", () => $("#clear").click());
-  $("#pinBtn").addEventListener("click", () => setPinned(true));
-  $("#unpinBtn").addEventListener("click", () => setPinned(false));
+  for(const id of ["#rowReset", "#allReset"]) $(id).addEventListener("click", () => $("#clear").click());
+  $("#allDone").addEventListener("click", () => { closeFMenu(); fmBtn("all").focus({preventScroll:true}); });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-why]"); if(b) openWhy(b); });
   // A click anywhere else closes the menu. Capture phase: a tag chip is redrawn by its own click, and
   // by the time that reached the document it would no longer be inside the menu.
   document.addEventListener("click", e => {
-    if(_fmenu && e.target instanceof Element && !e.target.closest("#barFilters, .fbg, #rowTags, #popHost, #toastHost")) closeFMenu();
+    if(_fmenu && e.target instanceof Element && !e.target.closest("#barFilters, .fbg, #rowTags, #rowReset, #popHost, #toastHost, [data-why]")) closeFMenu();
   }, true);
   // Esc closes the menu, after whatever is open inside it: the year grid, the publisher list (which
   // prevents the default), a tag search (which stops the event).
@@ -7131,7 +7242,6 @@ function wireFilterRow(){
   });
   window.addEventListener("resize", () => { fitFilterRow(); placeFMenu(); });
   if(document.fonts) document.fonts.ready.then(fitFilterRow);
-  window.matchMedia(PIN_MQ).addEventListener("change", () => { applyLayout(); fitTags(); });
 }
 
 // Popover host (shared by summary editors + CSV picker).
@@ -7149,7 +7259,7 @@ function showPopover(anchor){
   });
 }
 function closePopover(){
-  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop"); p.removeAttribute("aria-label");
+  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop", "whypop"); p.removeAttribute("aria-label");
   const rb = document.getElementById("relYearsBtn"); if(rb) rb.setAttribute("aria-expanded", "false");
 }
 
@@ -7394,7 +7504,7 @@ function renderMeta(){
   const total = (state._totalFiltered != null) ? state._totalFiltered : $("#rows").children.length;
   const badge = d.sample ? '<span class="preview-badge">preview data</span>' : '';
   const hid = state.hidden.size
-    ? ` · <button id="unhide" class="unhide-link" title="Show the games you've hidden this session">${state.hidden.size} hidden ✕</button>`
+    ? ` · <button id="unhide" class="unhide-link" title="Show the games you've hidden this session">${state.hidden.size} you hid ✕</button>`
     : '';
   // Four separate facts used to sit in this strip as one unlabelled mono line with no explanation
   // anywhere: what the two numbers count, what the timestamp is the age OF (the scrape, not the
@@ -7406,11 +7516,11 @@ function renderMeta(){
   // The age is the way into monitor.html and the game count the way into stats.html — plain links
   // that look exactly like the text around them (.meta-age, .meta-count): the strip is read far
   // more often than it is clicked, so it gains no colour, underline or hover state.
-  const countText = `<span class="n">${total}</span> / ${state.scopeCount ?? d.games.length} games`;
+  const countText = `<span class="n">${fmtN(total)}</span> of ${fmtN(state.scopeCount ?? d.games.length)} games`;
   const counts = d.sample ? `<span title="${esc(countTip)}">${countText}</span>`
                           : `<a class="meta-count" href="stats.html" title="${esc(countTip)}">${countText}</a>`;
   const when   = d.sample ? '' : `<a class="meta-age" href="monitor.html" title="${esc(ageTip)}">${relTime(d.generated_at)}</a> · `;
-  $("#meta").innerHTML = `${counts} · ${when}<span title="${esc(curTip)}">USD</span>${badge}${hid}`;
+  $("#meta").innerHTML = `${counts}${hidPill()}<span class="meta-more"> · ${when}<span title="${esc(curTip)}">USD</span></span>${badge}${hid}`;
   const ub = $("#unhide"); if(ub) ub.addEventListener("click", unhideAll);
   renderPresets();          // preset shelves: show on the landing view / an applied shelf
   renderSummary();          // L2: keep the collapsed-bar summary sentence current
@@ -8397,29 +8507,10 @@ function init(data){
   $("#logoToggle").addEventListener("click", () => {
     resetAll();
     window.scrollTo({top:0, behavior:"smooth"});
-    toast("Back to the start — filters, search and sort are back to their defaults.", "", 3500);
+    toast("Back to the start — the recommended filters, no search, sorted by QTPD.", "", 3500);
   });
 
-  $("#clear").addEventListener("click", resetAll);
-
-  // Everything back to how the page loads. Sort is part of "everything": it was left out, so a
-  // user who had changed the sort had no way back to the default except remembering what it had
-  // been — and the Reset button's own tooltip claimed it reset the sort, which it did not.
-  function resetAll(){
-    setCo(""); hideCoSug();
-    state.q=""; state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode="and";
-    state.similarTo=null; state.similarTags=null; hideSimSug(); state.priceClass=new Set(["full","sale","free"]);
-    state.minScore=0; state.revBands=new Set(REV_DEFAULT); state.minPrice=null; state.maxPrice=null; state.wishOnly=false;
-    state.minSale=null; state.minSaleForcedFull=false; state.qBasis="after"; state.qRangeTouched=false;
-    state.trendSet=new Set(["up","flat","down"]); state.updatedWithin="any"; state.ratingSource="recent"; state.ptMetric="up";
-    state.minHours=null; state.maxHours=null; state.releasedWithin="any";
-    state.release=RELEASE_DEFAULT; state.preUpSort=null; computeFullCounts();
-    state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
-    syncFilterUI();
-    state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
-    state.openCards.clear();                                    // nothing was flipped open at the start either
-    update();
-  }
+  $("#clear").addEventListener("click", () => { if(_reset === "clear") clearAll(); else resetAll(); });
 
   document.querySelectorAll("thead .sortable").forEach(th =>
     th.addEventListener("click", (e) => { e.stopPropagation(); setSort(th.dataset.sort); }));
@@ -8745,9 +8836,10 @@ function init(data){
   // year grid's button gets focus back, so a keyboard user lands where they opened it from.
   document.addEventListener("keydown", e => {
     if(e.key !== "Escape" || !$("#popHost").classList.contains("on")) return;
-    const fromRel = $("#popover").classList.contains("relpop"), fromChart = $("#popover").classList.contains("ppop");
+    const fromRel = $("#popover").classList.contains("relpop"), fromChart = $("#popover").classList.contains("ppop"), fromWhy = $("#popover").classList.contains("whypop");
     closePopover(); e.preventDefault();
     if(fromChart){ const b = document.querySelector(`[data-ph="${PH_OPEN}"]`); if(b && b.offsetParent) b.focus(); }
+    if(fromWhy){ const b = [...document.querySelectorAll("[data-why]")].find(x => x.offsetParent); if(b) b.focus(); }
     if(fromRel){ const rb = document.getElementById("relYearsBtn"); if(rb && rb.offsetParent) rb.focus(); }
   });
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePopover(); });
