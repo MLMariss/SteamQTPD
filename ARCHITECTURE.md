@@ -2698,36 +2698,31 @@ after Reviews — it's derived from them — and **Price + Discount are merged**
 `Price / Sale` column. The **Updated** column (2026-07) sits after Released: last-update recency
 + a patch-cadence badge, sortable by recency — see §9.5 / §3.1.)
 
-- The table is laid out with **CSS Grid** — a shared `--grid-cols` template of `minmax()`
-  tracks (one per column) applied at the **row** level, so the sticky `<thead>` stays a normal
-  sticky block while each `<tr>` lays its cells on the same track template. (The `<colgroup>` is
-  `display:none`; `<col>` min/max is ignored by browsers, so Grid, not `<col>`, sizes the
-  columns.) Each track's `min` is a small-laptop legibility floor; the `max` is a breathing
-  ceiling so the slim numeric/sort columns (Trend, Price / Sale, Weighted, Sale ends) don't bloat
-  on a wide monitor. On large screens the slack concentrates on the content-heavy columns —
-  **Game and Tags** — which carry `fr` ceilings; everything else stays near its natural width.
-  The table's `min-width` is the **exact sum of the column minimums (1324px)** — 1240px before
-  the Updated column added its 84px track (2026-07) — so below that the **page** (not the table
-  card) scrolls horizontally — deliberately *not* `overflow-x:auto` on the scroll container,
-  because a lone `overflow-x:auto` is promoted by browsers to `overflow:auto` on both axes, which
-  would trap the sticky `<thead>` in a scroll box. Below **1280px** (`TABLE_MIN_W`) the table
-  stops being a table and becomes the stacked **card layout** (see *Responsive* below).
-  *(The min-width moved with the Updated column: 1240→1324. The breakpoint has since stopped
-  being a single cliff — see the two-step note under* Responsive *below.)*
-  - **`minmax()` tracks make max-width reliable.** Unlike the old `table-layout:auto` + `<col>`
-    approach (where `max-width` was only a hint), Grid `minmax()` enforces both floor and ceiling,
-    so a slim column can't grow past its stated max even on an extreme ultrawide.
-  - **Adding a column (verified for CSS Grid).** The old `table-layout: fixed` trap — adding a
-    cell without its `<col>` **collapsed the layout** (the real bug when Weighted + Playtime were
-    first added) — **no longer applies.** Under row-level Grid the `<col>`/`<colgroup>` is inert
-    (`display:none`), and header and body share the one `--grid-cols` template, so a
-    forgotten-track cell is auto-placed into the *same* implicit track for both rows: they stay
-    aligned (Playwright-verified at 1700px — identical cell right-edges). **The layout can't
-    collapse from a missing `<col>` anymore.** The real recipe to add a column: (1) insert a
-    `minmax()` track into `--grid-cols` at the correct index; (2) insert the `<th>` and matching
-    `<td>` (plus the card-layout row) at that same index; (3) `min-width` on `table` is the sum of
-    the track minimums — bump it by the new track's `min`. The `<col>` is optional documentation
-    of column order and has no layout effect.
+- The table is laid out with **CSS Grid** — a shared `--grid-cols` template applied at the **row**
+  level, so the sticky `<thead>` stays a normal sticky block while each `<tr>` lays its cells on
+  the same tracks. (The `<colgroup>` is `display:none`; `<col>` min/max is ignored by browsers, so
+  Grid, not `<col>`, sizes the columns.)
+  - **A data column is as wide as its widest content, and no wider (Jan 2027).** Each has one width,
+    `--w-score` … `--w-qtpd`: the widest content measured over 726 rows in all 11 sort orders, plus
+    the cell padding on both sides (`--cell`: 8px below 1536px, 12px above). **Game** grows first, up
+    to `max(380px, 20vw)`, then **Tags** takes the rest. The columns used to have a floor and a
+    ceiling; the floors cut content off up to ~1450px, and the ceilings took the spare width before
+    Game could grow (INESKA_IMPROVEMENTS.md §36).
+  - **Three templates, all of which fit.** Every column from 1366px; Tags folded to a 40px strip;
+    and, at 1280–1365px with Tags opened by hand, every column but Trend. They need 1276, 1176 and
+    1220px, so no window that gets a table (1280px up) scrolls sideways, and the table has no
+    `min-width`. Should it ever need one, the **page** must scroll, never the container: a lone
+    `overflow-x:auto` is promoted to `auto` on both axes, which would trap the sticky `<thead>` in
+    a scroll box. Below **1280px** (`TABLE_MIN_W`) the stacked **card layout** takes over (see
+    *Responsive* below).
+  - **Say each thing once.** A cell does not repeat its header ("14d ago", not "upd 14d") or its own
+    colour (no dot beside a coloured score). That is what made the room.
+  - **Adding a column.** (1) Add a `--w-<name>` width and put it at the right index of all three
+    templates; (2) insert the `<th>` and the matching `<td>` (plus the card-layout row) at that same
+    index; (3) check that the three sums still fit 1280px — `test_layout.mjs` fails if anything is
+    cut off. The `<col>` is optional documentation of column order and has no layout effect.
+  - **Headers, values and the sort arrow share one edge**: the left, except for hours (`.num`:
+    Playtime, Length), which stay right so their digits line up (INESKA_IMPROVEMENTS.md §40).
 - **Reviews** stacks all-time over the 30-day score (recent greyed when stale/absent). Its header
   is a **split sort** (`.th-split`): **Score** (`rating_pct`) / **Count** (`review_count`). This
   is orthogonal to the top All-time/30-day toggle — the toggle picks the *period*, the header
@@ -2745,10 +2740,10 @@ after Reviews — it's derived from them — and **Price + Discount are merged**
   review count** — plus the sample stated as "the newest N of M" and, where `span_days` is
   present, how much calendar time those N cover.
 - **Trend** is recent − all-time (improving/stable/declining), gated on staleness.
-- **Released** shows more than the raw date: a computed **age string** (`ageStr()`, e.g.
-  "15.2 yrs old" / "N mo old") stacked with a **last-content-update recency badge**
-  (`updatedStr()`, e.g. "upd 3mo" / "no upd", full date on hover) — both derived client-side
-  from `release_ts` / `last_update_ts`, not separate stored fields.
+- **Released** shows the month and how long ago that was; **Updated**, how long ago the last content
+  update was, over its patch-cadence badge ("12 in 90d"). Both ages come from `agoStr()` ("14d ago",
+  "5mo ago", "16yr ago", to the nearest unit), derived client-side from `release_ts` /
+  `last_update_ts`. The exact day is in the tip, for Released with the exact age (`ageStr()`).
 - **Price / Sale** is one merged column: struck full price on top, sale price below with the
   discount badge inline to its right, and how the price compares with the game's history under it
   (§7.1). Its **header is split** into two independently-clickable
@@ -2762,30 +2757,24 @@ after Reviews — it's derived from them — and **Price + Discount are merged**
   **whole for ≥10h, one decimal under 10h**; the review-count sample size is kept in the
   data + tooltip but not shown inline. When a game has **no playtime data the cell renders
   completely empty** (no `—` dash) so it adds **zero height** to the row — previously the dash
-  forced a line-height floor that inflated data-sparse rows.
+  forced a line-height floor that inflated data-sparse rows. Which of the two the column sorts by
+  is chosen, and shown, in the filter panel (*Playtime sort*), not in the header.
 - **Length** (Sep 2026, replaced the HLTB main / +extras / 100% / avg stack) shows one value,
   `N h`, same 2-digit/1-digit number rule (`fmtLen`). The hover (`lengthTip`) names the
   recommending-review count and calibration genre, says when a game under 20 fans leans on its
   genre, and on **adjusted** rows (idlers, and anything past the 420 h cap — §9.7) quotes the
-  raw figure and why it is not believable; those values carry a **blue dotted underline**. The
-  column narrowed from `minmax(132px,164px)` to `minmax(80px,104px)`, dropping the table floor
-  from 1324px to 1272px (tags-collapsed 1218 → 1166); the 1366 / 1280 breakpoints were left as
-  measured, so both now have ~50px to spare.
+  raw figure and why it is not believable; those values carry a **blue dotted underline**.
 - **QTPD** shows the value plus a **log-scaled gold value-meter** bar. On a discounted game
   it shows both the **Sale** (primary/gold when that basis is active) and **Full** value
   (`… full`); on a game **not** on sale it shows a single value tagged **`full`** in a
   neutral color, so a full-price value is never mistaken for a discount deal.
 
-**Grid rows stretch their cells, deliberately.** `thead tr` / `tbody tr` are grids with
+**Header cells stretch, deliberately.** `thead tr` / `tbody tr` are grids with
 `align-items:center`, which sizes each cell to its **own content** and centres it in the track —
-so a cell's borders span only that content, not the row. This silently broke two things once the
-collapsed Tags column added borders: every header's `border-bottom` sat at a slightly different
-height (**measured 217px vs 219px** — the header rule was stepped, not straight, because the
-collapsed `<>` pill is taller than plain text), and the collapsed Tags **body** seam rendered as a
-**10px stub floating in a 79px row** rather than a full-height divider. `thead th` and the
-collapsed Tags `<td>` therefore carry **`align-self:stretch`**, which fills the track without
-changing row height (content stays centred by each cell's own flex). Any future full-height rule
-on a cell needs the same.
+so a cell's borders span only that content, not the row. Every header's `border-bottom` then sat at
+its own height (**measured 217px vs 219px**: the Tags header holds a button, taller than plain
+text). `thead th` therefore carries **`align-self:stretch`**, which fills the track without changing
+row height. Any full-height rule on a body cell needs the same.
 
 **Tags on two lines (desktop table only, Dec 2026).** Every tag used to show, so at 1366–1500px,
 where the column is 140px, a row was 340–520px tall and one game filled the screen. `fitTags()`
@@ -2797,15 +2786,15 @@ rather than a CSS line clamp, so the count is right and no chip is cut. It runs 
 on resize, when the column reopens and when the web font arrives. Card and Grid are unaffected.
 `test_filters.mjs`.
 
-**Collapsible Tags column (desktop table only).** The Tags header carries a `><` toggle
-(`#tagsToggle`) that folds the whole column away, setting `body.tags-collapsed` and persisting
-the choice in `localStorage["qtpd.tagsCollapsed"]`. Tags is the widest low-density column, so
-folding it is the cheapest way to buy width for the content that benefits most: the reclaimed
-space goes to **Game**, whose thumbnail grows from **150×57 to 180×68** and whose title gets
-more room before truncating. The table's `min-width` drops **1324 → 1218px** to match (the
-Tags track's own minimum), so the horizontal-overflow floor moves with it. Scoped
-`:not(.layout-card)` throughout — the toggle is meaningless in Card and Grid, where there is no
-column grid to reclaim.
+**Collapsible Tags column (desktop table only).** The Tags header carries a **hide** button
+(`#tagsToggle`) that folds the column to a 40px strip, where the button reads **Tags** and opens it
+again (it was a `><` / `<>` glyph until Jan 2027; INESKA_IMPROVEMENTS.md §38). It sets
+`body.tags-collapsed` and persists the choice in `localStorage["qtpd.tagsCollapsed"]`. Tags is the
+widest low-density column, so folding it is the cheapest way to buy width, and **Game** takes the
+largest share; from 1536px up its art also grows from **134×51 to 180×68**. At 1280–1365px the
+columns do not all fit, so Tags starts folded, and opening it there swaps it with **Trend**, which
+only repeats the difference of the two scores beside it (§37). Scoped `:not(.layout-card)`
+throughout — the toggle is meaningless in Card and Grid, where there is no column grid to reclaim.
 
 **Tag match — the Tags header sorts too (3 Nov 2026).** The tag filter only asks whether a game
 *has* a tag, so a search for RPG could be topped by a game whose last tag was RPG. Steam lists a
@@ -2830,19 +2819,18 @@ is the only measure we hold of how much a tag describes a game. Sort key `tagmat
   back the sort that was there before (`state.preTagSort`). URLs carry it as `sort=tagmatch`;
   shelves are untouched, since they set their own sort and a URL never triggers the switch.
 - **The header holds two controls now.** The *Tags* label is the sort button (`data-sort=
-  "tagmatch"`); the `><` toggle and the empty space beside it still fold the column, as the whole
+  "tagmatch"`); the *hide* button and the empty space beside it still fold the column, as the whole
   header did before. Folded, the sort button is hidden, so the strip carries the sort arrow
   itself (`th.tagsth[data-tm]::after`). Tag match is also in the mobile sort select, the grid
   sort bar and the summary sort popover; with no tag required, every one of them says why
   instead of switching (`tagMatchBlocked`).
 
-**The art gives way before the title (Oct 2026).** `minmax(268px, 2.2fr)` leaves Game at its
-floor on every window from 1280px to ~1520px, because the fixed-ceiling columns take the free
-space before any `fr` track grows. 150px of art then left the title ~52px against `.gmeta`'s
-136px floor, and the cell's `overflow:hidden` cut names mid-letter with no ellipsis (INESKA_IMPROVEMENTS.md §29).
-In the table, `.thumb` is now `flex:0 4 auto; min-width:96px; aspect-ratio:150/57` and `.gmeta`
-is `flex:1 1 136px; min-width:0`. The art shrinks first, down to 96px; the title's two-line
-clamp ends in "…"; `overflow-wrap:anywhere` breaks a single over-long word.
+**The art gives way before the title (Oct 2026).** In the table, `.thumb` is
+`flex:0 4 auto; min-width:84px; aspect-ratio:150/57` and `.gmeta` is `flex:1 1 136px; min-width:0`.
+Where Game is tight the art shrinks first, down to 84px; the title's two-line clamp ends in "…";
+`overflow-wrap:anywhere` breaks a single over-long word. Before that the cell's `overflow:hidden`
+cut names mid-letter with no ellipsis (INESKA_IMPROVEMENTS.md §29). At full size the art is 134×51,
+as tall as a full Price cell, so it never makes a row taller.
 
 **Rounded corners without clipping.** `.tablecard` can't clip to its 14px radius:
 `overflow:hidden` makes it a scroll container and unsticks `thead`, and `overflow:clip` would
@@ -2877,15 +2865,15 @@ including the six refinement rounds, in **§3.4**.
 
 **Responsive / card layout (single-column spec sheet, 2026-07 redesign).** The table is for the
 desktop width range; a **fluid table alone cannot fit a phone** (twelve columns at legible
-minimums sum to ~1324px). So below **1280px** `<thead>` hides and each row becomes a
+widths sum to 1276px). So below **1280px** `<thead>` hides and each row becomes a
 **single-column spec-sheet card**.
 
 **The breakpoint is a two-step, not a cliff.** It was a single 1374px line, and that was wrong at
 both ends: a 1366px window fits the full table comfortably and was still being sent to cards,
 while a 1280px one was never offered a table at all. Two constants now bracket it —
-`TABLE_FULL_W = 1366` (narrowest width where the full twelve-column template lands exactly) and
+`TAGS_OPEN_MIN_W = 1366` (narrowest window that gets every column open) and
 `TABLE_MIN_W = 1280` (narrowest window that gets a table at all). Between them the **Tags column
-folds to its strip** (`tags-collapsed`, table `min-width` 1218px) so the rest still fits, and the
+folds to its strip** (`tags-collapsed`) so the rest still fits, and the
 table is squeezed rather than abandoned. Below 1280px the columns genuinely do not fit and cards
 take over. Both thresholds are `matchMedia` queries (`max-width:1365px`, `max-width:1279px`) read
 by a tiny inline script at parse time and by a listener afterwards. The card leads with a **thumbnail + title header** and the
@@ -3025,7 +3013,7 @@ filter nav (identical to the "Show / Hide filters" collapse handle, which stays)
 real `<button>` (keyboard-focusable, `title`/`aria-label` set) rather than a decorative `<div>`.
 
 **Sort.** Click any header to sort (`setSort`); the active header shows a gold arrow
-**absolutely positioned at its bottom-center**, so it costs no column width or row height
+**absolutely positioned under its first letter** (the last one for hours), so it costs no column width or row height
 (it previously overflowed and got clipped by the neighbor). The **Price / Sale** header is a
 special case: it holds **two** sort targets (`<button>`s for `price_final` and `discount_pct`)
 inside one cell, and the arrow anchors under whichever half is active — so the sort machinery
@@ -3084,9 +3072,9 @@ list to that many pages and scrolls back, so Back lands on the same card:
 
 - `history.scrollRestoration = "manual"`: the browser's own restore would apply the offset
   before the list had regrown.
-- The restore scrolls **twice**, one frame apart. The first scroll past 24px collapses the
-  phone nav (`body.nav-scrolled`), moving the content up by the nav's height, and scroll
-  anchoring then held the wrong rows in view, ~100px off.
+- `syncFilterUI()` redraws every filter box and button from `state` after the address is read, here
+  and for a shelf and Reset. `loadFromURL()` only touches the controls the address names, so the
+  others used to keep showing filters that were no longer on (INESKA_IMPROVEMENTS.md §48).
 - A trusted traversal with no record (Forward onto a jump) goes to the top. `applyPreset()`'s
   synthetic `popstate` (`isTrusted` false) leaves the scroll alone, and every `popstate` without
   a record resets paging to page one, as `update()` does for any other filter change.
@@ -3096,7 +3084,8 @@ list to that many pages and scrolls back, so Back lands on the same card:
 way back up (owner: "not good UX"). Now any deliberate scroll **up** — `HR_UP` = 10 px of travel,
 so trackpad wobble does not flicker it — slides the **compact** bar back in at the top and `thead`
 docks under it (`top: var(--nav-h)`, kept exact by the ResizeObserver on `#topbar`); scrolling
-down (`HR_DOWN` = 10 px) slides it away. Phones (`body.narrow`) keep their own always-sticky nav.
+down (`HR_DOWN` = 10 px) slides it away. Phones (`body.narrow`) keep their own always-sticky nav
+(below).
 - States are body classes, built so nothing the reader sees ever jumps: `hr-armed` once the bar
   is fully out of view (it turns sticky but stays translated above the viewport), `hr-ready` two
   frames later (so only the slide animates, not the arming), `hr-shown` while slid in. It
@@ -3111,6 +3100,26 @@ down (`HR_DOWN` = 10 px) slides it away. Phones (`body.narrow`) keep their own a
   suggestion list or an open popover.
 - **`/`** anywhere (not while typing, not with a modifier, not over the review digest) reveals
   the bar and puts the cursor in search. The **↑ top** button stays: it still jumps to row 1.
+
+**The phone's sticky nav (`body.narrow`, Jan 2027).** The bar is always `position:sticky`, at minus the
+height of its first row (`--bar-off`, measured by `syncNavH()`): logo, search and tools scroll off
+with the page, the filter summary and *Show filters* stay. **It must never change height because of
+scrolling.** It used to hide that row past 24px, which made it ~106px shorter; scroll anchoring moved
+the page up by as much, back above 24px, the row returned, and the header flickered by itself
+(INESKA_IMPROVEMENTS.md §46). `body.nav-scrolled` changes no size: while the bar is stuck it squares
+the corners and keeps a swipe in the open panel from scrolling the list.
+- **The filter panel never leaves the reader somewhere else** (`setFiltersCompact()`). Opened while
+  the bar is stuck it is *docked* (`body.nav-docked`): as tall as the screen, scrolling inside the
+  bar, and the list behind it is held where it was. In the page's flow it opened above the screen
+  (§49). Opened at the top it runs down the page as before; the page is put back at its offset on
+  opening, because scroll anchoring would follow the list and leave the panel above the screen, and
+  again on closing.
+- The panel's phone arrangement is keyed to the width (`max-width:720px`), not to `layout-card`: a
+  phone opens on Grid (§44). There each tag shows one count, the current results'; wider windows
+  show "filtered / total".
+- A `#wishBox` address opens the panel at the wishlist box, and again once the list has loaded. The
+  fragment is taken off the address as soon as it is read, so that the browser does not make its own
+  jump to the box as well.
 
 Two things are deliberately **not** serialized: the **hidden-games list** (session-only, see
 *Thumbnails & hiding*) and the three `localStorage` preferences — `qtpd.view`,
@@ -3207,10 +3216,10 @@ about 34% of the viewport**, leaving three and a half rows of grid on screen.
   finger. There is no clipping ancestor on `body > .wrap.body > .tablecard` (and `.tablescroll`
   goes `overflow:visible` once narrow), so `position:sticky` works untouched. `top` is
   `var(--nav-h)`, written from a **`ResizeObserver` on `#topbar`** (`syncNavH`) because the nav
-  is not a fixed height: past 24px of scroll `body.nav-scrolled` hides `.bar-main` and it shrinks
-  (measured: 194px → 93px). `z-index:35` sits below `.topbar`'s 40, so opening the filter panel
-  covers the player rather than fighting it — and `setFiltersCompact(false)` closes it outright,
-  since an open panel takes most of the screen.
+  is not a fixed height: the filter summary wraps to as many lines as the filters need (and of the
+  nav only what stays on screen counts, see *The phone's sticky nav*). `z-index:35` sits below
+  `.topbar`'s 40, so opening the filter panel covers the player rather than fighting it — and
+  `setFiltersCompact(false)` closes it outright, since an open panel takes most of the screen.
 - **16:9, not the card's 460/215.** Steam's microtrailers *and* its screenshots are both 16:9;
   the 2.14:1 shape belongs to **box art**, which is only the poster frame the video replaces
   ~350ms later. At card size the crop costs little; at 198px tall it is ~17% of the picture. So
@@ -4019,6 +4028,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Ineska's fourth round: laptop table, menus, phone header (1 Jan 2027).** Sixteen fixes,
+  INESKA_IMPROVEMENTS.md §36–51. Nothing in the table is cut off from 1280px up, and far fewer titles
+  are shortened (1366px: 116 → 68 of 726; 1536px: 116 → 10). The phone header no longer flickers,
+  *Show filters* opens where you are, and a shelf no longer leaves old values in the filter boxes.
+  The Stats and ? menus open under their buttons. §11; `test_layout.mjs`.
 - **The price chart no longer takes another edition's sale for the game's (30 Dec 2026).** Digimon
   showed "full price down from $99.99": that was its Deluxe Edition. §7.1. Also no white frame around
   the chart after a click.
@@ -5122,8 +5136,9 @@ formula, a threshold or a default changes, update the explainer page too.
   JavaScript, so every crawler reads all of it, and it can rank for "quality time per dollar"
   searches without adding text to the tool's screen. Both are in `sitemap.xml`.
 - **Main heading.** The tagline is the page's `<h1>`: "Steam games ranked by quality time per
-  dollar". On narrow screens the lead-in drops to its own small line (`.tl-pre`) instead of
-  being hidden, so no heading text is CSS-hidden on the phone view Google indexes.
+  dollar". Below 1440px the lead-in drops to its own small line (`.tl-pre`): on phones instead of
+  being hidden, so no heading text is CSS-hidden on the view Google indexes, and on laptops so that
+  the header's buttons stay on the first row.
 - **Help menu and Ways to use QTPD** (`<details class="help-menu" id="ways-to-use">`; its
   `<summary>` is the `?` button, `#helpBtn`, after CSV and 🔗 in the header). Opened, it drops a
   panel over the list: "How QTPD works →" (the link to the explainer, with the one-line "what is

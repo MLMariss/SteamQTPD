@@ -59,7 +59,8 @@ const r = await page.evaluate(() => {
   const P = q => parseQ(q);
   out.bad = P("portal year:20 before:2024-13").bad.join(" ");
   out.named = ["x", "year:2020", "-x", "-x y", "after:2022 -horror", '="X"'].map(q => P(q).named).join(",");
-  out.future = ["year:2031", "after:2026-12 OR year:2040", "year:2026", "after:2021", "-year:2031", "x year:2031"]
+  const Y = new Date().getUTCFullYear(), ahead = `year:${Y + 5}`;      // not fixed years: those stop being the future
+  out.future = [ahead, `after:${Y}-12 OR year:${Y + 14}`, `year:${Y}`, "after:2021", "-" + ahead, "x " + ahead]
     .map(q => P(q).future).join(",");
   // simSugRank tiers: 0 whole title, 1 every word starts a title word, 2 buried mid-word.
   const rank = (q, id) => simSugRank(G.find(g => g.appid === id), P(q));
@@ -68,7 +69,7 @@ const r = await page.evaluate(() => {
 
   // The defaults a typed search lifts, and the ones an operator-only query must not.
   const save = state.q, lifts = q => { state.q = q; return [adultMode(), releaseMode(), searching()].join("/"); };
-  out.lifts = { scape: lifts("scape"), y2020: lifts("year:2020"), excl: lifts("-horror"), y2031: lifts("year:2031") };
+  out.lifts = { scape: lifts("scape"), y2020: lifts("year:2020"), excl: lifts("-horror"), ahead: lifts(ahead) };
 
   // Did you mean — against the synthetic catalogue, the real one put back after.
   const real = state.data.games;
@@ -123,7 +124,7 @@ check(r.rank === "0,1,2,1,1,1", `suggestion tiers: exact 0, word start 1, mid-wo
 check(r.lifts.scape === "any/all/true", `a typed title lifts adult, Released and the review floor (${r.lifts.scape})`);
 check(r.lifts.y2020 === "hide/released/false", `year:2020 alone lifts nothing — a broad list (${r.lifts.y2020})`);
 check(r.lifts.excl === "hide/released/false", `-horror alone lifts nothing (${r.lifts.excl})`);
-check(r.lifts.y2031 === "hide/all/false", `a wholly-future year lifts only the Released default (${r.lifts.y2031})`);
+check(r.lifts.ahead === "hide/all/false", `a wholly-future year lifts only the Released default (${r.lifts.ahead})`);
 check(r.fix.witchr === "witcher 3", `did you mean: witchr 3 → ${r.fix.witchr}`);
 check(r.fix.halflife === "half life 2", `did you mean: halflife 2 → ${r.fix.halflife}`);
 check(r.fix.dakr === 'dark "souls"', `did you mean keeps the quotes: ${r.fix.dakr}`);

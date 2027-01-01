@@ -202,7 +202,7 @@ filtered set, with a column picker) and **🔗** (copy the current view's link).
 
 Sort by any column incl. QTPD, Weighted, Playtime, rating, price, release date. The **Price /
 Sale** column's header splits into two sort targets — click **Price** to sort by current price,
-**Sale** to sort by discount depth. The **Tags** column header has a `><` button that folds the
+**Sale** to sort by discount depth. The **Tags** column header has a **hide** button that folds the
 column away and gives the space to bigger cover art and full titles. Where the header isn't
 visible (Card and Grid), sorting moves to the "sorted by …" chip on the filter summary line.
 Infinite-scroll pagination — it loads the next 66 rows when you reach the bottom, and the old

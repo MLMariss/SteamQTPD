@@ -139,14 +139,18 @@
   .tagline{font-family:var(--mono); font-size:13px; color:var(--muted); letter-spacing:.02em;
         margin:0; font-weight:400}  /* an <h1> (the page's main heading for search) that must look like the old <div> */
   /* The H1 reads "Steam games ranked by quality time per dollar" (SEO handover, 2026-11-06): the
-     words people search for, in the page's main heading. On one line it is 363px, which fits the
-     desktop bar but ran ~70px off a phone with the filter panel open. Below the table breakpoint
-     (body.narrow) the lead-in drops to its own smaller line above "quality time per dollar", so
-     the block is as wide as the old tagline and every word stays visible: no CSS-hidden heading
-     text on the phone view, which is the one Google indexes. Owner's pick, 2026-11-06. */
-  body.narrow .brand{align-items:center}
-  body.narrow .tl-pre{display:block; font-size:10px; letter-spacing:.07em; text-transform:uppercase;
-        color:var(--muted-2); line-height:1.25}
+     words people search for, in the page's main heading. On one line it is 363px, which fits a
+     wide bar but ran ~70px off a phone with the filter panel open, and on laptops pushed Stats,
+     Lucky and the rest onto a second row: always at 1280px, and at 1366px whenever the count or
+     the age beside it was a character longer (Ineska 41). Below 1440px the lead-in drops to its
+     own smaller line above "quality time per dollar", so the block is as wide as the old tagline
+     and every word stays visible: no CSS-hidden heading text on the phone view, which is the one
+     Google indexes. Owner's pick, 2026-11-06 for phones, 2027-01-01 for laptops. */
+  @media (max-width:1439px){
+    .brand{align-items:center}
+    .tl-pre{display:block; font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+          color:var(--muted-2); line-height:1.25}
+  }
   .search{flex:1 1 240px; min-width:180px; position:relative}
   .search input{width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text);
         font-family:var(--sans); font-size:14px; padding:10px 34px 10px 36px; border-radius:9px; outline:none}
@@ -177,9 +181,9 @@
      headers, all similar height. #1 no container vertical padding; #2 the wishlist row gets its
      own balanced vertical space (min-height matches a section header) and centres its box in it;
      #3 drop the divider between the wishlist row and Value so the input isn't sandwiched between
-     two lines. (Mobile reorders the wishlist row to the bottom — see the layout-card block.) */
+     two lines. (Phones move the wishlist row to the bottom — see "The filter panel on a phone".) */
   .bar-filters > .ctl-row:first-child{margin:0; padding:6px 0; min-height:47px; align-items:center}
-  body:not(.layout-card) .bar-filters > .filter-section[data-section="value"]{border-top:0}
+  .bar-filters > .filter-section[data-section="value"]{border-top:0}
   .topbar.compact .bar-filters{display:none}             /* instant, no animation */
   /* The brand reads identically whether the filter panel is open or shut — same 28px logo, same
      tagline. Collapsing the filters used to also shrink the logo to 23px and drop "quality time
@@ -275,8 +279,11 @@
      The ? is the <summary> of a native <details>. Opened, it drops a panel over the list from
      the header: "How QTPD works", then the ten Ways to use QTPD. It takes no space while shut
      (owner, 2026-11-06: a row under the header cost the list too much), and its text stays in
-     the static HTML for crawlers. The panel hangs from .bar-main, not from the button, so on a
-     phone (where ? sits at the left of its row) it spans the bar instead of running off-screen.
+     the static HTML for crawlers. The panel hangs from .bar-main, not from the button, so it can
+     never run off the screen; it opens under its button all the same: --at is the button's left
+     edge, set when it is pressed, and the clamp keeps the panel inside the bar. Pinned to the
+     bar's right edge instead, the Stats menu opened 810px from its button once the buttons had
+     wrapped onto a second row (Ineska 41).
      .barwrap clips its children, so it un-clips while the menu is open, as it does for the
      search suggestions. scroll-margin: a #ways-to-use jump lands at the very top of the page,
      header in view: on a phone a jump to the button itself would scroll the sticky nav into its
@@ -287,8 +294,9 @@
   .help-menu > summary{list-style:none; -webkit-tap-highlight-color:transparent}
   .help-menu > summary::-webkit-details-marker{display:none}
   .help-menu[open] > summary{background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
-  .help-pop{position:absolute; z-index:45; top:calc(100% - 4px); right:var(--pad-x);
-        width:min(860px, calc(100% - 2 * var(--pad-x))); max-height:min(74vh, 700px); overflow:auto;
+  .help-pop, .stats-pop{position:absolute; z-index:45; top:calc(100% - 4px); width:var(--w);
+        left:clamp(var(--pad-x), var(--at, 100%), calc(100% - var(--w) - var(--pad-x)))}
+  .help-pop{--w:min(860px, calc(100% - 2 * var(--pad-x))); max-height:min(74vh, 700px); overflow:auto;
         overscroll-behavior:contain; background:#1a2336; border:1px solid var(--line); border-radius:12px;
         box-shadow:0 18px 44px #000c, 0 0 0 1px #0004; padding:14px 18px 16px; text-align:left;
         font-family:var(--sans); white-space:normal; cursor:auto}
@@ -303,10 +311,8 @@
   .wtu-grid h3 a:hover{color:var(--gold)}
   .wtu-grid p{margin:0; font-size:13px; line-height:1.5; color:var(--muted)}
   /* Stats menu: the same native <details> as the ? beside it (.help-menu styles its button and
-     un-clips .barwrap), with a short list of the three data pages. It hangs from .bar-main like
-     .help-pop, so on a phone it stays inside the bar wherever the button wraps to. */
-  .stats-pop{position:absolute; z-index:45; top:calc(100% - 4px); right:var(--pad-x);
-        width:min(330px, calc(100% - 2 * var(--pad-x))); background:#1a2336; border:1px solid var(--line);
+     un-clips .barwrap), with a short list of the three data pages. Placed like .help-pop. */
+  .stats-pop{--w:min(330px, calc(100% - 2 * var(--pad-x))); background:#1a2336; border:1px solid var(--line);
         border-radius:12px; box-shadow:0 18px 44px #000c, 0 0 0 1px #0004; padding:6px;
         text-align:left; font-family:var(--sans); white-space:normal; cursor:auto}
   .stats-pop a{display:block; padding:9px 12px; border-radius:8px; text-decoration:none;
@@ -535,7 +541,11 @@
      opacity is driven in JS (see tagLinger) so a mis-click can be re-applied before it vanishes. */
   .chip.linger{background:var(--panel); border-style:dashed; border-color:var(--muted-2); color:var(--muted); transition:opacity .12s linear}
   .chip .mk{margin-right:5px; font-weight:600}
-  .chip .ct{opacity:.8; margin-left:5px; display:inline-block; text-align:left; box-sizing:content-box}
+  /* Room for the widest form the count can take, "full / full" (--d = the digits of one number), so
+     a chip doesn't grow when a filter brings in the second number and the whole rail stays still. In
+     a mono font ch is a character's width: both numbers, the " / " and one to spare. */
+  .chip .ct{opacity:.8; margin-left:5px; display:inline-block; text-align:left; box-sizing:content-box;
+        min-width:calc((2 * var(--d) + 4) * 1ch)}
   /* T7: per-group overflow tier — hidden until the group's "+ more" is toggled */
   .taggroup .chip.tag-extra{display:none}
   .taggroup.expanded .chip.tag-extra{display:inline-flex}
@@ -583,68 +593,63 @@
   @media (prefers-reduced-motion:reduce){ .boot-logo, .boot-bar::after{animation:none} }
   .tablecard{background:linear-gradient(180deg,#1a2336,#151d2d); border:1px solid var(--line); border-radius:14px; margin-top:12px}
   .resultbar + .tablecard{margin-top:9px}
-  /* Fluid table (auto layout). Columns size between a per-column min (small-laptop floor,
-     keeps every cell legible) and a per-column max (breathing ceiling). The slack concentrates
-     on Game and Tags (the content-heavy columns); the slim numeric/sort columns stay narrow.
-     Horizontal overflow stays on the PAGE, not this container: putting overflow-x:auto here
-     would trap the sticky <thead> in a scroll box (browsers promote a lone overflow-x:auto to
-     overflow:auto on both axes). Below the table's min-width the page scrolls sideways — which is
-     why nothing is ever shown below its floor: 1366px and up gets this template, 1280–1365 gets
-     the tags-collapsed one (floor 1166px), and under 1280 the card layout takes over.
-     min-width is the exact sum of
-     the per-column minimums (1272px) so the declared floor matches what the columns truly need —
-     each floor is measured against its widest real content (e.g. Length "1281 h", Reviews
-     "ALL 85% 1.5M") so nothing clips. The ceiling is governed by .wrap (max-width:2400px), which
-     lets the table fill ultrawide screens edge to edge; on wide monitors the slack goes to Tags
-     then Game (their fr weights), keeping the numeric columns pinned. */
-  /* ── Table sizing: CSS Grid with minmax() per column ──────────────────────────────────
+  /* ── Table sizing: CSS Grid, one template for header and rows ─────────────────────────
      `<col>` min/max-width is ignored by browsers (col only honors width/border/bg/visibility),
-     so real per-column min/max comes from Grid. The grid is applied at the ROW level (each
-     <tr> is a grid), NOT the table level — this is what keeps the sticky <thead> working: the
-     thead stays a normal sticky block while each row lays its cells out on the shared track
-     template. `--grid-cols` is defined once and used by both header and body rows so columns
-     line up. Slim numeric/sort columns get tight minmax(); Game and Tags take fr slack so they
-     absorb width on big screens while the rest stay near their floor. The ceiling comes from
-     .wrap (max-width:2400px), so the table breathes on ultrawide without a redundant table cap.
-     The card layout takes over below 1280px, and between 1280 and 1365 the Tags column folds to
-     its strip automatically (see applyTagSqueeze) — so the table is used as far down as it stays
-     legible and there is no width where it overflows instead of adapting. */
+     so real column widths come from Grid, applied at the ROW level (each <tr> is a grid), NOT the
+     table level — this is what keeps the sticky <thead> working: the thead stays a normal sticky
+     block while each row lays its cells out on the shared track template.
+
+     A data column is exactly as wide as its widest content plus the cell padding, measured over
+     every sort order, and never wider: what is left goes to the game's title, then to Tags. The
+     columns used to have a floor and a ceiling instead. The floors were too small (counts, badges
+     and headers were cut off up to ~1450px) and the ceilings took the spare width first, so Game
+     sat at its 268px floor up to ~1700px and one title in six was cut short (Ineska 36).
+
+     Every state fits every window that gets a table (1280px up), so the page never scrolls
+     sideways and no min-width is needed: all columns from 1366px; 1280–1365 with Tags folded to
+     its strip (applyTagSqueeze), or with Tags open and Trend out. Under 1280 cards take over.
+     The ceiling is .wrap's max-width (2400px). */
   :root{
-    --grid-cols:
-      minmax(268px, 2.2fr)   /* Game       — floor = thumb + 2-line title; strong growth */
-      minmax(100px, 128px)   /* Reviews    — floor fits "ALL 85% 1.5M" */
-      minmax(48px,  76px)    /* Trend      — sits right after Reviews (it's derived from them) */
-      minmax(54px,  104px)   /* Weighted   — stacked value/delta, so a tight floor still fits */
-      minmax(96px,  132px)   /* Price/Sale — merged: struck+final price with discount badge */
-      minmax(80px,  108px)   /* Sale ends  */
-      minmax(96px,  124px)   /* Released   — floor fits "15.3 yrs old" (longest ageStr form) */
-      minmax(84px,  108px)   /* Updated    — last-update recency + patch-cadence badge */
-      minmax(140px, 3fr)     /* Tags       — MOST growth (soaks up the slack, fewest wrap rows) */
-      minmax(82px,  82px)    /* Playtime   — fixed: fits "▲ 9999h" (ptval min-width 44 + arrow + trimmed pad) */
-      minmax(80px,  104px)   /* Length     — one value; floor fits "1281 h" */
-      minmax(132px, 144px);  /* QTPD       — floor fits wrapped value+full */
+    --cell:12px;                                       /* side padding of a table cell */
+    --w-score:   calc( 98px + 2 * var(--cell));        /* "ALL 96% 5,174" */
+    --w-trend:   calc( 40px + 2 * var(--cell));        /* the header; "▼ 32" */
+    --w-weighted:calc( 63px + 2 * var(--cell));        /* the header; "95.8%" */
+    --w-price:   calc( 98px + 2 * var(--cell));        /* "$14.99 -25%" */
+    --w-ends:    calc( 71px + 2 * var(--cell));        /* the header; "4d 04h" */
+    --w-released:calc( 65px + 2 * var(--cell));        /* "Sep 2010"; "by 31 Mar" */
+    --w-updated: calc( 58px + 2 * var(--cell));        /* "11mo ago"; "12 in 90d" */
+    --w-tags:    140px;                                /* the least that holds ≈, two tags and +N */
+    --w-playtime:calc( 63px + 2 * var(--cell));        /* the header; "▲ 1281h" */
+    --w-length:  calc( 48px + 2 * var(--cell));        /* the header; "1281 h" */
+    --w-qtpd:    calc(114px + var(--cell) + var(--pad-x));   /* "0.75 0.52 full" */
+    --grid-cols:                                       /* Game grows first, until ~every title fits */
+      minmax(256px, max(380px, 20vw)) var(--w-score) var(--w-trend) var(--w-weighted) var(--w-price)
+      var(--w-ends) var(--w-released) var(--w-updated) minmax(var(--w-tags), 1fr)
+      var(--w-playtime) var(--w-length) var(--w-qtpd);
   }
-  /* Tags collapsed: the column shrinks to a narrow clickable strip. Its 3fr of growth is
-     redistributed across the WHOLE row rather than dumped into Game — Game still takes the
-     largest share (it has the most to gain: bigger art, full titles), but every data column
-     gets a real increase so the numeric block stays proportionate and readable instead of
-     sitting cramped next to one huge cell. Columns that are content-bound at a fixed size
-     (Playtime, Length, QTPD) grow via their ceilings too, since their contents can be wide
-     (e.g. "1281 h", "▲ 9999h") even when a given filtered view shows dashes. */
+  @media (max-width:1535px){ :root{--cell:8px} }
+  /* Tags folded: the column shrinks to a narrow strip that holds its button. On a wide window its
+     width is shared out over the WHOLE row rather than dumped into Game — Game still takes the
+     largest share (it has the most to gain: bigger art, full titles), but every data column grows
+     too, so the numbers don't sit cramped next to one huge cell. */
   body.tags-collapsed:not(.layout-card){
     --grid-cols:
-      minmax(268px, 2.4fr)   /* Game       — biggest single share, but not hoarding it */
-      minmax(100px, 0.60fr)  /* Reviews    */
-      minmax(48px,  0.34fr)  /* Trend      */
-      minmax(54px,  0.46fr)  /* Weighted   */
-      minmax(96px,  0.60fr)  /* Price/Sale */
-      minmax(80px,  0.50fr)  /* Sale ends  */
-      minmax(96px,  0.55fr)  /* Released   */
-      minmax(84px,  0.50fr)  /* Updated    */
-      38px                   /* Tags       — collapsed strip: fits the toggle pill + seam borders */
-      minmax(82px,  0.40fr)  /* Playtime   */
-      minmax(80px,  0.46fr)  /* Length     */
-      minmax(132px, 0.64fr); /* QTPD       */
+      minmax(256px, 2.4fr) minmax(var(--w-score), .6fr) minmax(var(--w-trend), .34fr)
+      minmax(var(--w-weighted), .46fr) minmax(var(--w-price), .6fr) minmax(var(--w-ends), .5fr)
+      minmax(var(--w-released), .55fr) minmax(var(--w-updated), .5fr) 40px
+      minmax(var(--w-playtime), .4fr) minmax(var(--w-length), .46fr) minmax(var(--w-qtpd), .64fr);
+  }
+  /* 1280–1365px cannot hold every column, which is why Tags starts folded there. Opened by hand,
+     it takes the place of Trend: the one column that says nothing new, being the difference of the
+     two scores right beside it. It used to push the table past its card and off the screen
+     (Ineska 37). */
+  @media (max-width:1365px){
+    body:not(.tags-collapsed):not(.layout-card){
+      --grid-cols:
+        minmax(256px, 1fr) var(--w-score) var(--w-weighted) var(--w-price) var(--w-ends)
+        var(--w-released) var(--w-updated) var(--w-tags) var(--w-playtime) var(--w-length) var(--w-qtpd);
+    }
+    body:not(.tags-collapsed):not(.layout-card) :is(thead th[data-sort="trend"], tbody td[data-label="Trend"]){display:none}
   }
   /* Hide tag chips but keep the <td> as a grid item — display:none would desync the
      header/body track count and shift every following column. */
@@ -662,102 +667,83 @@
   body.tags-collapsed:not(.layout-card) .tag.simtag{padding:3px 6px; font-size:14px; line-height:1}
   body.tags-collapsed:not(.layout-card) .simtxt{display:none}
   body.tags-collapsed:not(.layout-card) thead th.tagsth .tagslabel{display:none}
-  /* Modest art bump sized to Game's actual gain (~+110px, not the full freed 292px —
-     the rest goes to the data columns). Title keeps its 2-line clamp: at ~516px the cell
-     fits most titles on one line anyway, and clamping to 1 would truncate the long ones. */
-  body.tags-collapsed:not(.layout-card) .thumb{width:180px; height:68px}
-  /* The toggle affordance. "><" when open (click to close), "<>" when collapsed.
-     overflow:hidden is load-bearing: thead th sets white-space:nowrap, so without it the
-     indicator spills out of the 34px collapsed track and paints over the next column. */
+  /* Folding Tags by choice on a wide window buys bigger art. Title keeps its 2-line clamp: at
+     ~516px the cell fits most titles on one line anyway, and clamping to 1 would truncate the
+     long ones. */
+  @media (min-width:1536px){ body.tags-collapsed:not(.layout-card) .thumb{width:180px; height:68px} }
+  /* overflow:hidden is load-bearing: thead th sets white-space:nowrap, so without it the button
+     would spill out of the folded strip and paint over the next column. */
   thead th.tagsth{cursor:pointer; gap:6px; overflow:hidden}
   thead th.tagsth:hover{color:var(--text)}
-  /* The toggle is a <button> of its own since the "Tags" label became the Tag match sort. */
-  .tagstoggle{appearance:none; background:none; border:0; padding:2px 3px; cursor:pointer;
-        font-family:var(--mono); font-size:12px; color:var(--muted-2); flex:none; line-height:1}
-  .tagstoggle:focus-visible{outline:2px solid var(--blue); outline-offset:1px; border-radius:4px}
+  /* The toggle is a <button> of its own since the "Tags" label became the Tag match sort. It says
+     what it does: "hide" beside the open column, "Tags" on the folded strip. It used to be a
+     "><" / "<>" glyph that had to be explained (Ineska 38). The negative margin keeps the sticky
+     header as low as its plain labels make it. */
+  .tagstoggle{appearance:none; background:var(--panel); border:1px solid var(--line); border-radius:5px;
+        padding:4px; margin:-3px 0; cursor:pointer; font-family:var(--mono); font-size:10.5px; letter-spacing:.03em;
+        color:var(--muted); flex:none; line-height:1}
+  .tagstoggle:focus-visible{outline:2px solid var(--blue); outline-offset:1px}
+  thead th.tagsth:hover .tagstoggle{color:var(--text); border-color:var(--muted-2)}
+  body.tags-collapsed:not(.layout-card) thead th.tagsth{padding-left:0; padding-right:0; gap:0; justify-content:center}
+  body.tags-collapsed:not(.layout-card) .tagstoggle{text-transform:uppercase}
   /* Folded, the Tags sort button (and the arrow inside it) is hidden, so while Tag match is the
-     sort the strip carries the arrow itself, where every sorted header puts it. */
+     sort the strip carries the arrow itself. */
   body.tags-collapsed:not(.layout-card) thead th.tagsth[data-tm]::after{content:attr(data-tm);
         position:absolute; left:0; right:0; bottom:1px; text-align:center; font-size:10px; line-height:1;
         color:var(--gold); pointer-events:none}
-  thead th.tagsth:hover .tagstoggle{color:var(--text)}
-  /* Collapsed: the strip is narrow, so without a visible container the bare "<>" reads as a
-     stray glyph rather than a control. Give it a bordered pill plus rules down both sides of
-     the track. Gold is the site-wide "changed from default" signal, so it marks the COLLAPSED
-     state itself (a non-default view), not hover — same convention as the filter controls. */
-  body.tags-collapsed:not(.layout-card) thead th.tagsth{
-    padding-left:0; padding-right:0; gap:0; justify-content:center;
-    border-left:1px solid var(--line); border-right:1px solid var(--line);
-  }
-  body.tags-collapsed:not(.layout-card) thead th.tagsth .tagstoggle{
-    border:1px solid var(--gold-deep); border-radius:5px; padding:4px 3px;
-    background:var(--gold-soft); color:var(--gold); letter-spacing:-.08em;
-  }
-  body.tags-collapsed:not(.layout-card) thead th.tagsth:hover .tagstoggle{
-    background:var(--gold-deep); color:#1a1206; border-color:var(--gold);
-  }
-  /* Carry the seam down the body rows so the collapsed column reads as one continuous
-     divider instead of a mark that only exists in the header. */
-  body.tags-collapsed:not(.layout-card) tbody td[data-label="Tags"]{
-    border-left:1px solid var(--line); border-right:1px solid var(--line);
-    /* Same grid-centring trap as the header (see `thead th`): the cell's chips are hidden,
-       so its content height is ~0 and the seam rendered as a short stub floating in the
-       middle of the row instead of a full-height divider. Stretch it to the row. */
-    align-self:stretch;
-  }
   .tablescroll{overflow-x:visible; overflow-y:visible}
   .tablecard{scroll-margin-top:8px}
-  table{width:100%; margin:0 auto; border-collapse:collapse; min-width:1272px}
-  /* Collapsed drops Tags' 140px floor, so the table stays legible on narrower screens. */
-  body.tags-collapsed:not(.layout-card) table{min-width:1166px}
+  table{width:100%; margin:0 auto; border-collapse:collapse}
   colgroup{display:none}                     /* grid tracks size the columns now, not <col> */
   thead,tbody{display:block; width:100%}     /* let rows be the grid containers */
   thead tr,tbody tr{display:grid; grid-template-columns:var(--grid-cols); align-items:center}
   thead th{font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase;
-        color:var(--muted); text-align:left; padding:12px 12px; border-bottom:1px solid var(--line); white-space:nowrap; user-select:none;
+        color:var(--muted); text-align:left; padding:12px var(--cell); border-bottom:1px solid var(--line); white-space:nowrap; user-select:none;
         display:flex; align-items:center; min-width:0;   /* min-width:0 lets cells shrink to their track */
         /* The row is a grid with align-items:center, so by default each cell is only as tall
            as its OWN content and is centred in the track — which puts every header's
            border-bottom at a different height. Invisible while all headers are plain text,
-           but the collapsed Tags header holds a bordered pill (taller), so its underline sat
-           BELOW its neighbours' and the seam didn't meet the header rule. Stretching every
-           header to the full track height makes the bottom border one continuous line, and
-           the sort arrow (absolutely positioned at the bottom) anchor consistently too. */
+           but the Tags header holds a bordered button (taller), so its underline sat BELOW its
+           neighbours'. Stretching every header to the full track height makes the bottom border
+           one continuous line, and the sort arrow (absolutely positioned at the bottom) anchor
+           consistently too. */
         align-self:stretch}
   thead{position:sticky; top:0; z-index:30; background:#141c2c}   /* whole header sticks; opaque bg so rows don't show through */
   thead th.sortable{cursor:pointer}
   thead th.sortable:hover{color:var(--text)}
+  /* Header and values share one edge: left, except hours (.num: Playtime, Length), which stay
+     right so their digits line up. Headers used to be left, centred or right, and the values
+     under them often something else (Ineska 40). */
   thead th.num{justify-content:flex-end; text-align:right}
   /* thead th sets white-space:nowrap, so a label wider than its track spills into the
-     neighbouring column — right-aligned (.num) headers spill LEFTWARD, which is how
-     "PLAYTIME" ended up printed across the collapsed Tags toggle. Clip each header to its
+     neighbouring column — right-aligned (.num) headers spill LEFTWARD. Clip each header to its
      own track; the full text is still available via the existing title tooltips. */
   thead th{overflow:hidden}
   /* The collapsed strip must stay clickable and un-overlapped: give it its own stacking
      context above neighbouring headers. */
   body.tags-collapsed:not(.layout-card) thead th.tagsth{z-index:1}
-  thead th.center{justify-content:center; text-align:center}
   /* Sort arrow sits absolutely at the bottom of the sorted header (position:relative context
-     below), so it costs no inline width and no extra height (lives in the header's padding). */
+     below), so it costs no inline width and no extra height (lives in the header's padding). It
+     takes that header's own padding and alignment, so it is always under the first letter (the
+     last one for hours). */
   thead th{position:relative}
-  .arrow{position:absolute; left:0; right:0; bottom:1px; text-align:center; margin:0;
+  .arrow{position:absolute; left:0; right:0; bottom:1px; margin:0; padding-left:inherit; padding-right:inherit;
         font-size:10px; line-height:1; color:var(--gold); pointer-events:none}
   /* Split headers (Score/Count, Price/Sale) insert the arrow INTO the clicked sub-button, whose
      box is only as tall as its own text — so the shared `.arrow{bottom:1px}` landed on top of
      the label. Re-anchor it just beneath that button instead, so it reads below the text like a
-     single-column header does, centered under the actual sub-label. Still absolutely positioned,
+     single-column header does, under the actual sub-label. Still absolutely positioned,
      so it adds no row height (it sits inside the header's existing bottom padding). */
   .splitsort > .arrow{top:100%; bottom:auto; margin-top:1px}
-  tbody td{padding:5px 12px; display:flex; flex-direction:column; justify-content:center; min-width:0; overflow:hidden}
+  tbody td{padding:5px var(--cell); display:flex; flex-direction:column; justify-content:center; min-width:0; overflow:hidden}
   /* cells stack their content vertically (single-child cells are unaffected; Released and
      QTPD have multiple direct children that must stack, not sit side by side). Horizontal
      placement of the stack is set by the alignment classes below via align-items. */
   tbody td{align-items:flex-start}                 /* default: left */
-  tbody td.num{align-items:flex-end}               /* numeric: right */
-  tbody td.center{align-items:center}              /* centered */
-  td.pad{padding-left:18px; padding-right:18px}
-  td.tdqtpd{padding-left:6px}   /* QTPD block: trim left gutter so the value/bar breathe */
-  tbody td[data-label="Playtime"]{padding-left:6px}   /* Playtime: trim left gutter, value sits closer to Tags */
+  tbody td.num{align-items:flex-end}               /* hours: right */
+  /* the outer edges line up with the bars above, whatever the cell padding */
+  thead th:first-child, tbody td:first-child{padding-left:var(--pad-x)}
+  thead th:last-child, tbody td:last-child{padding-right:var(--pad-x)}
   tbody tr{border-bottom:1px solid #222d45}
   tbody tr:last-child{border-bottom:0}
   tbody tr:nth-child(even){background:rgba(127,160,230,.035)}   /* subtle zebra; translucent so the card gradient still shows through */
@@ -782,7 +768,8 @@
 
   .gamecell{display:flex; align-items:center; gap:10px; align-self:stretch; width:100%}
   .gamecell .hidebtn{margin-right:-2px}   /* sit snug to the thumbnail */
-  .thumb{position:relative; flex:none; width:150px; height:57px; border-radius:5px; overflow:hidden; background:#0b0f18; border:1px solid #2a3550}
+  /* 51px: as tall as a full Price cell (three lines), so the art never makes a row taller. */
+  .thumb{position:relative; flex:none; width:134px; height:51px; border-radius:5px; overflow:hidden; background:#0b0f18; border:1px solid #2a3550}
   .thumb img{width:100%; height:100%; object-fit:cover; display:block}
   /* Hover preview. 512x288 = 16:9, sized for the TRAILER rather than the header art:
      store trailers are all 16:9, and letterboxing them inside the old 380x178 header
@@ -931,15 +918,14 @@
   .thumb.adult.revealed{cursor:default}
   .thumb.adult.revealed::after{content:""; background:none}
   .gmeta{min-width:136px; flex:1}     /* title never collapses below readable width */
-  /* Table only: when the Game column is tight, the art gives way before the title does.
-     The column sits at its 268px floor on every window from 1280px to ~1520px — the fixed-
-     ceiling columns take the free space first — and 150px of art plus the × and gaps left the
-     title ~52px. The 136px floor above then pushed it past the cell, whose overflow:hidden cut
-     names mid-letter ("Pathfinder: Wratł") with no ellipsis, because the clamp never ran out of
-     lines — it never saw the edge. Now the art shrinks first (flex-shrink 4, down to 96px,
-     keeping its ratio), the title takes what is left and its two-line clamp ends in "…".
-     overflow-wrap:anywhere breaks a single word too long for the line rather than clipping it. */
-  body:not(.layout-card) .gamecell .thumb{flex:0 4 auto; min-width:96px; height:auto; aspect-ratio:150/57}
+  /* Table only: when the Game column is tight, the art gives way before the title does. The art,
+     the × and the gaps used to leave the title ~52px, and the 136px floor above then pushed it
+     past the cell, whose overflow:hidden cut names mid-letter ("Pathfinder: Wratł") with no
+     ellipsis, because the clamp never ran out of lines — it never saw the edge. Now the art
+     shrinks first (flex-shrink 4, down to 84px, keeping its ratio), the title takes what is left
+     and its two-line clamp ends in "…". overflow-wrap:anywhere breaks a single word too long for
+     the line rather than clipping it. */
+  body:not(.layout-card) .gamecell .thumb{flex:0 4 auto; min-width:84px; height:auto; aspect-ratio:150/57}
   body:not(.layout-card) .gamecell .gmeta{flex:1 1 136px; min-width:0}
   body:not(.layout-card) .gamecell .gtitle{overflow-wrap:anywhere}
   .gtitle{font-weight:600; font-size:15px; color:var(--title); cursor:pointer; line-height:1.25;
@@ -962,8 +948,6 @@
   .wish-dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--gold); margin-left:7px; vertical-align:middle}
 
   .num{font-family:var(--mono); text-align:right; white-space:nowrap}
-  .center{text-align:center}
-  .dot{width:9px; height:9px; border-radius:50%; flex:none}
   .rval{font-family:var(--mono); font-size:14px}
 
   /* stacked reviews: all-time over recent */
@@ -1004,7 +988,7 @@
   .disc{font-family:var(--mono); font-size:13px; color:#0e1320; background:var(--coral); padding:1px 5px; border-radius:5px; font-weight:700}
   /* Split "Price / Sale" header: two independently-clickable sort targets in one <th>. */
   thead th.th-split{gap:5px}
-  .splitsort{font:inherit; color:inherit; letter-spacing:inherit; text-transform:inherit;
+  .splitsort{font:inherit; color:inherit; letter-spacing:inherit; text-transform:inherit; text-align:inherit;
         background:none; border:0; padding:0; cursor:pointer; white-space:nowrap; position:relative}
   .splitsort:hover{color:var(--text)}
   .splitsep{color:var(--muted-2); user-select:none}
@@ -1110,13 +1094,10 @@
   .lenval.adj b{color:var(--blue); border-bottom:1px dotted var(--blue); padding-bottom:1px}
 
   /* Weighted (playtime-weighted rating) cell — one value next to Steam's %. */
-  /* Weighted: dot + value on one line, delta badge beneath. Side-by-side needed ~104px and
-     clipped the "%" whenever the column hit its floor; stacking fits the same information
-     in the narrowest track the grid will ever hand this column. */
-  .wrcell{display:flex; flex-direction:column; align-items:center; justify-content:center;
+  /* Weighted: the value, delta badge beneath. Side-by-side needed ~104px and clipped the "%"
+     whenever the column was narrow; stacking fits the same information in its header's width. */
+  .wrcell{display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
         gap:2px; cursor:help; line-height:1.15}
-  .wrcell .wrtop{display:flex; align-items:center; gap:5px}
-  .wrcell .dot{width:8px; height:8px; border-radius:50%; flex:none}
   .wrval{font-family:var(--mono); font-size:16px; font-weight:600}
   .wrval.na{color:var(--muted-2); font-weight:400}
   .wrdelta{font-family:var(--mono); font-size:11px; padding:1px 4px; border-radius:4px; background:var(--panel-2, rgba(255,255,255,.05))}
@@ -1133,22 +1114,17 @@
   .ptval.na{color:var(--muted-2)}
   .ptval .pth{font-size:11px; color:var(--muted-2); margin-left:1px}
   .ptn{font-family:var(--mono); font-size:11px; color:var(--muted-2); min-width:30px; text-align:right}
-  /* Playtime header toggle */
   /* Playtime-sort toggle lives in the filter bar and is only a selector — it uses the
      neutral segmented-control styling like every other toggle (no red/green). */
   .ptup, .ptdown{font-weight:700}
-  /* The column header echoes the SELECTED median (rec ▲ / not ▼) so you can see what
-     clicking the header will sort by. Active side keeps its semantic color; other is dimmed. */
-  th .ptup{color:var(--teal)} th .ptdown{color:var(--coral)}
-  th .ptdim{color:var(--muted-2); opacity:.4}
 
-  .qtop{display:flex; align-items:baseline; justify-content:flex-end; gap:8px}
+  .qtop{display:flex; align-items:baseline; gap:8px}
   .qval{font-family:var(--mono); font-size:17px; font-weight:600; color:var(--text)}
   .qalt{font-family:var(--mono); font-size:12px; color:var(--muted-2)}
   .qbar{position:relative; height:6px; background:#2a3550; border-radius:99px; margin-top:7px; overflow:hidden; align-self:stretch; width:100%}
   .qfill{position:absolute; left:0; top:0; bottom:0; border-radius:99px;
         background:linear-gradient(90deg,var(--gold-deep),var(--gold)); transition:width .3s ease}
-  .qnull{font-family:var(--mono); font-size:13px; color:var(--muted-2); text-align:right}
+  .qnull{font-family:var(--mono); font-size:13px; color:var(--muted-2)}
 
   .empty{padding:54px 20px; text-align:center; color:var(--muted); font-size:15px}
   .empty b{color:var(--text); font-weight:600}
@@ -1296,11 +1272,12 @@
      close to the .sumf filter chips they sit beside. */
   .filter-summary .chip{margin:3px 3px 3px 0; padding:3px 10px; font-size:13px}
   .filter-summary .sumf.plain{background:var(--panel); border-color:var(--line); color:var(--muted)}
-  /* #8 — warning-styled Reset, floated to the line's top-right corner. */
-  .filter-summary .sumreset{float:right; margin-left:10px; appearance:none; background:#3a2026;
-        border:1px solid var(--coral); color:var(--coral); font-family:var(--mono); font-size:12px; font-weight:600;
+  /* #8 — warning-styled Reset, floated to the line's top-right corner, level with the chips. Solid,
+     because outlined it looked like one more excluded tag beside it (Ineska 42). */
+  .filter-summary .sumreset{float:right; margin:3px 0 0 10px; appearance:none; background:var(--coral);
+        border:1px solid var(--coral); color:#160c10; font-family:var(--mono); font-size:12px; font-weight:600;
         letter-spacing:.04em; text-transform:uppercase; padding:3px 12px; border-radius:7px; cursor:pointer}
-  .filter-summary .sumreset:hover{background:var(--coral); color:#160c10}
+  .filter-summary .sumreset:hover{background:#ffb0b0; border-color:#ffb0b0}
   .filter-summary .sumreset:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
 
   /* Popover host — shared by the L2 summary editors and the L4 CSV column-picker. */
@@ -1641,10 +1618,10 @@
      jumps under the finger. There is no clipping ancestor on the path
      body > .wrap.body > .tablecard (and .tablescroll goes overflow:visible once narrow), so
      sticky works here with nothing else changed.
-     `top` TRACKS the nav rather than assuming a height: past 24px of scroll, body.nav-scrolled
-     hides .bar-main and the sticky nav shrinks, so --nav-h is written from a ResizeObserver on
-     #topbar (syncNavH). z-index sits below .topbar's 40, so opening the filter panel covers the
-     player instead of fighting it. */
+     `top` TRACKS the nav rather than assuming a height: the filter summary wraps to as many lines
+     as the filters need, so --nav-h (what stays on screen of the stuck nav) is written from a
+     ResizeObserver on #topbar (syncNavH). z-index sits below .topbar's 40, so opening the filter
+     panel covers the player instead of fighting it. */
   body.narrow .stage{position:sticky; top:var(--nav-h,0px); z-index:35;
         background:linear-gradient(180deg,#141c2c,#111827); border-bottom:1px solid var(--line);
         border-radius:10px 10px 0 0; padding:0 10px 4px; box-shadow:0 10px 22px #0007}
@@ -1721,13 +1698,14 @@
      unfound on touch. So while a card's preview is running it grows a second control, opposite
      the stop badge: ⤢ pulls that preview up into the player. The swipe is the accelerator, not
      the way in. Unlike .gplay this takes its OWN tap — it does something different from the art
-     underneath it — so it is a real button with real pointer-events. */
+     underneath it — so it is a real button with real pointer-events. Drawn rather than typed: the
+     ⤢ character came out as a hairline a third of the disc wide (Ineska 47). */
   .gexp{position:absolute; right:8px; bottom:8px; z-index:5; display:none; appearance:none;
         padding:0; border:0; cursor:pointer; align-items:center; justify-content:center;
-        width:28px; height:28px; border-radius:50%;
-        font-family:var(--mono); font-size:13px; line-height:1; color:#0e1320;
+        width:28px; height:28px; border-radius:50%; color:#0e1320;
         background:var(--gold); box-shadow:0 0 0 2px #0b0f18b3, 0 2px 10px #000a}
   body.can-stage .gart.rotating .gexp{display:flex}
+  body.can-stage .gart.rotating .glow{display:none}  /* "new low" shares that corner, and the button covered it (Ineska 51) */
   body.stage-open .gart .gexp{display:none}          /* it is already up there */
   .gcard.adult:not(.revealed) .gexp{display:none}    /* nothing playable behind the gate */
   /* Which card is on the stage. State-driven (state.stageAppid, re-applied by markStaged after
@@ -1783,15 +1761,14 @@
      headers; desktop grid uses its own #gridSort bar. So #mobileSort stays hidden everywhere. */
 
   /* row → card: single-column stack, no zebra/hover fills */
-  body.layout-card tbody tr{display:flex; flex-direction:column; padding:14px 15px 15px; border-bottom:1px solid var(--line)}
+  body.layout-card tbody tr{display:flex; flex-direction:column; align-items:stretch; padding:14px 15px 15px; border-bottom:1px solid var(--line)}
   body.layout-card tbody tr:nth-child(even){background:transparent}
   body.layout-card tbody tr:hover{background:transparent}
 
   /* metric cell: [ LABEL gutter ][ value ] on one baseline row; multi-part values (release
      date+age, updated recency+cadence) sit inline and wrap under the value column if needed. */
-  body.layout-card tbody td,body.layout-card tbody td.num,body.layout-card tbody td.center{padding:4px 0; border:0; display:flex; flex-flow:row wrap;
+  body.layout-card tbody td,body.layout-card tbody td.num{padding:4px 0; border:0; display:flex; flex-flow:row wrap;
       align-items:baseline; justify-content:flex-start; gap:2px 9px; min-width:0; min-height:0; overflow:hidden}
-  body.layout-card td.pad{padding:4px 0}
   /* 11px, not 10: these are the only labels on the mobile card telling you what each value IS,
      and 10px uppercase mono at --muted-2 was the smallest readable text on the site. The longest
      label ("Sale ends") still fits the 72px gutter at this size, so nothing reflows. */
@@ -1805,13 +1782,11 @@
   body.layout-card td[data-label="Sale ends"]:has(.nosale){display:none}
   body.layout-card td[data-label="Weighted"]:has(.wrval.na){display:none}
   body.layout-card td[data-label="Trend"]:has(.trend.none){display:none}
-  /* every value block left-aligned (override the desktop right/center rules) */
-  body.layout-card .num,body.layout-card .qtop,body.layout-card .lenval,body.layout-card .center,body.layout-card .ratecell,body.layout-card .pricebox,body.layout-card .ptcell{justify-content:flex-start;
+  /* every value block left-aligned (override the desktop rules) */
+  body.layout-card .num,body.layout-card .qtop,body.layout-card .lenval,body.layout-card .ratecell,body.layout-card .pricebox,body.layout-card .ptcell{justify-content:flex-start;
       align-items:flex-start; text-align:left}
-  body.layout-card .center{justify-content:flex-start !important}
   body.layout-card .ratecell,body.layout-card .ptcell,body.layout-card .pricebox{flex:1 1 auto}
   body.layout-card .age,body.layout-card .updated,body.layout-card .updcad{text-align:left}
-  body.layout-card .grouplabel{width:auto; text-align:left}
 
   /* logical field order: verdict → price → ratings → length → dates → tags */
   body.layout-card td[data-label="Game"]{order:1}
@@ -1836,28 +1811,49 @@
 
   /* QTPD: headline card row — big number + full-width bar; the app's whole point. Selector is
      `tbody td.tdqtpd` (not the data-label form) so it out-specifies the grouped
-     `tbody td.num{...}` rule — the QTPD cell carries the .num class. */
+     `tbody td{...}` rule. */
   body.layout-card tbody td.tdqtpd{flex-flow:row nowrap; align-items:center; gap:10px; margin:3px 0 9px;
       padding:9px 12px; background:var(--panel); border:1px solid var(--line); border-radius:10px}
   body.layout-card tbody td.tdqtpd::before{color:var(--gold); align-self:center; width:auto; font-size:11px}
-  body.layout-card td.tdqtpd .qtop{flex:none}
+  body.layout-card td.tdqtpd .qtop{flex:none; align-items:baseline}
   body.layout-card td.tdqtpd .qval{font-size:20px}
-  body.layout-card .qbar{flex:1; max-width:none; margin-top:0; min-width:56px}
+  body.layout-card .qbar{flex:1; align-self:center; max-width:none; margin-top:0; min-width:56px}
 
   /* Tags: full-width, label on its own line above the wrapping chips */
   body.layout-card td[data-label="Tags"]{flex-direction:column; align-items:stretch; padding-top:9px}
   body.layout-card td[data-label="Tags"]::before{width:auto}
   body.layout-card td[data-label="Tags"] .tags{justify-content:flex-start; margin-top:5px}
 
-  /* filter controls that carried fixed pixel widths: let them fill the row on narrow screens */
-  body.layout-card .rangefield{min-width:0; flex-basis:100%; max-width:none}
-  body.layout-card .wishbox{flex:1 1 240px}
-  body.layout-card .wishbox input{width:auto; flex:1; min-width:0}
-  body.layout-card .cowrap{flex:1 1 240px; display:flex}
-  /* price min/max steppers: desktop's 22×17px arrows are too small to tap on a phone —
+  /* ── The filter panel on a phone ──────────────────────────────────────────────────────────
+     Keyed on the width, not on layout-card: the panel is the same in Card and Grid, and Grid is
+     what a phone opens on. (Until Jan 2027 these rules reached Card only, so in Grid the tag labels
+     sat in a side column and Import ran off the edge; Ineska 44.) A wider window has room for the
+     desktop arrangement, which is a third shorter. */
+  @media (max-width:720px){
+    /* filter controls that carried fixed pixel widths: let them fill the row */
+    body.narrow .rangefield{min-width:0; flex-basis:100%; max-width:none}
+    body.narrow .wishbox{flex:1 1 240px}
+    body.narrow .wishbox input{width:auto; flex:1; min-width:0}
+    body.narrow .cowrap{flex:1 1 240px; display:flex}
+    /* a tag group's name, on its own line above its tags; a long tag stays inside the panel */
+    body.narrow .grouplabel{width:auto; flex-basis:100%; text-align:left}
+    body.narrow .grouptags{flex-basis:100%; min-width:0}
+    body.narrow .grouptags .chip{max-width:100%; white-space:normal; text-align:left}
+    /* one count per tag, how many of the current results carry it. With the whole catalogue's beside
+       it ("13285 / 58643") hardly two tags fitted a line, and the list was half as long again. */
+    body.narrow .ct-all{display:none}
+    body.narrow .chip .ct{min-width:calc(var(--d) * 1ch)}
+    /* the panel leads with the quick filter sections; the wishlist import (rarely the first thing
+       wanted) sinks to the bottom */
+    body.narrow .bar-filters{display:flex; flex-direction:column}   /* class, not #id, so .topbar.compact's display:none still wins */
+    body.narrow .bar-filters > .ctl-row{order:20; border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
+  }
+  /* price min/max steppers: desktop's 22×17px arrows are too small for a finger —
      give them a roomier target (and a little gap) without changing the desktop look. */
-  body.layout-card .steppers{gap:3px}
-  body.layout-card .steppers button{width:30px; height:23px; font-size:13px}
+  @media (max-width:720px), (hover:none){
+    body.narrow .steppers{gap:3px}
+    body.narrow .steppers button{width:30px; height:23px; font-size:13px}
+  }
 
   /* ── Mobile-polish (2026-07): readability groups, leaner bar, demoted wishlist ──────────── */
   /* #2: per-page is meaningless on an infinite-scroll phone list — hide it for a leaner bar. */
@@ -1867,17 +1863,13 @@
   body.layout-card tbody tr.tierrow{padding:10px 15px 9px; background:#10182a}
   body.layout-card tbody tr.tierrow td{padding:0; flex-wrap:wrap; row-gap:2px}
   body.layout-card tbody tr.tierrow td::before{content:none}
-  /* Selectors carry the cells' own .num/.center class so they out-specify the base
+  /* Length's selector carries the cell's own .num class so it out-specifies the base
      `body.layout-card tbody td.num{border:0}` reset (which would otherwise cancel the divider). */
   body.layout-card tbody td[data-label="Reviews"],
   body.layout-card tbody td[data-label="Length"].num,
-  body.layout-card tbody td[data-label="Released"].center{
+  body.layout-card tbody td[data-label="Released"]{
       border-top:1px solid var(--line); margin-top:8px; padding-top:11px}
   body.layout-card tbody td[data-label="Tags"]{border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
-  /* #5: on mobile the filter panel leads with the quick filter sections; the wishlist import
-     (rarely the first thing wanted) sinks to the bottom, still available when the nav is open. */
-  body.layout-card .bar-filters{display:flex; flex-direction:column}   /* class, not #id, so .topbar.compact's display:none still wins */
-  body.layout-card .bar-filters > .ctl-row{order:20; border-top:1px solid var(--line); margin-top:8px; padding-top:12px}
 
   /* ── Mobile top-bar: fit + sticky (all narrow screens) ────────────────────────────────────
      #1 leaner bar so nothing runs off the right edge; #5 the compact nav sticks to the top while
@@ -1890,17 +1882,29 @@
   body.narrow .barwrap{overflow:visible}
   body.narrow .bar-main{border-radius:14px 14px 0 0}
   body.narrow .collapse-handle{border-radius:0 0 14px 14px}
-  body.narrow .topbar.compact{position:sticky; top:0}
+  /* While browsing, only the filter-summary + the Show-filters bar stay on screen: the first row
+     (logo, search, tools) scrolls off with the page, because the bar sticks at minus that row's
+     height (--bar-off, see syncNavH). Nothing changes size when it sticks, and that is the point:
+     hiding the row past 24px of scroll made the bar ~106px shorter, scroll anchoring pulled the
+     page back above 24px, the row came back, and the header flickered by itself (Ineska 46).
+     Keyed on body.narrow so Card and Grid behave identically. */
+  body.narrow .topbar.compact, body.narrow.nav-docked .topbar{position:sticky; top:calc(-1 * var(--bar-off, 0px))}
+  /* Stuck (body.nav-scrolled), it meets the list in a straight line instead of rounded corners. */
+  body.narrow.nav-scrolled .topbar.compact .barwrap, body.narrow.nav-docked .barwrap{border-radius:14px 14px 0 0}
+  body.narrow.nav-scrolled .topbar.compact .collapse-handle, body.narrow.nav-docked .collapse-handle{border-radius:0}
+  /* Show filters tapped while the bar is stuck (body.nav-docked, setFiltersCompact): the panel opens
+     inside it, fills the screen and scrolls there, and the list behind it stays put. In the page's
+     own flow it opened above the screen: the header vanished and no filters appeared (Ineska 49).
+     Opened at the top of the page it still runs down the page. 34px = the Hide filters bar. */
+  body.narrow.nav-docked .bar-filters{max-height:calc(100vh - 34px); max-height:calc(100dvh - 34px); overflow:hidden auto}
+  body.narrow.nav-docked.nav-scrolled .bar-filters{overscroll-behavior:contain}
+  body.narrow.nav-docked .totop{display:none}       /* it would sit on the Hide filters bar */
   body.narrow .topbar.compact .meta{display:none}   /* count/updated dupes the summary line — drop it to slim the sticky browsing nav */
   /* Phone-only brand slimming: the tagline would push the search box onto its own line, and this
      bar is sticky while browsing. Desktop keeps the full brand in both states. */
   body.narrow .topbar.compact .tagline{display:none}
   body.narrow .topbar.compact .logo{font-size:23px}
   body.narrow .topbar:not(.compact) .collapse-handle{position:sticky; bottom:0; z-index:41; box-shadow:0 -7px 18px #0008}
-  /* Once scrolled, the sticky compact nav shrinks to just the filter-summary + the Show-filters
-     bar — the logo/search/view/tools row (bar-main) hides until you scroll back to the top or open
-     the filters. Keyed on body.narrow so Card and Grid behave identically. */
-  body.narrow.nav-scrolled .topbar.compact .bar-main{display:none}
 
   /* ── Phones (~≤560px): tighter spacing and type (only reached when layout-card is active) ── */
   @media (max-width:560px){
@@ -2199,7 +2203,8 @@ try{
             menu.open = false;
             if(typeof setFiltersCompact !== "function") return;
             setFiltersCompact(false);
-            document.getElementById("wishBox").scrollIntoView({block:"center"});
+            // "nearest" in a docked panel: that scrolls by itself, and the page must not (setFiltersCompact).
+            document.getElementById("wishBox").scrollIntoView({block: document.body.classList.contains("nav-docked") ? "nearest" : "center"});
             if(matchMedia("(hover:hover)").matches) document.getElementById("steamid").focus({preventScroll:true});
           };
           const onHash = () => {
@@ -2209,16 +2214,24 @@ try{
           menu.addEventListener("click", e => {
             if(e.target.closest('a[href="#wishBox"]')){ e.preventDefault(); openWish(); }
           });
-          // The Stats menu closes the same two ways.
+          // The Stats menu closes the same two ways. Each opens under its own button (see .help-pop).
           for(const m of [menu, document.getElementById("statsMenu")]){
+            const btn = m.querySelector("summary");
+            btn.addEventListener("click", () => m.style.setProperty("--at", btn.offsetLeft + "px"));
             document.addEventListener("click", e => { if(m.open && !m.contains(e.target)) m.open = false; });
             document.addEventListener("keydown", e => {
-              if(e.key === "Escape" && m.open){ m.open = false; m.querySelector("summary").focus(); }
+              if(e.key === "Escape" && m.open){ m.open = false; btn.focus(); }
             });
           }
           window.addEventListener("hashchange", onHash);
           if(location.hash === "#ways-to-use") menu.open = true;
-          else if(location.hash === "#wishBox") document.addEventListener("DOMContentLoaded", openWish);
+          else if(location.hash === "#wishBox"){
+            // Off the address once read: the browser makes its own jump to the box too, at whatever
+            // moment the page finishes loading, and the two together land anywhere.
+            history.replaceState(null, "", location.pathname + location.search);
+            document.addEventListener("DOMContentLoaded", openWish);
+            window.openWishLink = openWish;         // init() opens it again on a phone, once there is a list
+          }
         })();
         </script>
       </div>
@@ -2734,16 +2747,16 @@ try{
           <tr>
             <th class="sortable" data-sort="title">Game</th>
             <th class="th-split" title="Review score and count. Click Score to sort by the review %; click Count to sort by number of reviews. The Review period toggle above sets which one is used."><button class="splitsort sortable" data-sort="rating_pct">Score</button><span class="splitsep">/</span><button class="splitsort sortable" data-sort="review_count">Count</button></th>
-            <th class="sortable center" data-sort="trend" title="Trend — recent score minus all-time: improving, stable, or declining.">Trend</th>
-            <th class="sortable num" data-sort="wr" title="Weighted rating — each review counts by how long that player actually played, so a 300-hour thumbs-up outweighs a 20-minute one. Capped at 2× the game's median so no single super-fan dominates. Computed from the newest reviews we hold, not from every review the game has, so on a game whose reception has shifted it reads closer to the recent score than to the all-time one. Hover a cell for the sample it used. Grayed when that sample is too small, or too thin a slice of the game, to trust.">Weighted</th>
+            <th class="sortable" data-sort="trend" title="Trend — recent score minus all-time: improving, stable, or declining.">Trend</th>
+            <th class="sortable" data-sort="wr" title="Weighted rating — each review counts by how long that player actually played, so a 300-hour thumbs-up outweighs a 20-minute one. Capped at 2× the game's median so no single super-fan dominates. Computed from the newest reviews we hold, not from every review the game has, so on a game whose reception has shifted it reads closer to the recent score than to the all-time one. Hover a cell for the sample it used. Grayed when that sample is too small, or too thin a slice of the game, to trust.">Weighted</th>
             <th class="th-split" title="Price and discount. Click Price to sort by the current price; click Sale to sort by discount size."><button class="splitsort sortable" data-sort="price_final">Price</button><span class="splitsep">/</span><button class="splitsort sortable" data-sort="discount_pct">Sale</button></th>
-            <th class="sortable center" data-sort="discount_end" title="Sale ends — time left on the current discount. Sorts soonest-ending first.">Sale ends</th>
-            <th class="sortable center" data-sort="release_ts" title="Released — the Steam release date. Hover a row's value for the exact day.">Released</th>
-            <th class="sortable center" data-sort="updated" title="Updated — how recently the game was last patched, and how often. Top line: time since the last update. Badge: updates in the last 90 days (hover it for the 365-day count). Sorts most-recently-updated first.">Updated</th>
-            <th class="tagsth th-split" id="tagsTh"><button class="splitsort sortable tagslabel" data-sort="tagmatch" title="Tag match — sort so games that carry your required tags HIGH in their own Steam tag list come first (Steam lists a game's tags most-voted first): all of them in the game's top 5, then its top 10, then further down, each group in QTPD order. Picking a tag switches this on by itself; click another column to leave it.">Tags</button><button class="tagstoggle" id="tagsToggle" type="button" title="Collapse the Tags column to give the space to Game — bigger art and full titles.">&gt;&lt;</button></th>
-            <th class="sortable num pad" data-sort="playtime" title="Playtime — median hours Steam reviewers actually PLAYED, split by review. Length is built from the ▲ side of this column — calibrated per genre into hours to play through — so this column is the raw evidence behind it. Green ▲ = players who recommended it; red ▼ = players who did not. Long hours on a ▼ is a real signal: someone knows the game well and still says skip. Hover a value for mean, sample size, and spread. Click to sort; pick which side sorts with the Playtime-sort toggle in the filters.">Playtime · <span class="ptup" id="pthUp">▲</span>/<span class="ptdown" id="pthDown">▼</span></th>
-            <th class="sortable num pad" data-sort="length" title="Length — estimated hours to play the game through: the story plus some side content. Built from how long Steam reviewers who RECOMMEND the game played it (the ▲ in Playtime), calibrated per genre against HowLongToBeat and refit weekly. This is the length QTPD divides the price by. Games with fewer than 20 recommending reviews lean partly on the typical length for their genre; under 3, there is no Length. Idle games (Idler tag), and any game whose figure would pass 1,000 h, are balanced against the players who did not recommend them and capped at 1,000 h — those values are underlined in blue, and the hover shows the raw figure. Hover a value for the review count behind it.">Length</th>
-            <th class="sortable num pad" data-sort="qtpd" title="QTPD — Quality Time Per Dollar, the headline metric. Higher means more game-hours of value per dollar.">QTPD <span class="arrow" id="qarrow">▼</span></th>
+            <th class="sortable" data-sort="discount_end" title="Sale ends — time left on the current discount. Sorts soonest-ending first.">Sale ends</th>
+            <th class="sortable" data-sort="release_ts" title="Released — the Steam release date. Hover a row's value for the exact day.">Released</th>
+            <th class="sortable" data-sort="updated" title="Updated — how recently the game was last patched, and how often. Top line: time since the last update. Badge: updates in the last 90 days (hover it for the 365-day count). Sorts most-recently-updated first.">Updated</th>
+            <th class="tagsth th-split" id="tagsTh"><button class="splitsort sortable tagslabel" data-sort="tagmatch" title="Tag match — sort so games that carry your required tags HIGH in their own Steam tag list come first (Steam lists a game's tags most-voted first): all of them in the game's top 5, then its top 10, then further down, each group in QTPD order. Picking a tag switches this on by itself; click another column to leave it.">Tags</button><button class="tagstoggle" id="tagsToggle" type="button" title="Hide the Tags column">hide</button></th>
+            <th class="sortable num" data-sort="playtime" title="Playtime — median hours Steam reviewers actually PLAYED, split by review. Length is built from the ▲ side of this column — calibrated per genre into hours to play through — so this column is the raw evidence behind it. Green ▲ = players who recommended it; red ▼ = players who did not. Long hours on a ▼ is a real signal: someone knows the game well and still says skip. Hover a value for mean, sample size, and spread. Click to sort; pick which side sorts with the Playtime-sort toggle in the filters.">Playtime</th>
+            <th class="sortable num" data-sort="length" title="Length — estimated hours to play the game through: the story plus some side content. Built from how long Steam reviewers who RECOMMEND the game played it (the ▲ in Playtime), calibrated per genre against HowLongToBeat and refit weekly. This is the length QTPD divides the price by. Games with fewer than 20 recommending reviews lean partly on the typical length for their genre; under 3, there is no Length. Idle games (Idler tag), and any game whose figure would pass 1,000 h, are balanced against the players who did not recommend them and capped at 1,000 h — those values are underlined in blue, and the hover shows the raw figure. Hover a value for the review count behind it.">Length</th>
+            <th class="sortable" data-sort="qtpd" title="QTPD — Quality Time Per Dollar, the headline metric. Higher means more game-hours of value per dollar.">QTPD <span class="arrow" id="qarrow">▼</span></th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -3611,7 +3624,7 @@ function v1Badge(g, cls){
 // and the day it sorts as; everywhere else the release date as before.
 function releaseCell(g){
   if(v1Soon(g) && releaseMode() === "upcoming"){
-    const when = g.v1_p === 1 ? untilStr(g.v1_ts) : byStr(v1Due(g));
+    const when = g.v1_p === 1 ? untilStr(g.v1_ts).replace(" days", "d") : byStr(v1Due(g));
     return {text: fmtV1(g), age: "1.0" + (when ? " " + when : ""),
             tip: `${v1Tip(g)}. In Early Access${g.release_ts ? ` since ${dayStr(g.release_ts)}` : ""} — playable now.`};
   }
@@ -3621,7 +3634,7 @@ function releaseCell(g){
             tip: `Steam says “${g.release_date}” — sorted as ${dayStr(g.due_ts)}, the last day of that period`
                + (until && until !== "due" ? ` (${until})` : "")};
   }
-  return {text: fmtRelease(g), age: g.upcoming ? untilStr(g.release_ts) : ageStr(g.release_ts), tip: releaseTip(g)};
+  return {text: fmtRelease(g), age: g.upcoming ? untilStr(g.release_ts).replace(" days", "d") : agoStr(g.release_ts), tip: releaseTip(g)};
 }
 // Trim a trailing ".0" so exact values read as whole units ("2 weeks old", not "2.0 weeks old")
 // while partial ones keep their decimal. Guards against "2.0" surviving toFixed(1).
@@ -3629,8 +3642,8 @@ const dec1 = n => n.toFixed(1).replace(/\.0$/, "");
 // Calendar-accurate month age. Counts whole calendar months elapsed, then expresses the
 // leftover days as a fraction of the *containing* month — so the fraction is measured against
 // the real 28/29/30/31-day month rather than a flat 30, and "1.5 mo" genuinely means halfway
-// through the second month. Deliberately diverges from updatedStr's flat d/30, which only
-// needs coarse whole units.
+// through the second month. Deliberately diverges from agoStr's flat d/30.44, which only needs
+// coarse whole units.
 function monthsBetween(from, to){
   let mo = (to.getUTCFullYear() - from.getUTCFullYear())*12 + (to.getUTCMonth() - from.getUTCMonth());
   const anchor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + mo, from.getUTCDate()));
@@ -3640,10 +3653,10 @@ function monthsBetween(from, to){
   const frac = (to - anchor) / (next - anchor);
   return mo + frac;
 }
-// Age line under the Released date. Mirrors updatedStr's stepped resolution: exact days
-// while that's meaningful, then coarser units as precision stops mattering. Ladder is
+// The exact age, for the Released tip (the cell itself says agoStr). Exact days while that's
+// meaningful, then coarser units as precision stops mattering. Ladder is
 // today → Nd (to 14) → N.Nwk (to 30) → N.Nmo (to 1yr) → N.Nyrs. Future-dated (unreleased)
-// games return "" so no age line renders — the tooltip carries their date instead.
+// games return "".
 function ageStr(ts){
   if(!ts) return "";
   const s = NOW() - ts;
@@ -3687,14 +3700,16 @@ function trendClass(g){
   if(t < -3) return "down";
   return "flat";
 }
-function updatedStr(ts){
-  if(!ts) return "no upd";
-  const s = NOW() - ts;
-  if(s < 86400) return "upd today";
-  const d = Math.floor(s/86400);
-  if(d < 30) return `upd ${d}d`;
-  if(d < 365) return `upd ${Math.floor(d/30)}mo`;
-  return `upd ${(d/365).toFixed(1)}yr`;
+// How long ago, for the Released and Updated cells: "14d ago", "5mo ago", "16yr ago". The nearest
+// whole unit, as in untilStr, and no word the column header already says; the exact date is in the
+// cell's tip.
+function agoStr(ts){
+  const d = Math.floor((NOW() - ts) / 86400);
+  if(!ts || d < 0) return "";
+  if(d < 1) return "today";
+  if(d < 30) return `${d}d ago`;
+  if(d < 365) return `${Math.round(d/30.44)}mo ago`;
+  return `${Math.round(d/365.25)}yr ago`;
 }
 function relTime(ts){
   const s = NOW() - ts;
@@ -3709,8 +3724,8 @@ function relTime(ts){
 function updCad(g){
   const c90 = g.upd_c90, c365 = g.upd_c365;
   if(c90 == null && c365 == null) return "";
-  if(c90 > 0)  return `<div class="updcad hot" title="${c90} update${c90===1?'':'s'} in the last 90 days · ${c365} in the last year">${c90} · 90d</div>`;
-  if(c365 > 0) return `<div class="updcad" title="${c365} update${c365===1?'':'s'} in the last year · none in the last 90 days">${c365} · 1y</div>`;
+  if(c90 > 0)  return `<div class="updcad hot" title="${c90} update${c90===1?'':'s'} in the last 90 days · ${c365} in the last year">${c90} in 90d</div>`;
+  if(c365 > 0) return `<div class="updcad" title="${c365} update${c365===1?'':'s'} in the last year · none in the last 90 days">${c365} in 1yr</div>`;
   return "";
 }
 
@@ -4249,17 +4264,17 @@ function render(){
 
     // stacked reviews: all-time over recent (recent greyed when stale / absent)
     const allRow = `<div class="rrow" title="All-time: ${g.rating_pct==null?'no':g.rating_pct+'% of '+(g.review_count||0).toLocaleString()} reviews positive${tierTip(g.rating_pct)}">`
-      + `<span class="rlbl">all</span><span class="dot" style="background:${ratingColor(g.rating_pct)}"></span>`
+      + `<span class="rlbl">all</span>`
       + `<span class="rval" style="color:${ratingColor(g.rating_pct)}">${g.rating_pct==null?'—':g.rating_pct+'%'}</span>`
       + `<span class="rcount">${compactNum(g.review_count)}</span></div>`;
     const stale = recentStale(g);
     let recRow;
     if(g.recent_pct == null){
       recRow = `<div class="rrow recent muted" title="No recent review score (Steam shows one only for games 45+ days old with enough recent reviews)"><span class="rlbl">30d</span>`
-        + `<span class="dot" style="background:var(--muted-2)"></span><span class="rval">—</span></div>`;
+        + `<span class="rval">—</span></div>`;
     } else {
       recRow = `<div class="rrow recent${stale?' stale':''}" title="Recent Reviews (past 30 days): ${g.recent_pct}% of ${(g.recent_count||0).toLocaleString()} reviews${stale?' · score is over '+RECENT_STALE_DAYS+' days old':tierTip(g.recent_pct)}">`
-        + `<span class="rlbl">30d</span><span class="dot" style="background:${stale?'var(--muted-2)':ratingColor(g.recent_pct)}"></span>`
+        + `<span class="rlbl">30d</span>`
         + `<span class="rval"${stale?'':` style="color:${ratingColor(g.recent_pct)}"`}>${g.recent_pct}%</span>`
         + `<span class="rcount">${compactNum(g.recent_count)}</span></div>`;
     }
@@ -4315,10 +4330,7 @@ function render(){
             + `${(g.wr_n!=null && totalStr && g.wr_n < g.review_count)?` — this sample is the recent end of that, so the two can differ a lot on a game whose reception has moved`:``}.`:``)
         + (lowConf?` ⚠ ${wrLowConfWhy(g, nStr, totalStr)}`:``);
       wrCell = `<div class="wrcell${lowConf?' lowconf':''}" title="${tip}">`
-        + `<span class="wrtop">`
-        + `<span class="dot" style="background:${lowConf?'var(--muted-2)':ratingColor(g.wr)}"></span>`
         + `<span class="wrval" style="${lowConf?'':`color:${ratingColor(g.wr)}`}">${g.wr}%</span>`
-        + `</span>`
         + (delta!=null&&!lowConf?`<span class="wrdelta ${delta>0?'pos':delta<0?'neg':''}">${deltaStr}</span>`:``)
         + `</div>`;
     }
@@ -4366,19 +4378,19 @@ function render(){
           </span>
           <span class="gmeta">
             <a class="gtitle" href="${esc(g.url)}" target="_blank" rel="noopener" title="${esc(g.title)}">${esc(g.title)}</a>${wished}
-            <div class="gsub">${g.unknown ? unkBadge(g) : v1Soon(g) ? v1Badge(g) : ""}${g.review_count ? `<button type="button" class="gsub-rev" data-rdopen="${g.appid}" title="${rdEntryTitle()}">${g.review_count.toLocaleString()} reviews</button>` : g.unknown ? "" : g.upcoming ? upBadge(g) : "app "+g.appid}</div>
+            <div class="gsub">${g.unknown ? unkBadge(g) : v1Soon(g) ? v1Badge(g) : ""}${g.review_count ? `<button type="button" class="gsub-rev" data-rdopen="${g.appid}" title="${rdEntryTitle()}">${compactNum(g.review_count)} reviews</button>` : g.unknown ? "" : g.upcoming ? upBadge(g) : "app "+g.appid}</div>
           </span></div></td>
       <td data-label="Reviews">${reviews}</td>
-      <td data-label="Trend" class="center">${trend}</td>
-      <td data-label="Weighted" class="num">${wrCell}</td>
+      <td data-label="Trend">${trend}</td>
+      <td data-label="Weighted">${wrCell}</td>
       <td data-label="Price / Sale">${price}</td>
-      <td data-label="Sale ends" class="center">${sale}</td>
-      <td data-label="Released" class="center" title="${esc(g.unknown ? `${rc.tip} · ${unkTip(g)}` : rc.tip)}"><span class="rel">${rc.text}</span>${rc.age?`<div class="age">${rc.age}</div>`:""}</td>
-      <td data-label="Updated" class="center"><div class="updated${!g.last_update_ts?' none':''}" title="${g.last_update_ts?'Last content update: '+new Date(g.last_update_ts*1000).toISOString().slice(0,10):'No update posts found on Steam'}">${updatedStr(g.last_update_ts)}</div>${updCad(g)}</td>
+      <td data-label="Sale ends">${sale}</td>
+      <td data-label="Released" title="${esc(g.unknown ? `${rc.tip} · ${unkTip(g)}` : rc.tip)}"><span class="rel">${rc.text}</span>${rc.age?`<div class="age">${rc.age}</div>`:""}</td>
+      <td data-label="Updated"><div class="updated${!g.last_update_ts?' none':''}" title="${g.last_update_ts?'Last content update: '+new Date(g.last_update_ts*1000).toISOString().slice(0,10):'No update posts found on Steam'}">${agoStr(g.last_update_ts) || "none"}</div>${updCad(g)}</td>
       <td data-label="Tags"><div class="tags${TAGS_OPEN.has(g.appid) ? " open" : ""}">${tagHtml}</div></td>
-      <td data-label="Playtime" class="num pad">${ptCell}</td>
-      <td data-label="Length" class="num pad">${lenCell}</td>
-      <td data-label="QTPD" class="num pad tdqtpd">${qtpd}</td>
+      <td data-label="Playtime" class="num">${ptCell}</td>
+      <td data-label="Length" class="num">${lenCell}</td>
+      <td data-label="QTPD" class="tdqtpd">${qtpd}</td>
     </tr>`;
   }).join("");
   fitTags();
@@ -5093,13 +5105,19 @@ function gameOf(appid){
   return _gameIdx.get(String(appid)) || null;
 }
 
-// The sticky player's `top`. It cannot be a constant: past 24px of scroll body.nav-scrolled
-// hides .bar-main and the compact nav shrinks, and opening the filter panel grows it again. A
-// ResizeObserver on #topbar (see wire()) keeps this honest without measuring on every frame.
+// --nav-h: how much of the nav stays on screen, the `top` of what docks under it (the phone's
+// player, the desktop table header). On a phone the nav's first row scrolls off before the rest
+// sticks: --bar-off is that row's height plus the 1px line under it. Neither can be a constant,
+// since both rows wrap. A ResizeObserver on #topbar (see wire()) keeps them honest without
+// measuring on every frame.
+let BAR_OFF = 0;
+const navStuck = () => BAR_OFF > 0 && window.scrollY >= BAR_OFF;      // never above the table's width, where BAR_OFF is 0
 function syncNavH(){
   const tb = document.getElementById("topbar"); if(!tb) return;
-  document.documentElement.style.setProperty(
-    "--nav-h", Math.max(0, Math.round(tb.getBoundingClientRect().height)) + "px");
+  const bar = tb.getBoundingClientRect(), css = document.documentElement.style;
+  BAR_OFF = isNarrow() ? Math.round(tb.querySelector(".bar-main").getBoundingClientRect().bottom - bar.top) + 1 : 0;
+  css.setProperty("--bar-off", BAR_OFF + "px");
+  css.setProperty("--nav-h", Math.max(0, Math.round(bar.height) - BAR_OFF) + "px");
 }
 
 // The player's poster frame. Same content-verified source chain as the table thumb and the grid
@@ -5387,20 +5405,15 @@ function buildTagRail(){
     const c = ctx[t] || 0;
     const f = full[t] || 0;
     // Show one number when the filtered count equals the full-corpus count (e.g. on first
-    // load with no filters). Once filtering diverges them, show "filtered / total".
-    const countStr = (c === f) ? `${f}` : `${c} / ${f}`;
-    // Reserve width for the WIDEST form this chip can ever show ("full / full", e.g.
-    // "211 / 211") so that when a filter introduces the second number the chip doesn't
-    // grow — no reflow/flicker across the whole rail. In a mono font, ch units map to
-    // character widths exactly: 2×digits + 3 (the " / " separator) + ~1ch headroom.
-    const digits = String(f).length;
-    const reserveCh = 2 * digits + 3 + 1;
+    // load with no filters). Once filtering diverges them, show "filtered / total" — on a phone
+    // the filtered one alone (.ct-all in "The filter panel on a phone").
+    const countStr = (c === f) ? `${f}` : `${c}<span class="ct-all"> / ${f}</span>`;
     let cls = "chip", mk = "";
     if(extra) cls += " tag-extra";
     if(state.tagsInc.has(t)){ cls += " inc"; mk = '<span class="mk">✓</span>'; }
     else if(state.tagsExc.has(t)){ cls += " exc"; mk = '<span class="mk">✕</span>'; }
     else if(c === 0){ cls += " dim"; }
-    return `<button class="${cls}" data-tag="${esc(t)}" title="${esc(label(t))} — ${c.toLocaleString()} of the current results carry this tag, out of ${f.toLocaleString()} across the whole catalogue. Click to require it, again to exclude, again to clear.">${mk}${esc(label(t))}<span class="ct" style="min-width:${reserveCh}ch">${countStr}</span></button>`;
+    return `<button class="${cls}" data-tag="${esc(t)}" title="${esc(label(t))} — ${c.toLocaleString()} of the current results carry this tag, out of ${f.toLocaleString()} across the whole catalogue. Click to require it, again to exclude, again to clear.">${mk}${esc(label(t))}<span class="ct" style="--d:${String(f).length}">${countStr}</span></button>`;
   };
   const byName = (a,b) => a.localeCompare(b);
   // Groups small enough to always show in full (no top-10 split). Players & Mode is short.
@@ -6232,13 +6245,12 @@ const touchClipCls = appid =>
 // ── L3 / L5 — view switcher + cool box-art grid ─────────────────────────────────────────
 const VIEWS = ["table", "card", "grid"];
 // Two widths, both measured rather than guessed:
-//   TAGS_OPEN_MIN_W  1366 — narrowest window that fits the table with EVERY column open. The
-//                           table's floor was 1324px (1272px since the three-figure HLTB column
-//                           became one Length value) and .wrap eats ~2×1.4vw; 1366 was measured
-//                           against the old floor and now leaves ~50px to spare.
+//   TAGS_OPEN_MIN_W  1366 — narrowest window that gets EVERY column open. The columns need 1276px
+//                           (the --w-* widths and Game's 256px floor) and .wrap eats ~2×1.4vw and
+//                           a scrollbar, which leaves ~30px to spare.
 //   TABLE_MIN_W      1280 — narrowest window that still gets a table at all. Between the two,
-//                           collapsing Tags to its strip drops the floor to 1166px, which fits
-//                           at 1280 with room to spare, so the table is squeezed rather than
+//                           Tags folds to its strip and the columns need 1176px — or, opened by
+//                           hand, 1220px with Trend out — so the table is squeezed rather than
 //                           abandoned. Below 1280 the columns genuinely don't fit and cards
 //                           take over.
 // This used to be a single 1374px cliff: a 1366px window fits the full table comfortably and was
@@ -6418,7 +6430,7 @@ function gridCardHTML(g){
            onerror="stepThumb(this,true)" onload="stepThumb(this,false)" />
       ${disc}${g.unknown ? unkBadge(g, "gup") : g.upcoming ? upBadge(g, "gup") : v1Soon(g) ? v1Badge(g, "gup") : ""}<span class="gplay" aria-hidden="true"><i class="gp-play">▶</i><i class="gp-stop">■</i></span>
       <button type="button" class="gexp" tabindex="-1" aria-label="Watch bigger"
-              title="Watch this one bigger — pull the preview into the player at the top of the screen, then keep scrolling and tap any other card to watch that instead. Swiping up on a playing card does the same.">⤢</button>
+              title="Watch this one bigger — pull the preview into the player at the top of the screen, then keep scrolling and tap any other card to watch that instead. Swiping up on a playing card does the same."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
     </div>
     <div class="gmeta">
       <div class="gmeta-top"><div class="gname" title="${esc(g.title)}">${esc(g.title)}</div>${rateHtml}</div>
@@ -6810,6 +6822,7 @@ FLAG_SUM.forEach(f => { SUMMARY_EDITORS["flag_" + f.key] = {title:f.title, cur:(
 function openSummaryEditor(anchor, key){
   const EXPAND = {q:["value","#q"], price:["value","#minprice"], hours:["value","#minhours"], minsale:["value","#sale-up"], qrange:["value","#qmin"], tags:["tags",null]};
   if(key === "co"){ setFiltersCompact(false); const el = $("#co"); el.focus(); el.scrollIntoView({block:"nearest"}); return; }
+  if(key === "q" && isNarrow()){ window.scrollTo(0, 0); $("#q").focus(); return; }     // it is in the row that scrolls off, not in the panel
   if(EXPAND[key]){
     setFiltersCompact(false);
     const [sec, focusSel] = EXPAND[key];
@@ -7431,18 +7444,10 @@ function setBasis(b){
 // Playtime-sort toggle: this only *selects* which median (recommenders' ▲ or
 // non-recommenders' ▼) the Playtime column sorts by — it does not sort on its own.
 // The row order changes only when Playtime is the active sort (i.e. after its header is
-// clicked). Otherwise we just record the choice and update the header hint.
-function syncPtHeader(){
-  const up = document.getElementById("pthUp"), dn = document.getElementById("pthDown");
-  if(!up || !dn) return;
-  const rec = state.ptMetric === "up";
-  up.classList.toggle("ptdim", !rec);   // dim whichever side isn't selected
-  dn.classList.toggle("ptdim", rec);
-}
+// clicked). Otherwise we just record the choice.
 function setPtMetric(m){
   state.ptMetric = m;
   document.querySelectorAll("[data-ptmetric]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ptmetric===m));
-  syncPtHeader();                                // header shows what a header-click will sort by
   if(state.sortKey === "playtime"){ update(); }   // re-sort only if already sorting by playtime
   else { syncURL(); }                             // otherwise just persist the selection
 }
@@ -7632,17 +7637,51 @@ function syncRevButtons(){
   document.querySelectorAll("[data-rev]").forEach(o =>
     o.setAttribute("aria-pressed", state.revBands.has(parseInt(o.dataset.rev, 10))));
 }
+// Every filter box and button, drawn from `state`. Back, Forward, a shelf and Reset replace the
+// filters wholesale, and loadFromURL() only touches the controls the address names — so the rest
+// went on showing prices, hours and a search that were no longer applied (Ineska 48).
+function syncFilterUI(){
+  const press = (attr, on) => document.querySelectorAll(`[data-${attr}]`).forEach(o =>
+    o.setAttribute("aria-pressed", on(o.dataset[attr])));
+  press("tagmode",  v => v === state.tagMode);
+  press("minscore", v => +v === state.minScore);
+  press("ratesrc",  v => v === state.ratingSource);
+  press("trend",    v => state.trendSet.has(v));
+  press("upd",      v => v === state.updatedWithin);
+  press("ptmetric", v => v === state.ptMetric);
+  $("#qb-after").setAttribute("aria-pressed", state.qBasis === "after");
+  $("#qb-before").setAttribute("aria-pressed", state.qBasis === "before");
+  $("#wishOnly").setAttribute("aria-pressed", state.wishOnly);
+  for(const [id, v] of [["#q", state.q], ["#minprice", state.minPrice], ["#maxprice", state.maxPrice],
+                        ["#minhours", state.minHours], ["#maxhours", state.maxHours]]) $(id).value = v ?? "";
+  $("#searchBox").classList.toggle("has-q", !!state.q);
+  syncPriceClassUI(); syncRelUI(); syncRevButtons(); syncReleaseUI(); syncFlagsUI();
+}
 // Filters collapse/expand via the button ONLY — no scroll-driven auto-collapse (T7).
 // The nav is normal page flow: it scrolls away naturally and the sticky <thead> takes
 // over as the pinned bar, so the filter panel never ambushes the reader on scroll.
+let _panelFrom = 0;       // where the page was when the panel was opened at its top
 function setFiltersCompact(compact){
   // Opening the filter panel grows the nav to most of the screen, which would shove the sticky
   // player off the top — and picking filters is a deliberate change of task anyway. So the
   // panel closes it rather than the two fighting over the space.
   if(!compact) stageClose();
-  $("#topbar").classList.toggle("compact", compact);
+  const nav = $("#topbar").classList, page = document.body.classList, y = window.scrollY;
+  if(nav.contains("compact") === compact) return;
+  const list = document.querySelector(".wrap.body"), was = list.getBoundingClientRect().top;
+  const docked = compact ? page.contains("nav-docked") : navStuck();
+  nav.toggle("compact", compact);
+  page.toggle("nav-docked", docked && !compact);
   $("#collapseLabel").textContent = compact ? "⌄ Show filters" : "⌃ Hide filters";
   syncNavH();
+  // Below the table's width, closing the panel always gives the reader back what they left.
+  // Docked, it lies over the list, which must not move: measured, so it is a no-op wherever the
+  // browser's own scroll anchoring already did it (see foldPanel, the same for desktop). Otherwise
+  // it was opened at the top and runs down the page: the page stays where it is on opening (scroll
+  // anchoring would follow the list and leave the panel behind), and goes back there on closing.
+  if(!isNarrow()) return;
+  if(docked) window.scrollBy(0, list.getBoundingClientRect().top - was);
+  else { if(!compact) _panelFrom = y; window.scrollTo(0, _panelFrom); }
 }
 
 function init(data){
@@ -7652,7 +7691,6 @@ function init(data){
   computeFullCounts(); recomputeDomain(); applyURLRange();
   buildTagRail();
   syncSortArrows();                    // reflect restored sort key/dir in headers
-  syncPtHeader();                      // reflect restored playtime-median selection
   syncFlagsUI();                       // reflect restored PICS flag cluster state
   syncReleaseUI();                     // ...and the Release toggle
   ensureUpcoming();                    // a link opening on Upcoming / All / a search needs those rows
@@ -7673,6 +7711,9 @@ function init(data){
   applySections();
   computeSaleBounds(); syncMinSaleUI();
   render();
+  // A #wishBox address opened the panel before there was any list (see openWish). On a phone the tags
+  // have since pushed the box down the panel, so go to it again.
+  if(window.openWishLink && isNarrow()){ setFiltersCompact(true); window.scrollTo(0, 0); openWishLink(); }
 
   // Warm the search-suggestion title cache once the first paint is out of the way. Built
   // lazily it costs ~200ms, and it would be spent on the keystroke that first opens the
@@ -7695,25 +7736,19 @@ function init(data){
     state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
     ratingScheme = RATING_SCHEME_DEFAULT;
     loadFromURL();
-    syncRelUI();     // loadFromURL only touches the buttons when the link carries rel=
-    syncSchemeUI();
-    document.querySelectorAll("[data-tagmode]").forEach(o => o.setAttribute("aria-pressed", o.dataset.tagmode===state.tagMode));
-    syncPriceClassUI();
+    syncFilterUI(); syncSchemeUI();
     computeSaleBounds(); syncMinSaleUI();
-    syncReleaseUI(); computeFullCounts(); ensureUpcoming();
+    computeFullCounts(); ensureUpcoming();
     // A real Back/Forward onto an entry pushStep() left carries the list's length and scroll
     // offset; anything else (a preset applied in place, an entry with no record) starts at
     // page one, as any other change of filters does.
     const saved = history.state;
     state.pagesShown = (saved && saved.pages) || 1;
-    recomputeDomain(); applyURLRange(); buildTagRail(); syncSortArrows(); syncPtHeader(); syncFlagsUI(); render();
-    // Scrolled twice: the first scroll past 24px collapses the phone nav (body.nav-scrolled),
-    // which moves everything below it up by the nav's height, and scroll anchoring keeps the
-    // wrong rows in view — Back landed ~100px off. The second scroll runs once the nav has
-    // settled. A real traversal with no record (Forward onto a jump) starts at the top, as the
-    // jump itself did; applyPreset's synthetic event (isTrusted false) leaves the scroll alone.
+    recomputeDomain(); applyURLRange(); buildTagRail(); syncSortArrows(); render();
+    // A real traversal with no record (Forward onto a jump) starts at the top, as the jump
+    // itself did; applyPreset's synthetic event (isTrusted false) leaves the scroll alone.
     const y = saved && saved.y != null ? saved.y : (e.isTrusted ? 0 : null);
-    if(y != null) requestAnimationFrame(() => { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); });
+    if(y != null) requestAnimationFrame(() => window.scrollTo(0, y));
   });
 
   // Header search: toggle the persistent red ✕ whenever the field holds text; the ✕ clears it.
@@ -8001,24 +8036,13 @@ function init(data){
     setCo(""); hideCoSug();
     state.q=""; state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode="and";
     state.similarTo=null; state.similarTags=null; hideSimSug(); state.priceClass=new Set(["full","sale","free"]);
-    document.querySelectorAll("[data-tagmode]").forEach(o => o.setAttribute("aria-pressed", o.dataset.tagmode==="and"));
     state.minScore=0; state.revBands=new Set(REV_DEFAULT); state.minPrice=null; state.maxPrice=null; state.wishOnly=false;
     state.minSale=null; state.minSaleForcedFull=false;
     state.trendSet=new Set(["up","flat","down"]); state.updatedWithin="any"; state.ratingSource="recent"; state.ptMetric="up";
     state.minHours=null; state.maxHours=null; state.releasedWithin="any";
-    state.release=RELEASE_DEFAULT; state.preUpSort=null; syncReleaseUI(); computeFullCounts();
-    $("#q").value=""; $("#minprice").value=""; $("#maxprice").value="";
-    $("#minhours").value=""; $("#maxhours").value="";
-    syncRelUI();
-    syncPriceClassUI(); $("#wishOnly").setAttribute("aria-pressed","false");
-    document.querySelectorAll("[data-minscore]").forEach(o => o.setAttribute("aria-pressed", o.dataset.minscore==="0"));
-    document.querySelectorAll("[data-trend]").forEach(o => o.setAttribute("aria-pressed", "true"));
-    document.querySelectorAll("[data-ratesrc]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ratesrc==="recent"));
-    document.querySelectorAll("[data-ptmetric]").forEach(o => o.setAttribute("aria-pressed", o.dataset.ptmetric==="up")); syncPtHeader();
-    syncRevButtons();
-    document.querySelectorAll("[data-upd]").forEach(o => o.setAttribute("aria-pressed", o.dataset.upd==="any"));
+    state.release=RELEASE_DEFAULT; state.preUpSort=null; computeFullCounts();
     state.flags={ ea:"any", eula:"any", fse:"any", vrOnly:"any", demo:"any", iap:"any", online:"any", drm:"any", acct:"any", kac:"any", xplat:"any", ws:"any", ai:"any", coop:"any", low:"any", ctrl:"any", deck:"any", adultF:ADULT_DEFAULT };
-    syncFlagsUI();
+    syncFilterUI();
     state.sortKey="qtpd"; state.sortDir=-1; state.preTagSort=null; syncSortArrows();   // the default sort, the one the page loads with
     state.openCards.clear();                                    // nothing was flipped open at the start either
     update();
@@ -8028,21 +8052,22 @@ function init(data){
     th.addEventListener("click", (e) => { e.stopPropagation(); setSort(th.dataset.sort); }));
 
   // Tags column collapse. The header holds two things now: the "Tags" label is the Tag match
-  // sort (it stops its click before it gets here), and the rest of the header — the "><" toggle
+  // sort (it stops its click before it gets here), and the rest of the header — the "hide" button
   // and the empty space beside it — folds the column, as the whole header did before Tags was
-  // sortable. Folded, the sort button is hidden and the whole strip unfolds. Collapsing hands
-  // the column's 3fr of growth to Game (see the body.tags-collapsed grid template), which is
-  // where the width is actually useful. Arrows point the way the click will move things:
-  // "><" closes, "<>" reopens.
+  // sortable. Folded, the sort button is hidden, the button reads "Tags" and the whole strip
+  // unfolds. Collapsing hands most of the column's width to Game (see the body.tags-collapsed
+  // grid template), which is where it is actually useful.
   (() => {
     const th = document.getElementById("tagsTh");
     const ind = document.getElementById("tagsToggle");
     if(!th || !ind) return;
     const sync = () => {
       const off = document.body.classList.contains("tags-collapsed");
-      ind.textContent = off ? "<>" : "><";
-      ind.title = off ? "Expand the Tags column"
-                      : "Collapse the Tags column to give the width to Game (bigger art, full titles)";
+      ind.textContent = off ? "Tags" : "hide";
+      ind.title = !off ? "Hide the Tags column and give its width to Game (bigger art, full titles)"
+        : "Show the Tags column" + (window.matchMedia(TAGS_SQUEEZE_MQ).matches
+          ? ". A window this narrow can't hold every column, so Trend makes room for it" : "");
+      ind.setAttribute("aria-label", off ? "Show the Tags column" : "Hide the Tags column");
       ind.setAttribute("aria-expanded", String(!off));
     };
     th.addEventListener("click", () => {
@@ -8051,7 +8076,7 @@ function init(data){
       sync();
       fitTags();
     });
-    syncTagsIndicator = sync;   // so the auto-collapse at <1366px keeps the ><//<> indicator honest
+    syncTagsIndicator = sync;   // so the auto-collapse at <1366px keeps the button honest
     sync();   // pre-paint restore already set the class; match the indicator to it
   })();
 
@@ -8240,8 +8265,8 @@ function init(data){
     else if(e.key === "ArrowRight"){ e.preventDefault(); stepMedia(stageBox(), 1); }
     else if(e.key === "Escape"){ e.preventDefault(); stageClose(); }
   });
-  // The player sticks to the bottom of the nav, and the nav changes height — .bar-main is hidden
-  // past 24px of scroll, and the filter panel grows it. Measure rather than assume.
+  // The player sticks to the bottom of the nav, and the nav changes height: the filter summary
+  // wraps, and the filter panel grows it. Measure rather than assume.
   syncNavH();
   if(window.ResizeObserver) new ResizeObserver(syncNavH).observe($("#topbar"));
 
@@ -8352,13 +8377,14 @@ function init(data){
     if(fromRel){ const rb = document.getElementById("relYearsBtn"); if(rb && rb.offsetParent) rb.focus(); }
   });
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePopover(); });
-  // Mobile: once scrolled a little, shrink the sticky compact nav to just the summary + Show-filters
-  // bar (CSS hides bar-main under body.nav-scrolled). Passive + class-only so scrolling stays smooth.
+  // Phones: body.nav-scrolled once the nav's first row has scrolled off and the rest is stuck. It
+  // must never change the nav's height (see the body.narrow .topbar rules). Passive + class-only so
+  // scrolling stays smooth.
   // Second threshold on the same handler: once you're a screenful-and-a-half down, the topbar is
   // long gone, so offer the way back (body.can-top shows #toTop). One listener, two class flips.
   let _navScrolled = false, _canTop = false;
   const onNavScroll = () => {
-    const s = window.scrollY > 24;
+    const s = navStuck();
     if(s !== _navScrolled){ _navScrolled = s; document.body.classList.toggle("nav-scrolled", s); }
     const t = window.scrollY > 900;
     if(t !== _canTop){ _canTop = t; document.body.classList.toggle("can-top", t); }
