@@ -541,7 +541,11 @@
      opacity is driven in JS (see tagLinger) so a mis-click can be re-applied before it vanishes. */
   .chip.linger{background:var(--panel); border-style:dashed; border-color:var(--muted-2); color:var(--muted); transition:opacity .12s linear}
   .chip .mk{margin-right:5px; font-weight:600}
-  .chip .ct{opacity:.8; margin-left:5px; display:inline-block; text-align:left; box-sizing:content-box}
+  /* Room for the widest form the count can take, "full / full" (--d = the digits of one number), so
+     a chip doesn't grow when a filter brings in the second number and the whole rail stays still. In
+     a mono font ch is a character's width: both numbers, the " / " and one to spare. */
+  .chip .ct{opacity:.8; margin-left:5px; display:inline-block; text-align:left; box-sizing:content-box;
+        min-width:calc((2 * var(--d) + 4) * 1ch)}
   /* T7: per-group overflow tier — hidden until the group's "+ more" is toggled */
   .taggroup .chip.tag-extra{display:none}
   .taggroup.expanded .chip.tag-extra{display:inline-flex}
@@ -1701,6 +1705,7 @@
         width:28px; height:28px; border-radius:50%; color:#0e1320;
         background:var(--gold); box-shadow:0 0 0 2px #0b0f18b3, 0 2px 10px #000a}
   body.can-stage .gart.rotating .gexp{display:flex}
+  body.can-stage .gart.rotating .glow{display:none}  /* "new low" shares that corner, and the button covered it (Ineska 51) */
   body.stage-open .gart .gexp{display:none}          /* it is already up there */
   .gcard.adult:not(.revealed) .gexp{display:none}    /* nothing playable behind the gate */
   /* Which card is on the stage. State-driven (state.stageAppid, re-applied by markStaged after
@@ -1756,7 +1761,7 @@
      headers; desktop grid uses its own #gridSort bar. So #mobileSort stays hidden everywhere. */
 
   /* row → card: single-column stack, no zebra/hover fills */
-  body.layout-card tbody tr{display:flex; flex-direction:column; padding:14px 15px 15px; border-bottom:1px solid var(--line)}
+  body.layout-card tbody tr{display:flex; flex-direction:column; align-items:stretch; padding:14px 15px 15px; border-bottom:1px solid var(--line)}
   body.layout-card tbody tr:nth-child(even){background:transparent}
   body.layout-card tbody tr:hover{background:transparent}
 
@@ -1810,9 +1815,9 @@
   body.layout-card tbody td.tdqtpd{flex-flow:row nowrap; align-items:center; gap:10px; margin:3px 0 9px;
       padding:9px 12px; background:var(--panel); border:1px solid var(--line); border-radius:10px}
   body.layout-card tbody td.tdqtpd::before{color:var(--gold); align-self:center; width:auto; font-size:11px}
-  body.layout-card td.tdqtpd .qtop{flex:none}
+  body.layout-card td.tdqtpd .qtop{flex:none; align-items:baseline}
   body.layout-card td.tdqtpd .qval{font-size:20px}
-  body.layout-card .qbar{flex:1; max-width:none; margin-top:0; min-width:56px}
+  body.layout-card .qbar{flex:1; align-self:center; max-width:none; margin-top:0; min-width:56px}
 
   /* Tags: full-width, label on its own line above the wrapping chips */
   body.layout-card td[data-label="Tags"]{flex-direction:column; align-items:stretch; padding-top:9px}
@@ -1834,6 +1839,10 @@
     body.narrow .grouplabel{width:auto; flex-basis:100%; text-align:left}
     body.narrow .grouptags{flex-basis:100%; min-width:0}
     body.narrow .grouptags .chip{max-width:100%; white-space:normal; text-align:left}
+    /* one count per tag, how many of the current results carry it. With the whole catalogue's beside
+       it ("13285 / 58643") hardly two tags fitted a line, and the list was half as long again. */
+    body.narrow .ct-all{display:none}
+    body.narrow .chip .ct{min-width:calc(var(--d) * 1ch)}
     /* the panel leads with the quick filter sections; the wishlist import (rarely the first thing
        wanted) sinks to the bottom */
     body.narrow .bar-filters{display:flex; flex-direction:column}   /* class, not #id, so .topbar.compact's display:none still wins */
@@ -5396,20 +5405,15 @@ function buildTagRail(){
     const c = ctx[t] || 0;
     const f = full[t] || 0;
     // Show one number when the filtered count equals the full-corpus count (e.g. on first
-    // load with no filters). Once filtering diverges them, show "filtered / total".
-    const countStr = (c === f) ? `${f}` : `${c} / ${f}`;
-    // Reserve width for the WIDEST form this chip can ever show ("full / full", e.g.
-    // "211 / 211") so that when a filter introduces the second number the chip doesn't
-    // grow — no reflow/flicker across the whole rail. In a mono font, ch units map to
-    // character widths exactly: 2×digits + 3 (the " / " separator) + ~1ch headroom.
-    const digits = String(f).length;
-    const reserveCh = 2 * digits + 3 + 1;
+    // load with no filters). Once filtering diverges them, show "filtered / total" — on a phone
+    // the filtered one alone (.ct-all in "The filter panel on a phone").
+    const countStr = (c === f) ? `${f}` : `${c}<span class="ct-all"> / ${f}</span>`;
     let cls = "chip", mk = "";
     if(extra) cls += " tag-extra";
     if(state.tagsInc.has(t)){ cls += " inc"; mk = '<span class="mk">✓</span>'; }
     else if(state.tagsExc.has(t)){ cls += " exc"; mk = '<span class="mk">✕</span>'; }
     else if(c === 0){ cls += " dim"; }
-    return `<button class="${cls}" data-tag="${esc(t)}" title="${esc(label(t))} — ${c.toLocaleString()} of the current results carry this tag, out of ${f.toLocaleString()} across the whole catalogue. Click to require it, again to exclude, again to clear.">${mk}${esc(label(t))}<span class="ct" style="min-width:${reserveCh}ch">${countStr}</span></button>`;
+    return `<button class="${cls}" data-tag="${esc(t)}" title="${esc(label(t))} — ${c.toLocaleString()} of the current results carry this tag, out of ${f.toLocaleString()} across the whole catalogue. Click to require it, again to exclude, again to clear.">${mk}${esc(label(t))}<span class="ct" style="--d:${String(f).length}">${countStr}</span></button>`;
   };
   const byName = (a,b) => a.localeCompare(b);
   // Groups small enough to always show in full (no top-10 split). Players & Mode is short.

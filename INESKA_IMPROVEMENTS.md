@@ -76,8 +76,8 @@ Each item quotes the comment in English, then the problem, where it lives, and t
 | 47 | The expand icon on a playing preview is hard to read | Grid view, phone | **Done** |
 | 48 | A shelf leaves the old filter values on screen | Filters | **Done** |
 | 49 | "Show filters" on a phone opens off the screen | Phone filters | **Done** |
-| 50 | Card view on a phone is centred line by line | Card view, phone | Pending review |
-| 51 | "new low" hides under the expand button | Grid view, phone | Pending review |
+| 50 | Card view on a phone is centred line by line | Card view, phone | **Done** |
+| 51 | "new low" hides under the expand button | Grid view, phone | **Done** |
 
 ---
 
@@ -1322,7 +1322,7 @@ app's image-viewer controls, not part of the site.
 A fourth batch, 30 December 2026: nine annotated screenshots and a screen recording, from a
 1280px-wide laptop window (1920×1080 at 150% scaling) and an Android phone. Each item was
 reproduced in headless Chromium with the live data, its options were compared as mock-ups, and
-the owner approved one per item on 1 January 2027. Items 36–49 shipped together, and
+the owner approved one per item on 1 January 2027. All sixteen shipped together, and
 `test_layout.mjs` checks them. Items 48–51 were not reported: they turned up while the others
 were being reproduced and built.
 
@@ -1341,8 +1341,8 @@ content, so on windows up to ~1450px the review counts, the Weighted score, the 
 half the headers were cut off. The ceilings took the spare width before Game could grow, so Game
 sat at 268px up to ~1700px and one title in six was shortened.
 
-**Where.** `index.html` — the `--w-*` widths and `--grid-cols` (L610–L649), `.thumb` (L768),
-`agoStr()` (L3697), the table row in `render()` (L4374).
+**Where.** `index.html` — the `--w-*` widths and `--grid-cols` (L614–L653), `.thumb` (L772),
+`agoStr()` (L3706), the table row in `render()` (L4383).
 
 **Fix.** `[Done]`
 
@@ -1372,7 +1372,7 @@ took the space from the art and the titles instead.
 opened it all the same: a 1272px table in a 1227px card, with QTPD over the edge and the whole
 page scrolling sideways.
 
-**Where.** `index.html` — the `max-width:1365px` template (L642), the toggle's tip (L8062).
+**Where.** `index.html` — the `max-width:1365px` template (L646), the toggle's tip (L8066).
 
 **Fix.** `[Done]` On those windows Trend makes room while Tags is open, and comes back when it is
 hidden; the button's tip says so. Trend is the difference of the two scores right beside it, so
@@ -1390,7 +1390,7 @@ Tags at all.
 **Problem.** `><` folds the column and `<>` unfolds it. Neither reads as a control, and nothing on
 the folded strip said that it was the Tags column.
 
-**Where.** `index.html` — `#tagsTh` (L2747), `.tagstoggle` (L678), its `sync()` (L8062).
+**Where.** `index.html` — `#tagsTh` (L2756), `.tagstoggle` (L682), its `sync()` (L8066).
 
 **Fix.** `[Done]` The button says what it does: "hide" beside the open column, "Tags" on the folded
 strip. The gold fill and the two vertical rules that had to point the strip out are gone.
@@ -1407,7 +1407,7 @@ Rejected: `«`, `−` and `✕`, which need explaining too.
 **Problem.** The header was "Playtime · ▲/▼" in a column narrower than its text at every window
 width. Right-aligned, it lost its first half, and the separator was left with nothing to separate.
 
-**Where.** `index.html` — the Playtime header (L2748), `updCad()` (L3718).
+**Where.** `index.html` — the Playtime header (L2757), `updCad()` (L3727).
 
 **Fix.** `[Done]` "Playtime". Every row shows ▲ and ▼ already; which of the two the column sorts by
 is chosen, and shown, in the filter panel. The same unexplained dot in Updated's "12 · 90d" became
@@ -1425,7 +1425,7 @@ is chosen, and shown, in the filter panel. The same unexplained dot in Updated's
 something else. QTPD's header sat at the right, its values started at the left and its sort arrow
 hung in the middle.
 
-**Where.** `index.html` — `thead th.num` (L713), `.arrow` (L726).
+**Where.** `index.html` — `thead th.num` (L717), `.arrow` (L730).
 
 **Fix.** `[Done]` A header, its values and its sort arrow share one edge: the left, except for hours
 (Playtime, Length), which stay right so that their digits line up. Rejected: left for hours too,
@@ -1443,7 +1443,7 @@ which turned them ragged and hard to compare.
 buttons are on the first row. At 1280px they wrapped onto a second row, at the left, 810px from
 the menu. At 1366px the second row came and went with the length of the game count.
 
-**Where.** `index.html` — `.help-pop, .stats-pop` (L297), `--at` (L2211), the two-line tagline
+**Where.** `index.html` — `.help-pop, .stats-pop` (L297), `--at` (L2220), the two-line tagline
 (L149).
 
 **Fix.** `[Done]` Both halves. Each menu opens under the button that was pressed, at any width, and
@@ -1462,7 +1462,7 @@ search box 336px wide instead of 460px.
 **Problem.** Reset wore the exact colours of an excluded tag, a dark red fill and a coral outline,
 right beside a row of them.
 
-**Where.** `index.html` — `.filter-summary .sumreset` (L1273).
+**Where.** `index.html` — `.filter-summary .sumreset` (L1277).
 
 **Fix.** `[Done]` Solid coral, and level with the chips (it sat 4px high). Rejected: a white outline,
 which reads as one more filter chip; a text link, which is wider and pushes a tag onto the next
@@ -1480,7 +1480,7 @@ row; solid white, the loudest thing on the page.
 the notches between it and the list, and the filter line's top border ran straight across the
 rounded top.
 
-**Where.** `index.html` — `.nav-scrolled … .barwrap` (L1884).
+**Where.** `index.html` — `.nav-scrolled … .barwrap` (L1893).
 
 **Fix.** `[Done]` with item 46. Stuck, the bar has square corners and starts at the very top of the
 screen, which also makes it 12px shorter.
@@ -1498,15 +1498,17 @@ Grid. There the tag groups kept the desktop's 120px label column: Genre's short 
 it, every other group's wrapped underneath. For the same reason the wishlist's Import button ran
 up to 47px past the panel's edge, and the price arrows stayed at the desktop's 22×17px.
 
-**Where.** `index.html` — "The filter panel on a phone", `max-width:720px` (L1822–L1847).
+**Where.** `index.html` — "The filter panel on a phone", `max-width:720px` (L1827–L1856).
 
 **Fix.** `[Done]` The phone layout applies in both views, on windows up to 720px. Each group's name
 sits on its own line, at the left, above its tags; Import and the longest tags are inside the panel;
 the arrows are 30×23px. Wider windows keep the desktop arrangement, which is a third shorter: in a
 1028px window Card view's panel goes from 795px to Grid's 647px.
 
-Considered, not built: one count per tag on phones instead of "13285 / 58643". It would make the
-list ~40% shorter, but phones would lose the whole-catalogue number.
+Along with it (owner's pick): on phones each tag shows one count, how many of the current results
+carry it, instead of "13285 / 58643". Two or three tags fit a line where mostly one did, and the
+list is over a third shorter (1509 → 948px at 393px). The whole-catalogue number stays on wider
+windows.
 
 ---
 
@@ -1532,7 +1534,7 @@ games in place the browser moved the page up by as much, which put it back above
 returned, and so on: an endless loop between 110 and 130px of scroll, and a snap back to the top
 from anywhere between 25 and 105px.
 
-**Where.** `index.html` — `body.narrow .topbar` (L1882), `syncNavH()` (L5106).
+**Where.** `index.html` — `body.narrow .topbar` (L1891), `syncNavH()` (L5115).
 
 **Fix.** `[Done]` The bar never changes size. It sticks at minus the height of its first row, so
 that row scrolls off with the page and the rest stays. The second scroll item 25 needed is gone
@@ -1547,7 +1549,7 @@ made the page jump 106px at once.
 
 **Problem.** The ⤢ character came out as a thin hairline, a third of its gold disc wide.
 
-**Where.** `index.html` — `.gexp` (L1699), `gridCardHTML()` (L6428).
+**Where.** `index.html` — `.gexp` (L1703), `gridCardHTML()` (L6432).
 
 **Fix.** `[Done]` The same two arrows, drawn bolder in the same disc. Rejected: four corners, which
 promise full screen; the button opens the player at the top of the list.
@@ -1564,8 +1566,8 @@ own partial list of controls. After a shelf the search box, the price and hours 
 basis and Playtime sort went on showing what had been set before, although none of it applied any
 more: 10 of 101 controls.
 
-**Where.** `index.html` — `syncFilterUI()` (L7639), called from the `popstate` handler (L7721) and
-`resetAll()` (L8031).
+**Where.** `index.html` — `syncFilterUI()` (L7643), called from the `popstate` handler (L7725) and
+`resetAll()` (L8035).
 
 **Fix.** `[Done]` One function draws every control from the filters that are really on, and all four
 use it. Checked against a page opened fresh at the same address: no control differs.
@@ -1580,8 +1582,8 @@ Found while reproducing item 46.
 position and the panel opened in the page's own flow, above the screen. What the reader saw: the
 header vanished and no filters appeared.
 
-**Where.** `index.html` — `setFiltersCompact()` (L7660), `.nav-docked .bar-filters` (L1890),
-`openWishLink` (L2224).
+**Where.** `index.html` — `setFiltersCompact()` (L7664), `.nav-docked .bar-filters` (L1899),
+`openWishLink` (L2233).
 
 **Fix.** `[Done]` Tapped while the bar is stuck, the button opens the panel inside the bar, where it
 fills the screen and scrolls, as it already did on desktop. The list behind it never moves, so
@@ -1596,12 +1598,13 @@ used to land 2000px into the list.
 Found while building item 40.
 
 **Problem.** A card is meant to be two columns, a label and its value. The table's
-`align-items:center` reaches the cards too, so every line is centred on its own and nothing lines
-up, and the QTPD box does not fill the width.
+`align-items:center` reached the cards too, so every line was centred on its own and nothing lined
+up, and the QTPD box did not fill the width.
 
-**Where.** `index.html` — `body.layout-card tbody tr` (L1759).
+**Where.** `index.html` — `body.layout-card tbody tr` (L1764), `.qbar` in a card (L1820).
 
-**Fix.** `pending review` — `align-items:stretch` on that rule.
+**Fix.** `[Done]` `align-items:stretch` on the card. In the QTPD box the number, the full-price value
+and the bar now share one line too; the last two hung from the top edge.
 
 ---
 
@@ -1609,9 +1612,9 @@ up, and the QTPD box does not fill the width.
 
 Found while building item 47.
 
-**Problem.** On a phone, while a preview plays, the expand button covers the end of the "★ new low"
+**Problem.** On a phone, while a preview plays, the expand button covered the end of the "★ new low"
 label in the same corner of the art.
 
-**Where.** `index.html` — `.glow` (L1397), `.gexp` (L1699).
+**Where.** `index.html` — `.gart.rotating .glow` (L1708).
 
-**Fix.** `pending review` — hide the label while the preview plays.
+**Fix.** `[Done]` The label makes way while the preview plays, and comes back when it stops.

@@ -3115,7 +3115,8 @@ the corners and keeps a swipe in the open panel from scrolling the list.
   opening, because scroll anchoring would follow the list and leave the panel above the screen, and
   again on closing.
 - The panel's phone arrangement is keyed to the width (`max-width:720px`), not to `layout-card`: a
-  phone opens on Grid (§44).
+  phone opens on Grid (§44). There each tag shows one count, the current results'; wider windows
+  show "filtered / total".
 - A `#wishBox` address opens the panel at the wishlist box, and again once the list has loaded. The
   fragment is taken off the address as soon as it is read, so that the browser does not make its own
   jump to the box as well.
@@ -4027,8 +4028,8 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
-- **Ineska's fourth round: laptop table, menus, phone header (1 Jan 2027).** Fourteen fixes,
-  INESKA_IMPROVEMENTS.md §36–49. Nothing in the table is cut off from 1280px up, and far fewer titles
+- **Ineska's fourth round: laptop table, menus, phone header (1 Jan 2027).** Sixteen fixes,
+  INESKA_IMPROVEMENTS.md §36–51. Nothing in the table is cut off from 1280px up, and far fewer titles
   are shortened (1366px: 116 → 68 of 726; 1536px: 116 → 10). The phone header no longer flickers,
   *Show filters* opens where you are, and a shelf no longer leaves old values in the filter boxes.
   The Stats and ? menus open under their buttons. §11; `test_layout.mjs`.

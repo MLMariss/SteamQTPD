@@ -1,4 +1,4 @@
-// test_layout.mjs — what Ineska's fourth round asked for (INESKA_IMPROVEMENTS.md 36-49): a table with
+// test_layout.mjs — what Ineska's fourth round asked for (INESKA_IMPROVEMENTS.md 36-51): a table with
 // nothing cut off, filter controls that show the filters really on, menus under their buttons, and a
 // phone header that holds still and opens its filters where you are.
 //
@@ -39,6 +39,7 @@ const catalogue = () => {
     recent_pct: pick([93, 100, null], i), recent_count: pick([229, 1276, null], i), recent_scraped_at: now,
     wr: pick([95.8, 100, 61.4], i), wr_steam: 90, wr_n: 3000, span_days: 400,
     price_initial: pick([29.99, 49.99, 9.99], i), price_final: pick([14.99, 11.24, 0.99], i), discount_pct: pick([50, 75, 90], i), discount_end: now + 4 * day,
+    low: pick([19.99, 14.99, 1.99], i), low_day: Math.floor(now / day) - 100,           // each at a new low
     pt_up: pick([1281, 8.8, 230], i) * 60, pt_nup: 900, pt_down: pick([53, 4.7, 124], i) * 60, pt_ndown: 50,
     len: pick([1281, 3.6, 220], i), len_n: 900,
     tags: ["Strategy", "Turn-Based Strategy", "Sandbox", "War", "Historical", "Co-op", "4X", "Asynchronous Massively Multiplayer Roguelike Deckbuilder"],
@@ -221,6 +222,13 @@ const stuck = await p.evaluate(() => {
 check(stuck.top <= 0 && stuck.top > -3 && stuck.search < 0, "further down, only the filter line stays, at the very top of the screen");
 check(stuck.line === "0px0px", "...with square corners, flush with the list");
 check(await p.evaluate(() => !!document.querySelector(".gexp svg")), "the watch-bigger button has a drawn icon (47)");
+const corner = await p.evaluate(() => {
+  const art = [...document.querySelectorAll(".gart")].find(a => a.querySelector(".glow"));
+  const see = () => [".glow", ".gexp"].map(c => getComputedStyle(art.querySelector(c)).display !== "none").join();
+  const still = see(); art.classList.add("rotating"); const playing = see(); art.classList.remove("rotating");
+  return { still, playing };
+});
+check(corner.still === "true,false" && corner.playing === "false,true", "...and the new-low label makes way for it while a preview plays (51)");
 
 console.log("\n== phone: Show filters opens where you are (49) ==");
 for (const y of [0, 60, 117, 130, 900, 3000]) {
@@ -253,6 +261,19 @@ await p.evaluate(() => document.querySelector('.filter-summary [data-sumf="q"]')
 await p.waitForTimeout(80);
 check(await p.evaluate(() => scrollY === 0 && document.activeElement.id === "q"), "the search chip goes up to the search box, which is not in the panel");
 
+console.log("\n== phone: Card view in two columns (50) ==");
+await p.evaluate(() => { state.q = ""; document.getElementById("q").value = ""; update(); setView("card"); });
+await p.waitForTimeout(100);
+none(await p.evaluate(() => [...document.querySelectorAll("tbody tr")].filter(r => r.querySelector(".gtitle")).flatMap((r, i) => {
+  const cells = [...r.children].filter(c => c.offsetWidth && !["Game", "Tags", "QTPD"].includes(c.dataset.label));
+  const labels = new Set(cells.map(c => Math.round(c.getBoundingClientRect().left)));
+  const values = new Set(cells.map(c => Math.round([...c.children].find(e => e.offsetWidth).getBoundingClientRect().left)));
+  const box = r.querySelector(".tdqtpd").getBoundingClientRect(), full = r.querySelector('td[data-label="Game"]').getBoundingClientRect();
+  return labels.size > 1 || values.size > 1 || Math.abs(box.width - full.width) > 1 ? [`card ${i + 1}: labels at ${[...labels]}, values at ${[...values]}`] : [];
+})), "every card lines its labels up in one column and its values in another, under a full-width QTPD box");
+await p.evaluate(() => { setView("grid"); state.q = "war"; update(); });
+await p.waitForTimeout(100);
+
 console.log("\n== phone: the filter panel in Grid view (44, 45) ==");
 const grid = await p.evaluate(() => {
   setFiltersCompact(false);
@@ -265,21 +286,25 @@ const grid = await p.evaluate(() => {
   }).map(t => t.dataset.group);
   const step = document.querySelector(".steppers button").getBoundingClientRect();
   const out = [...document.querySelectorAll(".bar-filters :is(button, input, .field)")].filter(e => e.offsetWidth && e.getBoundingClientRect().right > panel.right + 0.5).map(e => e.id || e.textContent.trim().slice(0, 20));
-  return { view: document.body.classList.contains("grid-view"), groups: document.querySelectorAll(".taggroup").length, side, out, step: step.width >= 30 && step.height >= 23 };
+  const counts = [...document.querySelectorAll(".taggroup .ct")].filter(e => e.offsetWidth).map(e => e.innerText.trim());
+  return { view: document.body.classList.contains("grid-view"), groups: document.querySelectorAll(".taggroup").length, counts, side, out, step: step.width >= 30 && step.height >= 23 };
 });
 check(grid.view && grid.groups > 1, `a phone opens on Grid, and the panel lists ${grid.groups} tag groups`);
 none(grid.side, "each tag group's name is on one line of its own, above its tags");
 none(grid.out, "nothing sticks out of the panel, Import and long tags included");
 check(grid.step, "the price arrows are big enough to tap");
+check(grid.counts.length > 3 && grid.counts.every(c => /^\d+$/.test(c)), `one count per tag, the current results' (${grid.counts.slice(0, 3).join(", ")})`);
 await p.close();
 const s = await open(size(1028, 768));
 const small = await s.evaluate(() => {
+  state.q = "war"; update();
   setFiltersCompact(false);
   document.querySelectorAll(".filter-section").forEach(s => s.classList.add("open"));
   const top = e => document.querySelector(e).getBoundingClientRect().top;
-  return { wish: top("#wishBox") < top('.filter-section[data-section="value"]'), label: document.querySelector(".grouplabel").offsetWidth === 120 };
+  return { wish: top("#wishBox") < top('.filter-section[data-section="value"]'), label: document.querySelector(".grouplabel").offsetWidth === 120, count: document.querySelector(".taggroup .ct").innerText };
 });
 check(small.wish && small.label, "a small desktop window keeps the wider, shorter arrangement");
+check(/^\d+ \/ \d+$/.test(small.count), `...and both counts (${small.count})`);
 await s.close();
 const w = await open(phone, "#wishBox", false);
 await w.waitForTimeout(150);
