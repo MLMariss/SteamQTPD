@@ -1981,7 +1981,9 @@
   .frow.tight .fb{padding-left:6px; padding-right:6px; gap:5px; font-size:12.5px}
   .frow.tight .fb-x{padding-left:5px; padding-right:7px}
   @media (max-width:1365px){ .frow.tight .fb::after{display:none} }
-  .fbg[data-fm="release"] .fb-w{font-weight:500; color:var(--text)}
+  /* "Released games ✕", not "Release Released ✕" */
+  .fbg[data-fm="release"] .fb-w{font-weight:500}
+  .fbg[data-fm="release"].on .fb-l, .fbg[data-fm="release"]:not(.on) .fb-w{display:none}
   @media (max-width:1535px){
     body.fdesk .frow, .frow-end{gap:6px}
     .frow .fb{padding-left:8px; padding-right:8px; gap:6px; font-size:12.5px}
@@ -2383,7 +2385,7 @@ try{
          and the summary line, #barFilters as a panel and "Show filters" do the job. -->
     <div class="frow" id="filterRow" role="group" aria-label="Filters">
       <span class="fbg" data-fm="all"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="All filters — every filter at once, in a panel over the list. Close it to see the games." aria-label="All filters"><svg width="15" height="13" viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".7" y=".7" width="13.6" height="11.6" rx="2"/><path d="M5.2 1v11"/></svg><span class="fb-l">All<span class="fb-w"> filters</span></span></button></span>
-      <span class="fbg" data-fm="release"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Release — which catalogue the list is made from: games out now, games announced but not out yet, or both."><b class="fb-v"></b><span class="fb-w">games</span></button></span>
+      <span class="fbg" data-fm="release"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Release — which catalogue the list is made from: games out now, games announced but not out yet, or both."><span class="fb-l">Release</span><b class="fb-v"></b><span class="fb-w">games</span></button><button class="fb-x" type="button" title="Turn off — released and upcoming games together" aria-label="Turn off the Release filter">✕</button></span>
       <span class="fbg" data-fm="price"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Price — price range, sales, lowest price on file, and the QTPD range itself."><span class="fb-l">Price</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Price filter" aria-label="Turn off the Price filter">✕</button></span>
       <span class="fbg" data-fm="length"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Length — how many hours a game takes, and which median the Playtime column sorts by."><span class="fb-l">Length</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Length filter" aria-label="Turn off the Length filter">✕</button></span>
       <span class="fbg" data-fm="rating"><button class="fb" type="button" aria-expanded="false" aria-controls="barFilters" title="Rating — minimum review score, over which period, and whether it is rising or falling."><span class="fb-l">Rating</span><b class="fb-v"></b></button><button class="fb-x" type="button" title="Turn off — no Rating filter" aria-label="Turn off the Rating filter">✕</button></span>
@@ -6383,6 +6385,10 @@ function update(){ leaveTagMatchIfEmpty(); ensureUpcoming(); resetPaging(); comp
 // in the meantime, in which case their sort stands.
 function setRelease(v){
   if(!["released","upcoming","all"].includes(v) || v === state.release) return;
+  pickRelease(v);
+  update();
+}
+function pickRelease(v){
   const was = state.release;
   state.release = v;
   if(v === "upcoming"){
@@ -6397,7 +6403,6 @@ function setRelease(v){
   }
   syncReleaseUI(); syncSortArrows();
   computeFullCounts();
-  update();
 }
 function syncReleaseUI(){
   document.querySelectorAll("[data-release]").forEach(o => o.setAttribute("aria-pressed", o.dataset.release === state.release));
@@ -6747,8 +6752,8 @@ function updateSectionCounts(){
   });
 }
 
-// Paint each control gold when it's been changed from its default, and the two filters the page opens
-// with (100+ reviews, no adult) while they hide games — so an open section shows
+// Paint each control gold when it's been changed from its default, and the three filters the page opens
+// with (released, 100+ reviews, no adult) while they hide games — so an open section shows
 // at a glance what's been touched. Mirrors the default definitions in sectionActiveCounts(): a
 // group at its default reads neutral (blue-ish); a non-default group's pressed button(s) go gold
 // via the `.changed` class. Segmented groups are matched by their data-* attribute. Sale/Wishlist
@@ -6767,6 +6772,7 @@ function markChangedControls(){
   setGroup("[data-rev]",          revNarrows());
   setGroup("[data-upd]",          state.updatedWithin !== "any");
   setGroup("[data-rel]",          state.releasedWithin !== "any");
+  setGroup("[data-release]",      releaseMode() !== "all");
   setGroup("[data-ptmetric]",     state.ptMetric !== "up");
   setGroup('[data-pc="full"],[data-pc="sale"],[data-pc="free"]', state.priceClass.size < 3);
   // FLAGS — all segmented, all tri-state
@@ -6874,33 +6880,34 @@ const FLAG_SUM = [
 ].map(f => ({def:"any", ...f,
   sel: v => f.seg ? `[data-${f.seg}="${v}"]` : `[data-flag="${f.key}"][data-val="${v}"]`}));
 // Gold means one thing on a chip and on a filter button: this is hiding games (owner, 2027-01-01).
-// That includes the two filters the page opens with, Min reviews 100+ and Adult content Exclude. They
+// That includes the three the page opens with: Min reviews 100+, Adult content Exclude, Released. They
 // used to be grey, so the landing view showed 30,915 of 146,381 games and nothing that looked switched
-// on. A chip that hides nothing (the Released / Upcoming list, full-price QTPD, adult included) is grey.
-// Each default is drawn only while it runs: a typed search lifts both (searching / adultMode), Find
+// on. A chip that hides nothing (full-price QTPD, all-time scores, adult included) is grey.
+// Each default is drawn only while it runs: a typed search lifts all three (searching / adultMode / releaseMode), Find
 // similar and the Publisher filter lift the review floor alone, and the floor skips upcoming games.
 const DEFAULT_TIPS = {
+  release: "On by default: only games that are out, as the others have no price or reviews yet. A title search also shows upcoming ones. Click to change.",
   rev:     "On by default: games with fewer than 100 reviews are hidden, too few to say if a game is good. A title search lifts it. Click to change.",
   adult:   "On by default: games the Steam store flags as adult are hidden. A title search lifts it. Click to change.",
 };
 let _on = {}, _reset = "";       // what renderSummary() found on, per menu · what the reset button does now
 const RESET_TEXT = {
-  clear: ["Clear all", "Clear all — turn off every filter and the search. Adult games stay hidden until you turn that filter off itself."],
-  home:  ["Recommended filters", "Recommended filters — back to the ones the page opens with: 100 reviews or more, no adult games."],
+  clear: ["Clear all", "Clear all — turn off every filter and the search, and list everything: upcoming games, games with few reviews and adult games too."],
+  home:  ["Recommended filters", "Recommended filters — back to the ones the page opens with: released games, 100 reviews or more, no adult content."],
 };
 const fmtN = n => n.toLocaleString("en-US");
 function renderSummary(){
   const host = $("#filterSummary"); if(!host) return;
   const parts = [];
-  let changed = 0, hiding = 0;                             // moved off the page's defaults · on, and not the adult default
+  let changed = 0, hiding = 0;                             // moved off the page's defaults · on
   const on = {};                                           // every chip, per menu of the desktop filter row (renderFilterRow)
   const note = (key, text, lit, def = "") => { const m = menuOf(key); if(m) (on[m] = on[m] || []).push({key, text, lit, def}); };
   // `short`: how the filter row says it, where the button already names the subject.
   // `o.def`: a default, with its tip. `o.lit` false: it hides no games.
   const chip = (key, text, short, {lit = true, def = ""} = {}) => {
     if(!def) changed++;
-    if(lit && !(def && key === "flag_adultF")) hiding++;
-    note(key, short || text, lit, def);
+    if(lit) hiding++;
+    note(key, short ?? text, lit, def);
     return `<button class="sumf${lit ? "" : " plain"}" data-sumf="${key}"${def ? ` title="${esc(def)}"` : ""}>${esc(text)}</button>`;
   };
   const range = (lo, hi, u = "", a = "") => lo == null ? `≤ ${u}${hi}${a}` : hi == null ? `≥ ${u}${lo}${a}` : `${u}${lo}–${u}${hi}${a}`;
@@ -6908,7 +6915,7 @@ function renderSummary(){
     return b.join() === REV_ALL.slice(-b.length).join() ? REV_LBLS[b[0]].replace("+","") + "+" : b.map(i => REV_LBLS[i]).join("/"); };
   if(state.q) parts.push(chip("q", qLabel()));
   if(state.co.trim()) parts.push(chip("co", `by “${state.co.trim()}”${CO_STATUS === "loading" ? " (loading…)" : CO_STATUS === "error" ? " (unavailable)" : ""}`, `“${state.co.trim()}”`));
-  if(state.qBasis === "before") parts.push(chip("basis", "full-price QTPD", "", {lit:false}));
+  if(state.qBasis === "before") parts.push(chip("basis", "full-price QTPD", undefined, {lit:false}));
   // Name the period on the chip — a bare "rating ≥ 70%" hid which score was being tested.
   // Only when the period is the DEFAULT, though: all-time already earns its own chip below,
   // and printing both gave "rating ≥ 70% all-time · all-time scores". The two chips stay
@@ -6925,20 +6932,21 @@ function renderSummary(){
   if(state.updatedWithin !== "any"){ const t = state.updatedWithin === "1yr+" ? "not updated 1yr+" : `updated ≤ ${state.updatedWithin}`; parts.push(chip("upd", t)); }
   if(state.releasedWithin !== "any"){ const v = state.releasedWithin; const t = parseRelYears(v) ? `released ${relYearsText(v)}` : v === "1yr+" ? "released 1yr+ ago" : `released ≤ ${v}`; parts.push(chip("rel", t)); }
   if(state.qRangeTouched){ const lo = state.qMinVal <= 0.001 ? "0" : fmtQval(state.qMinVal); const hi = state.qMaxUnbounded ? "∞" : fmtQval(state.qMaxVal); parts.push(chip("qrange", `QTPD ${lo}–${hi}`)); }
-  // Which list this is, not a filter on it: always named, never gold.
-  { const rm = releaseMode(), wait = rm === "released" ? "" : UP_STATUS === "loading" ? " (loading…)" : UP_STATUS === "error" ? " (unavailable)" : "";
-    const t = {released:"Released", upcoming:"Upcoming", all:"Released + upcoming"}[rm];
-    if(state.release !== RELEASE_DEFAULT || rm === "released")
-      parts.push(chip("release", t.toLowerCase() + wait, t, {lit:false, def: state.release === RELEASE_DEFAULT ? "The list of games that are out. Click for upcoming ones." : ""}));
-    else note("release", t, false); }
+  { const rm = releaseMode(), wait = UP_STATUS === "loading" ? "loading…" : UP_STATUS === "error" ? "unavailable" : "";
+    if(rm !== "all"){
+      const t = rm === "released" ? "Released" : "Upcoming";
+      parts.push(chip("release", t.toLowerCase() + (wait && rm === "upcoming" ? ` (${wait})` : ""), t, {def: state.release === RELEASE_DEFAULT ? DEFAULT_TIPS.release : ""}));
+    } else if(state.release === "all"){
+      parts.push(chip("release", "released + upcoming" + (wait ? ` (${wait})` : ""), wait && "upcoming " + wait, {lit:false}));
+    } }
   if(state.wishOnly) parts.push(chip("wishonly", "wishlist only", "only"));
   // Flags: one chip per flag moved off its default. They had none, which was harmless while only
   // the panel could set a flag — but a shelf can now (No AI, no strings), and a shelf must show
   // every control it moved. Each chip opens the same choice the Flags panel offers.
   for(const f of FLAG_SUM){
     const v = state.flags[f.key];
-    if(v !== f.def && f.text[v]) parts.push(chip("flag_" + f.key, f.text[v], "", {lit: !(f.key === "adultF" && v === "any")}));
-    else if(f.key === "adultF" && adultMode() === "hide") parts.push(chip("flag_" + f.key, f.text.hide, "", {def: DEFAULT_TIPS.adult}));
+    if(v !== f.def && f.text[v]) parts.push(chip("flag_" + f.key, f.text[v], undefined, {lit: !(f.key === "adultF" && v === "any")}));
+    else if(f.key === "adultF" && adultMode() === "hide") parts.push(chip("flag_" + f.key, f.text.hide, undefined, {def: DEFAULT_TIPS.adult}));
   }
 
   // Tags close the line as their OWN inline cycle-chips (not a "+2 −1" count) — the same
@@ -6962,7 +6970,7 @@ function renderSummary(){
   if(nTags) on.tags = [{key:"tags", text:String(nTags), lit:true}];
   const active = changed > 0 || !!tagsPart;                // any non-default filter (incl. lingering tags)
   // One button, two jobs: turn off what is on, or, with nothing left to turn off, bring back the
-  // filters the page opens with. The adult default is not counted: Clear all leaves it on.
+  // filters the page opens with.
   _on = on; _reset = hiding || nTags ? "clear" : changed ? "home" : "";
   const resetBtn = _reset ? `<button class="sumreset${_reset === "home" ? " home" : ""}" data-reset="1" title="${esc(RESET_TEXT[_reset][1])}">${RESET_TEXT[_reset][0]}</button>` : "";
   host.innerHTML = resetBtn + `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games</span> <span class="sumlbl">· sorted by</span> ${sortChip}`;
@@ -7039,12 +7047,12 @@ const MENU_RESET = {
   co(){ state.co = ""; },
   tags(){ state.tagsInc.clear(); state.tagsExc.clear(); state.tagMode = "and"; state.similarTo = state.similarTags = null; },
 };
-// The adult filter is never turned off along the way: not by Clear all, and by Features' ✕ only when it
-// is the one thing that ✕ is for (CLAUDE.md: nobody sees adult games without asking for them).
-const adultOff = () => { state.flags.adultF = state.flags.adultF === "only" ? ADULT_DEFAULT : "any"; };
+// Features' ✕ reaches the adult filter only when it is the one thing that ✕ is for: on "no AI +1" it
+// would switch adult games on unseen (CLAUDE.md: nobody gets them without asking).
 const adultAlone = () => (_on.features || []).every(v => v.key === "flag_adultF");
 function resetFMenu(m){
-  if(m === "features" && adultAlone()) adultOff();
+  if(m === "release") return setRelease("all");
+  if(m === "features" && adultAlone()) state.flags.adultF = state.flags.adultF === "only" ? ADULT_DEFAULT : "any";
   else menuParts(m).forEach(k => MENU_RESET[k]());
   afterReset();
 }
@@ -7068,7 +7076,8 @@ function resetAll(){
 function clearAll(){
   state.q = ""; hideSimSug();
   for(const k in MENU_RESET) MENU_RESET[k]();
-  if(state.flags.adultF === "only") adultOff();
+  state.flags.adultF = "any";
+  pickRelease("all");
   state.openCards.clear();
   afterReset();
 }

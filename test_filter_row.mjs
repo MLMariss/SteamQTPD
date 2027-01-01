@@ -1,4 +1,4 @@
-// test_filter_row.mjs — the desktop filter row, its menus, the All filters panel, the two
+// test_filter_row.mjs — the desktop filter row, its menus, the All filters panel, the three
 // filters the page opens with, and the one-line shelves
 // (ARCHITECTURE.md §11, "The filter row").
 //
@@ -86,7 +86,7 @@ check(!await isOpen(p), "a second click on the button closes it");
 console.log("\n== buttons say what is on ==");
 same(await button(p, "reviews"), { text: "100+", on: true }, "the review floor is a default, and gold: it hides games");
 same(await button(p, "features"), { text: "no adult", on: true }, "so is the adult default");
-same(await button(p, "release"), { text: "Released", on: false }, "Released games names the list, and is never gold");
+same(await button(p, "release"), { text: "Released", on: true }, "...and Released");
 await press(p, "price");
 await p.fill("#maxprice", "50"); await wait(p, 400);
 same(await button(p, "price"), { text: "≤ $50", on: true }, "a price ceiling");
@@ -125,30 +125,39 @@ await p.mouse.click(1000, 800); await wait(p);
 check(!await isOpen(p), "a click outside closes the menu");
 await p.evaluate(() => { state.qRangeTouched = true; state.qMinVal = 0.01; setBasis("before"); });
 await p.click("#rowReset"); await wait(p);
-check(await p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg.on")].map(g => g.dataset.fm).join() === "features" && !state.qRangeTouched && state.qBasis === "after"), "Clear all leaves the adult filter alone on, the QTPD range and price basis off");
+check(await p.evaluate(() => !document.querySelector("#filterRow .fbg.on") && !state.qRangeTouched && state.qBasis === "after"), "Clear all leaves no filter on, the QTPD range and price basis included");
+await p.evaluate(() => resetAll()); await wait(p);
 
-console.log("\n== the two filters the page opens with: Clear all, Recommended, the logo ==");
+console.log("\n== the three filters the page opens with: Clear all, Recommended, the logo ==");
 const meta = () => p.evaluate(() => document.querySelector("#meta").firstElementChild.textContent);
 const reset = () => p.evaluate(() => document.querySelector("#rowReset").hidden ? "" : document.querySelector("#rowReset").textContent);
-await p.evaluate(() => {               // 200 games: 120 with few reviews, 30 adult, 20 of them both
+const lit = () => p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg.on")].map(g => g.dataset.fm).join());
+await p.evaluate(() => {               // 200 games: 120 with few reviews, 30 adult, 20 of them both; 40 more not out yet
+  UP_STATUS = "ready";
   state.data.games.forEach((g, i) => { g.review_count = i < 120 ? 50 : 5000; g.store_adult = i >= 100 && i < 130; });
+  state.data.games.push(...Array.from({ length: 40 }, (_, i) => ({ appid: 5000 + i, title: "Soon " + i, url: "#", upcoming: true, tags: ["War"], release_ts: NOW() + 1e6 })));
   resetAll();
 });
 await wait(p);
-same([await meta(), await reset()], ["70 of 200 games", "Clear all"], "the count shows that games are left out");
+same([await lit(), await meta(), await reset()], ["release,reviews,features", "70 of 200 games", "Clear all"], "all three are gold, and the count shows that games are left out");
+check(await p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg.on > .fb-x")].filter(x => x.offsetWidth).length === 3), "...each with its own ✕");
 const tip = m => p.evaluate(m => document.querySelector(`.fbg[data-fm="${m}"] > .fb`).title, m);
-check(/fewer than 100 reviews are hidden/.test(await tip("reviews")) && /flags as adult are hidden/.test(await tip("features")) && !/default/.test(await tip("price")), "a default's button says why it is on");
+check(/only games that are out/.test(await tip("release")) && /fewer than 100 reviews are hidden/.test(await tip("reviews")) && /flags as adult are hidden/.test(await tip("features")) && !/default/.test(await tip("price")), "a default's button says why it is on");
+await p.click('.fbg[data-fm="release"] > .fb-x'); await wait(p);
+same([await lit(), await meta(), await p.evaluate(() => state.release)], ["reviews,features", "110 of 240 games", "all"], "Released's ✕ adds the upcoming games");
+await p.evaluate(() => resetAll()); await wait(p);
+check(/adult games too/.test(await p.evaluate(() => document.querySelector("#rowReset").title)), "Clear all says that adult games are included");
 await p.click("#rowReset"); await wait(p);
-same([await meta(), await reset()], ["170 of 200 games", "Recommended filters"], "Clear all shows everything but adult games, and becomes the way back");
-check(await p.evaluate(() => state.flags.adultF === "hide" && !visibleGames().some(isAdult)), "...which stay hidden");
-check(!/On by default/.test(await tip("reviews")), "a filter that is off no longer explains itself");
+same([await lit(), await meta(), await reset()], ["", "240 of 240 games", "Recommended filters"], "Clear all turns off all three and lists everything, and becomes the way back");
+check(!/On by default/.test(await tip("reviews") + await tip("release")), "a filter that is off no longer explains itself");
 await p.click("#rowReset"); await wait(p);
-same([await meta(), await reset(), new URL(p.url()).search], ["70 of 200 games", "Clear all", ""], "Recommended filters brings the first view back");
-await p.evaluate(() => { state.flags.adultF = "only"; update(); }); await p.click("#rowReset"); await wait(p);
-check(await p.evaluate(() => state.flags.adultF === "hide"), "clearing 'adult only' goes back to hidden");
-await p.evaluate(() => { state.minPrice = 20; state.tagsInc.add("war"); state.q = "game"; update(); document.querySelector("#logoToggle").click(); }); await wait(p, 200);
+same([await lit(), await meta(), new URL(p.url()).search], ["release,reviews,features", "70 of 200 games", ""], "Recommended filters brings all three back");
+await p.evaluate(() => setRelease("upcoming")); await wait(p);
+await p.click("#rowReset"); await wait(p);
+same(await p.evaluate(() => [state.release, state.sortKey, state.sortDir]), ["all", "qtpd", -1], "from Upcoming, Clear all also gives the sort back");
+await p.evaluate(() => { resetAll(); state.minPrice = 20; state.tagsInc.add("war"); state.q = "game"; update(); document.querySelector("#logoToggle").click(); }); await wait(p, 200);
 same([await p.evaluate(() => [state.q, state.minPrice, state.tagsInc.size]), new URL(p.url()).search, await meta()], [["", null, 0], "", "70 of 200 games"], "the logo goes home");
-await p.evaluate(() => { state.data.games.forEach(g => { g.review_count = 5000; g.store_adult = false; }); resetAll(); }); await wait(p);
+await p.evaluate(() => { state.data.games = state.data.games.filter(g => !g.upcoming); state.data.games.forEach(g => { g.review_count = 5000; g.store_adult = false; }); resetAll(); }); await wait(p);
 
 console.log("\n== a shelf's filters stay on that one line ==");
 for (const w of [1280, 1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 1999, 2000, 2048]) {

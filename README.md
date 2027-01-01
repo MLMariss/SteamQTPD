@@ -210,9 +210,9 @@ On a desktop the filters are a row of buttons under the search box, each opening
 the list. A filter that is hiding games is gold, names its value and carries a ✕. **All filters** opens
 every one of them in a wide panel over the list. Under 1280px *Show filters* opens them as a panel.
 
-The page opens with two filters on: 100 reviews or more, and no adult games. **Clear all** turns every
-filter off except the adult one, which has its own ✕; the logo or **Recommended filters** brings the
-first view back.
+The page opens with three filters on: released games, 100 reviews or more, and no adult games. Each has
+its ✕, and **Clear all** turns everything off; the logo or **Recommended filters** brings the first view
+back.
 
 Infinite-scroll pagination — it loads the next 66 rows when you reach the bottom, and the old
 `100 / 500 / 2000` selector is gone (setting it to 2000 only ever made the page slow). All

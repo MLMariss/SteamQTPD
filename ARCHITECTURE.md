@@ -2921,8 +2921,7 @@ filters* are gone. The header is 129px and never pushes the list down.
 - **What is on is worked out once.** `renderSummary()` builds the phone's chips and, from the same
   calls, `_on`: the list each button shows (`chip()`'s third argument is the shorter wording).
 - **Gold means "this is hiding games"**, whoever turned it on, and comes with a ✕ that turns it off.
-  A setting that hides nothing is named in grey: the *Released* / *Upcoming* list, full-price QTPD,
-  all-time scores, *adult included*.
+  A setting that hides nothing is named in grey: full-price QTPD, all-time scores, *adult included*.
 - **Tags keep their cycle chips**, in the row after the Tags button, with the linger and fade.
 - **A menu stays open while its filters change** and closes on a click elsewhere, Esc, its button, or
   once it has scrolled off. The outside-click listener is in the capture phase because a tag chip is
@@ -2935,20 +2934,20 @@ filters* are gone. The header is 129px and never pushes the list down.
   headers and the grid's own line sort), under 1880px Wishlist and Publisher share *More*. Every shelf
   fits from 1280px up; a long list of hand-picked filters can still wrap it.
 
-**The two filters the page opens with (Jan 2027).** 100+ reviews and no adult games leave out 79% of the
-catalogue, and nothing on the page looked switched on. Now they are gold with a ✕ like any other filter,
-each button's tip says why it is on (`DEFAULT_TIPS`), and the count reads *30,915 of 146,317 games*. Games
-of unknown status are left out of that total: no filter hides them, they are listed by search only. A
-button that counted the hidden games filter by filter was built and dropped the same day: with the
-filters lit it told people what they could already see.
-- **Clear all** (`clearAll()`) turns off every filter and the search. **It never turns off the adult
-  filter**: that goes only by its own ✕ or its control (CLAUDE.md). The *Features* ✕ clears the other
-  features first and reaches the adult filter only when it is alone. The list (Released / Upcoming) and
-  the sort stay.
+**The three filters the page opens with (Jan 2027).** Released games, 100+ reviews and no adult games.
+The last two leave out 79% of the released catalogue, and nothing on the page looked switched on. Now all
+three are gold with a ✕ like any other filter, each button's tip says why it is on (`DEFAULT_TIPS`), and
+the count reads *30,915 of 146,317 games*. Games of unknown status are left out of that total: no filter
+hides them, they are listed by search only. A button that counted the hidden games filter by filter was
+built and dropped the same day: with the filters lit it told people what they could already see.
+- **Clear all** (`clearAll()`) turns off every filter and the search, the three included (owner: "if there
+  are 3 filters used by default, 3 filters must be shown and should be removed"). Adult games too: the
+  click counts as asking and the button's tip says so (CLAUDE.md). It fetches the upcoming catalogue
+  (~12 MB); those games have no QTPD, so they sort after the released ones. The sort stays.
+- The *Features* ✕ clears the other features first and reaches the adult filter only when it is alone, so
+  *no AI +1 ✕* cannot switch adult games on unseen.
 - **Recommended filters** (`resetAll()`) is the way back: the logo, and the Clear all button itself once
   there is nothing left to clear.
-- Released is a list, not a filter, so its button is never gold: 67k upcoming games have no price,
-  reviews or QTPD, and fetching them costs ~12 MB.
 
 **Filters & controls.** All of it lives in **four collapsible accordion sections** whose
 open/closed state persists in `localStorage["qtpd.sections"]` (§3.4 L1). Defaults per group are
@@ -3045,13 +3044,13 @@ is reached on mobile (§3.4 L2, R5, R6). The `.bar-tools` cluster holds the **vi
 filter is active), **`CSV`** (column-picker export of the whole filtered set) and **`🔗`**
 (copy the current state URL).
 
-**The landing view's defaults are on the summary line (2026-11-09, owner).** Min reviews 100+ and
-Adult content *Exclude* each get a chip while they are at their default (`reviews 100+`, `no adult`), so
-the line answers "why is this not every game" and each is one click from its popover. They were muted
-until Jan 2027 and are gold now (*The two filters the page opens with*). A default's chip is drawn only while it is
-narrowing the list: a typed title search lifts both (`searching()` / `adultMode()`), Find similar and
-the Publisher filter lift the review floor only, and the floor skips upcoming games (`revNarrows()`). A
-grey chip names the list: *released*, *upcoming* or *released + upcoming*. **Lucky** still
+**The landing view's defaults are on the summary line (2026-11-09, owner).** Min reviews 100+,
+*Released* and Adult content *Exclude* each get a chip while they are at their default (`reviews 100+`,
+`released`, `no adult`), so the line answers "why is this not every game" and each is one click from its popover. They were muted
+until Jan 2027 and are gold now (*The three filters the page opens with*). A default's chip is drawn only while it is
+narrowing the list: a typed title search lifts all three (`searching()` / `adultMode()` /
+`releaseMode()`), Find similar and the Publisher filter lift the review floor only, Wishlist lifts
+*Released*, and the floor skips upcoming games (`revNarrows()`). **Lucky** still
 keys off changed filters only.
 
 The **QTPD logo goes home**: the recommended filters, no search, sorted by QTPD, top of the list.
@@ -4070,11 +4069,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 ## 16. Recent changes
 
 - **The page shows the filters it opens with (1 Jan 2027).** The landing view listed 30,915 of 146,381
-  games with nothing that looked switched on. Its two default filters are now gold like any other, with
-  a ✕, and their tips say why they are on. *Reset* became *Clear all*, which never reveals adult games;
+  games with nothing that looked switched on. Its three default filters are now gold like any other,
+  with a ✕, and their tips say why they are on. *Reset* became *Clear all*, which turns off all of them;
   the logo and *Recommended filters* go back. *All filters* is a wide panel over the list instead of a
-  column that squeezed it, so the bar stays put and it works from 1280px. §11 *The filter row*, *The two
-  filters the page opens with*.
+  column that squeezed it, so the bar stays put and it works from 1280px. §11 *The filter row*, *The
+  three filters the page opens with*.
 
 - **Desktop filters take one line (1 Jan 2027).** The owner's screenshot showed the open panel filling
   a 2K screen. The filters are now a row of buttons, each opening a menu over the list, or a column
