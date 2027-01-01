@@ -2916,7 +2916,7 @@ one width), hairlines between rows. The rules that keep it from growing boxes ag
   with a comma (`.tag::after`, part of its width, so `fitTags()` counts it), a filter or shelf a word with
   a gold underline while it is on. In menus, a choice is one soft block with the pick lighter (`.seg`).
 - **Gold is for the logo, a filter that is on, and QTPD.** Coral marks a discount, a falling trend and
-  *Clear all*; green a rising one. Sale countdowns are grey until the last hours, and a discounted grid
+  *Clear all*; green a rising one. Sale countdowns are grey until the last day, and a discounted grid
   card no longer has a gold edge: its badge says it.
 - Corners are 4px, menus 6px. No gradients, no capitals with wide spacing.
 - The review-score colours (`RATING_SCHEMES`) are the same steps, softened to sit on charcoal.
