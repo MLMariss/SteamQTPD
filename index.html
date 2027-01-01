@@ -7710,11 +7710,7 @@ function syncSortArrows(){
       const mark = state.sortDir < 0 ? "▼" : "▲";
       if(existing) existing.textContent = mark;
       else th.insertAdjacentHTML("beforeend", ` <span class="arrow">${mark}</span>`);
-    } else if(existing && th.dataset.sort !== "qtpd"){
-      existing.remove();
-    } else if(existing && th.dataset.sort === "qtpd" && state.sortKey !== "qtpd"){
-      existing.textContent = "▼";   // default QTPD arrow stays as a hint
-    }
+    } else if(existing) existing.remove();
   });
   // The folded Tags strip hides the Tags sort button (and the arrow inside it), so the strip
   // itself carries the mark while Tag match is the sort.

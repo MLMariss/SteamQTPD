@@ -101,6 +101,17 @@ for (const w of [1280, 1366, 1440, 1535, 1536, 1920]) {
   none(t.edges, `${w}px: every header starts (hours: ends) where its values do`);
   check(t.sideways <= 0, `${w}px: the page does not scroll sideways`);
 }
+none(await d.evaluate(() => {
+  const arrows = () => [...document.querySelectorAll("thead .arrow")].map(a => a.parentElement.dataset.sort + a.textContent).join();
+  const bad = [];
+  for (const k of ["rating_pct", "review_count", "trend", "price_final", "discount_pct", "release_ts", "length", "qtpd"]) {
+    setSort(k); const down = arrows(); setSort(k); const up = arrows();
+    if (down !== k + "▼" || up !== k + "▲") bad.push(`${k}: ${down} then ${up}`);
+  }
+  setSort("title"); resetAll();
+  if (arrows() !== "qtpd▼") bad.push(`home: ${arrows()}`);
+  return bad;
+}), "one sort arrow, under the column the list is sorted by, and it turns with the direction");
 check(await d.evaluate(() => document.querySelector('thead th[data-sort="playtime"]').textContent.trim()) === "Playtime", "the Playtime header is the plain word");
 check(await d.evaluate(() => !document.querySelector("tbody .ratecell .dot, tbody .wrcell .dot")), "no colour dots beside scores that carry the colour themselves");
 const dates = await d.evaluate(() => [...document.querySelectorAll("tbody tr")].filter(r => r.querySelector(".age")).flatMap(r =>
