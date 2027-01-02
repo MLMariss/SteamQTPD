@@ -74,6 +74,7 @@ from pathlib import Path
 # keeps one source of truth. playtime_refresh degrades gracefully without `requests`
 # (see its import block), so this stays a stdlib-only job.
 import playtime_refresh as PT
+import recent_refresh as RR
 
 import gitsync                      # commits this job's own files to main (gitsync.py)
 
@@ -94,9 +95,7 @@ UPD_MIN_REVIEWS_FLOOR = 10                       # updates_refresh.py's own floo
 UPDATE_ACTIVE_DAYS = 90  # "actively updated" if last_update_ts within this many days
 
 # --- cooldown constants copied VERBATIM from each scraper's is_eligible() ---
-# recent_refresh.py
-RECENT_COOLDOWN_DAYS = 4
-RECENT_NOUPDATE_COOLDOWN_DAYS = 30
+# recent_refresh.py — imported like playtime's (RR.cooldown_days), for the same reason.
 # playtime_refresh.py — NOT a flat pair. The real gate is a per-game function of
 # release age, review count and the popularity floor, so it is imported (PT.*) rather
 # than copied. These aliases exist only so the rendering code can name the tiers.
@@ -381,7 +380,7 @@ def read_pics_summary(only=None):
 # --------------------------------------------------------------------------- #
 def schedule_two_track(games, present_ts, short_days, long_days,
                        empty_ids=None, floor_pred=None):
-    """Bucketer for two-track cooldown scrapers (recent / playtime / updates).
+    """Bucketer for two-track cooldown scrapers (updates).
       present_ts : {appid: last_scrape_ts} for covered games (0/None -> no ts)
       empty_ids  : set of appids that are 'scraped-empty' (walked, null result)
       floor_pred : fn(game) -> True if game is *addressable* (can ever be covered)
@@ -410,6 +409,26 @@ def schedule_two_track(games, present_ts, short_days, long_days,
             b["dormant_total"] += 1
         if (now - ts) >= cooldown:
             b["overdue"] += 1
+    return b
+
+
+def schedule_recent(games, recent):
+    """Bucketer for recent.json against recent_refresh's own cooldown_days(). `active` = looked
+    at daily or weekly, `dormant` = monthly; `empty` = Steam can't show a score yet."""
+    now = int(time.time())
+    b = {"overdue": 0, "empty": 0, "never": 0, "active_total": 0, "dormant_total": 0}
+    for g in games:
+        if not RR.can_have_score(g.get("review_count"), g.get("release_ts"), now):
+            b["empty"] += 1
+            continue
+        rec = recent.get(str(g.get("appid")), {})
+        if not rec.get("recent_scraped_at"):
+            b["never"] += 1
+            continue
+        cd = RR.cooldown_days(rec, g.get("review_count"), g.get("release_ts"),
+                              g.get("last_update_ts"), now)
+        b["dormant_total" if cd == RR.IDLE_COOLDOWN_DAYS else "active_total"] += 1
+        b["overdue"] += now - rec["recent_scraped_at"] >= cd * DAY
     return b
 
 
@@ -692,11 +711,7 @@ def main():
     rows.sort(key=lambda r: r[2], reverse=True)
 
     # ---- AXIS 2: refresh schedule ----
-    recent_ts = {aid: v.get("recent_scraped_at", 0) for aid, v in recent.items()}
-    recent_empty_ids = {aid for aid, v in recent.items() if v.get("recent_pct") is None}
-    sched_recent = schedule_two_track(
-        games, recent_ts, RECENT_COOLDOWN_DAYS, RECENT_NOUPDATE_COOLDOWN_DAYS,
-        empty_ids=recent_empty_ids)
+    sched_recent = schedule_recent(games, recent)
 
     sched_pt = schedule_playtime(
         games, pt_scraped,
@@ -799,9 +814,10 @@ def main():
     L.append("## Axis 2 — Refresh schedule (is the pipeline keeping up?)")
     L.append("")
     L.append("Covered rows split by how each row's **own scraper** will treat it on the "
-             "next pass — NOT against a flat target. The **7d (active)** lane is games "
-             "updated within 90d (short cooldown); the **30d (dormant)** lane is everyone "
-             "else (long cooldown, refreshed rarely *by design*). Track totals **include** "
+             "next pass — NOT against a flat target. For update events the **7d (active)** "
+             "lane is games updated within 90d and the **30d (dormant)** lane everyone else; "
+             "for recent reviews it is games with a 30-day score (looked at daily) or that "
+             "could get one (weekly), and the rest (monthly). Track totals **include** "
              "their overdue members. **overdue** = already past its lane's cooldown = real "
              "backlog. **never** = no data yet = fill frontier. **empty** = correctly "
              f"skipped (below the row's own review floor / null score), not "
