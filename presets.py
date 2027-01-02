@@ -124,6 +124,16 @@ PRESETS = [
     # What people look for when they are about to buy, strongest reason first (owner, 2027-01-01).
     # Long games, Short and cheap, Hidden gems and Under-the-radar indie were dropped that day: too
     # niche for the row. The filters behind them are all still on the page.
+    # Lowest price leads the row (owner, 2027-01-02).
+    # Not "deals" again: that one asks for value under $10, this one asks "is now the time to buy
+    # it", at any price, so it opens on the biggest names rather than the best QTPD. Low = since
+    # 29 Jun 2026, when price_log/ starts. Measured 2026-12-30: 1,685 games in the winter sale,
+    # 207 on 18 Nov and 339 on 15 Dec with no big sale on. New lows alone: 319, 36 and 92.
+    dict(id="lowest", label="At its lowest price", short="Lowest price", tone="popular",
+         blurb="On sale, and as cheap as we have seen it since June 2026 — 80%+ positive, "
+               "5,000+ reviews, biggest games first.",
+         q="pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1",
+         rev=(5000, None), minscore=80, on_sale=True),
     # Sibling to "deals", and deliberately the opposite question. That shelf asks "what is
     # CHEAP" (a $10 ceiling) and a 15% cut on an $8 game clears it; this one asks "what is
     # heavily MARKED DOWN" and does not care what the game costs — a 60%-off $60 game is the
@@ -170,15 +180,6 @@ PRESETS = [
          q="ai=hide&noflags=ea,eula,fse,iap,drm,acct&minscore=80&rev=3,4&ratesrc=all&adult=hide&"
            + NO_IDLE_Q + "&sort=release_ts&dir=-1",
          rev=(1000, None), minscore=80),
-    # Not "deals" again: that one asks for value under $10, this one asks "is now the time to buy
-    # it", at any price, so it opens on the biggest names rather than the best QTPD. Low = since
-    # 29 Jun 2026, when price_log/ starts. Measured 2026-12-30: 1,685 games in the winter sale,
-    # 207 on 18 Nov and 339 on 15 Dec with no big sale on. New lows alone: 319, 36 and 92.
-    dict(id="lowest", label="At its lowest price", short="Lowest price", tone="popular",
-         blurb="On sale, and as cheap as we have seen it since June 2026 — 80%+ positive, "
-               "5,000+ reviews, biggest games first.",
-         q="pc=sale&low=at&minscore=80&rev=4&ratesrc=all&adult=hide&sort=review_count&dir=-1",
-         rev=(5000, None), minscore=80, on_sale=True),
     dict(id="deals", label="Best deals under $10", short="Under $10", tone="popular",
          blurb="Discounted right now, under $10, and actually good.",
          q="pc=sale&pmax=10&minscore=70&rev=4&ratesrc=all&adult=hide&sort=qtpd&dir=-1",

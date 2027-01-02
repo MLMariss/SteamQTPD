@@ -57,8 +57,8 @@
   :root{
     /* Graphite (owner, 2027-01-01: "the colors and those pill-like buttons all scream AI slop"). It was
        navy, with 273 rounded boxes on a 2K screen; now ~17. Two rules keep it that way:
-       a BOX is for something you type in, a menu, or a picture: tags, filters, shelves and buttons are
-       words; and GOLD is for the logo, a filter that is on, and QTPD. Corners are 4px, menus 6px. */
+       a BOX is for something you type in, a menu, a picture, or what should be tapped first (the quick
+       filters, and a phone's Show filters and Sort): tags and filters are words; and GOLD is for the logo, a filter that is on, and QTPD. Corners are 4px, menus 6px. */
     --bg:#161718; --panel:#1f2022; --panel-2:#2a2c2e; --panel-3:#3c3f42; --line:#2f3133;
     --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97;
     --gold:#e9b44c; --gold-deep:#8d6c2a; --gold-soft:#33291a; --blue:#8db3dd; --coral:#e88271;
@@ -67,8 +67,8 @@
     --ok-bg:#21352b; --ok-ink:#a6dfc0; --no-bg:#3b2623; --no-ink:#f2b0a5;      /* a tag required · excluded */
     color-scheme:dark;
     /* Graphite is the default; Display offers more skins, which swap these tokens: skins.css. */
-    /* ONE content edge for the page. Every text edge — the filter row, the "Start with" shelves, the
-       "View" switcher, the table's Game column — sits this far in from the .wrap gutter. Change the
+    /* ONE content edge for the page. Every text edge — the filter row, the "Quick filters" label,
+       the table's Game column — sits this far in from the .wrap gutter. Change the
        number and the page stays aligned. --card-inset is the same edge for the rows outside the bar. */
     --pad-x:12px;
     --card-inset:var(--pad-x);
@@ -121,9 +121,6 @@
      read as "only two games match". The clip is lifted while a list is open. Narrow screens
      already run unclipped (see the mobile top-bar block). */
   .barwrap:has(.simsug:not([hidden])){overflow:visible}
-  /* …which un-clips the "Show filters" strip too, the one fill that reaches the bar's lower
-     corners. It carries the curve itself (13px = 14px less the border), as on narrow screens. */
-  .barwrap > .collapse-handle{border-radius:0}
   .bar-main{display:flex; align-items:center; gap:16px; padding:12px var(--pad-x); flex-wrap:wrap}
   .brand{display:flex; align-items:baseline; gap:13px; flex:none}
   .logo{font-family:inherit; font-weight:700; font-size:28px; letter-spacing:-.04em; line-height:1;
@@ -188,9 +185,20 @@
      only on narrow screens, where the compact bar is sticky and every pixel of it is real
      estate taken from the list — see the body.narrow block below. */
 
-  .collapse-handle{display:block; width:100%; border:0; border-top:1px solid var(--line); background:none;
-        color:var(--muted); font-family:var(--mono); font-size:14px; padding:8px; cursor:pointer}
-  .collapse-handle:hover{background:var(--panel-2); color:var(--text)}
+  /* Under 1280px: Show filters and Sort side by side, the two things the page is for (owner, 2027-01-02:
+     Sort was a word at the end of the summary line, "almost impossible to find"). They stay on screen
+     with the summary line while the list scrolls. With the panel open the row is Hide filters alone. */
+  .toolrow{display:flex; gap:10px; padding:0 var(--pad-x) 10px; background:var(--bg)}
+  .collapse-handle, .sort-handle{flex:1 1 0; min-width:0; max-width:240px; height:42px; padding:0 10px; cursor:pointer;
+        background:var(--panel-2); border:1px solid var(--panel-3); border-radius:4px; color:var(--title);
+        font-family:var(--sans); font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  @media (hover:hover){ .collapse-handle:hover, .sort-handle:hover{background:var(--panel-3)} }   /* on touch it would stay lit after the tap */
+  .collapse-handle:focus-visible, .sort-handle:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  .sort-handle span{color:var(--muted); font-weight:400}
+  .sort-handle b{font-weight:500}
+  .topbar:not(.compact) .toolrow{padding-top:10px}
+  .topbar:not(.compact) .collapse-handle{max-width:none}
+  .topbar:not(.compact) .sort-handle{display:none}
 
   .ctl-row{display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px}
   .ctl-row:last-child{margin-bottom:0}
@@ -260,7 +268,7 @@
      chips underneath then show which controls moved — the click teaches the panel rather than
      replacing it. Definitions and their live counts come from presets.json (presets.py). */
   /* Left edge: --pad-x inside the card border, matching the table cells below and the filter
-     bar above, so "Start with", "View" and the Game column all begin on one line. The row is
+     bar above, so the label and the Game column begin on one line. The row is
      already inside .wrap, so it needs neither its own max-width nor its own centring. */
   /* seo_snapshot.py's static top picks: inside <noscript>, so only no-JS visitors and crawlers */
   .seo-snap{margin:10px var(--card-inset) 14px; font-family:var(--mono); font-size:12px; color:var(--muted-2)}
@@ -290,6 +298,7 @@
   .help-menu > summary{list-style:none; -webkit-tap-highlight-color:transparent}
   .help-menu > summary::-webkit-details-marker{display:none}
   .help-menu[open] > summary{background:var(--panel-2); color:var(--text)}
+  #dispMenu > summary::after{content:"▾"; font-size:10px; color:var(--muted-2)}
   .help-pop, .stats-pop{position:absolute; z-index:45; top:calc(100% - 4px); width:var(--w);
         left:clamp(var(--pad-x), var(--at, 100%), calc(100% - var(--w) - var(--pad-x)))}
   .help-pop{--w:min(860px, calc(100% - 2 * var(--pad-x))); max-height:min(74vh, 700px); overflow:auto;
@@ -305,7 +314,7 @@
   .wtu-grid h3 a{color:inherit}
   .wtu-grid h3 a:hover{color:var(--gold)}
   .wtu-grid p{margin:0; font-size:13px; line-height:1.5; color:var(--muted)}
-  /* Stats menu: the same native <details> as the ? beside it (.help-menu styles its button and
+  /* Stats menu, and a phone's Display menu: the same native <details> as the ? beside it (.help-menu styles its button and
      un-clips .barwrap), with a short list of the three data pages. Placed like .help-pop. */
   .stats-pop{--w:min(330px, calc(100% - 2 * var(--pad-x))); background:var(--panel); border:1px solid var(--line);
         border-radius:6px; box-shadow:0 18px 44px var(--shade), 0 0 0 1px #0004; padding:6px;
@@ -317,7 +326,7 @@
   /* One line that scrolls sideways: a swipe on a phone, the mouse wheel on a desktop (wirePresetWheel).
      Wrapped, the shelves took 224px of a phone and a second row of most desktops. The fade says there
      is more to the right. */
-  .presetbar{display:flex; align-items:center; gap:20px; flex-wrap:nowrap; overflow-x:auto;
+  .presetbar{display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto;
              padding:9px var(--card-inset) 4px; overscroll-behavior-x:contain; scrollbar-width:none;
              -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
              mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -327,11 +336,14 @@
      this the row could never hide and sat there as an empty strip once the user had filters of
      their own (and before presets.json had loaded at all). */
   .presetbar[hidden]{display:none}
-  .presetbar-lbl{font-size:14px; color:var(--muted-2); flex:none}
-  /* Words, underlined when pointed at and gold while lit, like a filter that is on. */
-  .preset{appearance:none; flex:none; white-space:nowrap; cursor:pointer; background:none; border:0; padding:4px 0;
-          font-family:var(--sans); font-size:14px; color:var(--muted)}
-  .preset:hover{color:var(--text); box-shadow:0 1px 0 var(--muted-2)}
+  /* The label is smaller and greyer than the buttons: as one more word in their row ("Start with") it
+     asked to be clicked, and they did not (owner, 2027-01-02). Buttons, square like the rest of the page. */
+  .presetbar-lbl{font-size:12.5px; color:var(--muted-2); flex:none; margin-right:4px; cursor:default}
+  .preset{appearance:none; flex:none; white-space:nowrap; cursor:pointer; height:32px; padding:0 12px;
+          background:var(--panel); border:1px solid var(--panel-3); border-radius:4px;
+          font-family:var(--sans); font-size:14px; color:var(--text)}
+  @media (hover:hover){ .preset:hover{background:var(--panel-3); color:var(--title)} }
+  .preset:focus-visible{outline:2px solid var(--blue); outline-offset:-2px}      /* inside: the row clips */
   /* No result count on the chip. presets.py can count a shelf, but it counts it in Python by
      re-implementing passFilters(), and the two drifted (tag source, per-metric HLTB realness,
      adult precedence) — a chip quoting a number this page did not compute is a chip that can
@@ -342,11 +354,9 @@
   .preset.niche{color:var(--muted-2)}
   /* Pressed = gold, the same "this is changed from the default" language the toggles and the
      segmented controls already use. */
-  .preset[aria-pressed="true"]{color:var(--gold); box-shadow:0 2px 0 var(--gold)}
-  @media (max-width:700px){
-    .presetbar{padding-top:6px; gap:18px}
-    .preset{padding:7px 0}
-  }
+  .preset[aria-pressed="true"]{background:var(--gold-soft); border-color:var(--gold-deep); color:var(--gold)}
+  body.narrow .presetbar{padding:9px var(--card-inset) 2px}
+  body.narrow .preset{height:38px}
   /* ── Touch: the tip is reached by tapping, so it needs a visible mark and a narrower box ────
      A pointer advertises an explanation with cursor:help; a finger has no cursor, so on touch
      the availability of a tip has to be PAINTED or it may as well not exist. The filter fields
@@ -553,27 +563,24 @@
   /* ---- table ---- */
   /* NOTE: no overflow:hidden here — it would clip the sticky <thead> to the card and stop
      it pinning to the viewport. Rounded corners still render via border-radius + border. */
-  /* Results bar — sits between the filters and the results, and belongs to the results. */
-  .resultbar{display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; margin-top:14px;
-             padding:0 var(--card-inset)}
-  .rb-grp, #dispGrp.m-on .rb-pair{display:contents}
-  .rb-pair{display:inline-flex; align-items:center; gap:12px}
-  /* Skins: a swatch of ground and accent, with its name where there is room (the Display menu). */
+  /* View, Preview, Colour, Skin: set once, so they wait in a menu (owner, 2027-01-02; as an open bar
+     over the list they took 130px of a phone). Under 1280px it is #dispMenu, beside Stats, one setting
+     a line; above, the filter row has View and its own Display menu (applyFilterMode). */
+  .rb-grp, .rb-pair{display:contents}
+  .disp-pop{--w:min(350px, calc(100% - 2 * var(--pad-x))); display:grid; grid-template-columns:auto 1fr; gap:10px 14px;
+        align-items:center; justify-items:start; padding:14px}
+  .disp-pop .rb-lbl{font-size:13px}
+  /* Skins: a swatch of ground and accent, with its name where there is room. */
   .skinseg button{display:inline-flex; align-items:center; gap:7px}
   .skinseg i{width:16px; height:16px; flex:none; border-radius:3px; box-shadow:0 0 0 1px var(--panel-3);
         background:linear-gradient(135deg, var(--a) 50%, var(--b) 50%)}
   .skinseg button[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--title)}
-  body.narrow .skinseg button{padding-left:9px; padding-right:9px}
-  body.narrow .skinseg button span{display:none}
-  @media (max-width:409px){          /* small phones: the swatches still end the Colour line */
-    .narrow .resultbar, .narrow .rb-pair{column-gap:8px}
-    #skinPair .rb-lbl{display:none}
-    body.narrow .skinseg button{padding-left:7px; padding-right:7px}
-  }
+  .disp-pop .skinseg button span{display:none}
   .rb-lbl{font-family:var(--mono); font-size:11px; color:var(--muted-2)}
   /* Legend for the grid's two unlabelled card marks. Grid-only: the table labels its own columns. */
   .rb-legend{display:none; align-items:center; gap:14px; margin-left:auto; flex-wrap:wrap}
   body.grid-view .rb-legend{display:flex}
+  .disp-pop .rb-legend{grid-column:1 / -1; justify-self:stretch; margin:0; padding-top:12px; border-top:1px solid var(--line)}
   .rb-key{display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--muted-2); cursor:help}
   .rb-key .k-q{font-family:var(--mono); font-size:11.5px; color:var(--gold); font-weight:600}
   .rb-key .k-rev{width:12px; height:12px; background:var(--rate-key,#6fc592); -webkit-mask:var(--thumb-mask); mask:var(--thumb-mask)}
@@ -594,7 +601,6 @@
   @keyframes boot-sheen{from{transform:translateX(-100%)} to{transform:translateX(250%)}}
   @media (prefers-reduced-motion:reduce){ .boot-logo, .boot-bar::after{animation:none} }
   .tablecard{margin-top:6px}
-  .resultbar + .tablecard{margin-top:6px}
   /* ── Table sizing: CSS Grid, one template for header and rows ─────────────────────────
      `<col>` min/max-width is ignored by browsers (col only honors width/border/bg/visibility),
      so real column widths come from Grid, applied at the ROW level (each <tr> is a grid), NOT the
@@ -1253,6 +1259,7 @@
   .topbar.compact .filter-summary{display:block; padding:11px var(--pad-x); border-top:1px solid var(--line);
         font-family:var(--mono); font-size:13px; color:var(--muted); line-height:2}
   .filter-summary .sumlbl{color:var(--muted-2)}
+  .filter-summary .sumn{white-space:nowrap}
   .filter-summary .sumf{appearance:none; background:none; border:0; color:var(--gold); font-family:var(--sans); font-size:14px;
         padding:2px 0; margin:0 4px; cursor:pointer; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px}
   .filter-summary .sumf:hover{color:var(--title)}
@@ -1329,6 +1336,10 @@
         font-family:var(--mono); font-size:15px; line-height:1; padding:9px 0; border-radius:4px; cursor:pointer}
   .pop-dirb:hover{color:var(--title)}
   .pop-dirb.on{background:var(--gold-soft); color:var(--gold)}
+  /* Under 1280px the Sort button opens it: two columns, every choice a full finger tall. */
+  body.narrow .sortpop{width:min(380px, calc(100vw - 16px)); max-width:none; max-height:calc(100vh - 16px); overflow:auto}
+  body.narrow .sortpop .pop-opts{display:grid; grid-template-columns:1fr 1fr}
+  body.narrow .sortpop :is(.pop-opt, .pop-dirb){min-height:42px; font-size:15px}
   .pop-dirb:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
   .pop-checks{display:flex; flex-direction:column; gap:2px; max-height:280px; overflow:auto}
   label.pop-check{display:flex; align-items:center; gap:9px; padding:5px 3px; cursor:pointer;
@@ -1741,8 +1752,8 @@
   body.layout-card thead{display:none}
   body.layout-card table,body.layout-card tbody{display:block; width:100%}
   body.layout-card thead tr{display:none}
-  /* Mobile no longer shows a dedicated top-bar Sort control — sorting lives on the collapsed
-     summary line's "sorted by …" chip (which opens the sort popover). Desktop table sorts via its
+  /* Below the table's width sorting is the Sort button beside Show filters (#sortBtn, which opens the
+     sort popover). Desktop table sorts via its
      headers; desktop grid uses its own #gridSort bar. So #mobileSort stays hidden everywhere. */
 
   /* row → card: single-column stack, no zebra/hover fills */
@@ -1865,7 +1876,24 @@
   body.narrow .bar-main{gap:9px 12px; padding:10px 12px}
   body.narrow .barwrap{overflow:visible}
   body.narrow .bar-main{border-radius:0}
-  body.narrow .collapse-handle{border-radius:0}
+  /* The menus and links sit on the right, as on a desktop. On a phone they are a line of their own
+     under the search box, with Display at its left end; the outer two line up with the logo and the box. */
+  body.narrow .util-btn{min-height:40px}
+  @media (max-width:720px){
+    .collapse-handle, .sort-handle{max-width:none; padding:0 8px}
+    .sort-handle{flex-grow:1.3}                               /* "Sort: Review count ↓", the longest, whole on a 360px phone */
+    body.narrow .bar-main{padding-bottom:4px; row-gap:4px}
+    body.narrow .bar-tools{flex:1 0 100%; flex-wrap:nowrap; justify-content:flex-end}
+    #dispMenu{margin:0 auto 0 -9px}
+    body.narrow .help-btn{margin-right:-9px}
+    /* without "Showing" and the dot, the three filters the page opens with and the count fit on one line */
+    body.narrow .filter-summary .sumshow{display:none}
+    body.narrow .filter-summary .sumf{margin:0 6px 0 0}
+  }
+  @media (max-width:359px){
+    .collapse-handle, .sort-handle{font-size:13.5px; padding:0 4px}
+    body.narrow .bar-tools{gap:0}
+  }
   /* While browsing, only the filter-summary + the Show-filters bar stay on screen: the first row
      (logo, search, tools) scrolls off with the page, because the bar sticks at minus that row's
      height (--bar-off, see syncNavH). Nothing changes size when it sticks, and that is the point:
@@ -1875,12 +1903,11 @@
   body.narrow .topbar.compact, body.narrow.nav-docked .topbar{position:sticky; top:calc(-1 * var(--bar-off, 0px))}
   /* Stuck (body.nav-scrolled), it meets the list in a straight line instead of rounded corners. */
   body.narrow.nav-scrolled .topbar.compact .barwrap, body.narrow.nav-docked .barwrap{border-radius:0}
-  body.narrow.nav-scrolled .topbar.compact .collapse-handle, body.narrow.nav-docked .collapse-handle{border-radius:0}
   /* Show filters tapped while the bar is stuck (body.nav-docked, setFiltersCompact): the panel opens
      inside it, fills the screen and scrolls there, and the list behind it stays put. In the page's
      own flow it opened above the screen: the header vanished and no filters appeared (Ineska 49).
-     Opened at the top of the page it still runs down the page. 34px = the Hide filters bar. */
-  body.narrow.nav-docked .bar-filters{max-height:calc(100vh - 34px); max-height:calc(100dvh - 34px); overflow:hidden auto}
+     Opened at the top of the page it still runs down the page. 62px = the Hide filters bar. */
+  body.narrow.nav-docked .bar-filters{max-height:calc(100vh - 62px); max-height:calc(100dvh - 62px); overflow:hidden auto}
   body.narrow.nav-docked.nav-scrolled .bar-filters{overscroll-behavior:contain}
   body.narrow.nav-docked .totop{display:none}       /* it would sit on the Hide filters bar */
   body.narrow .topbar.compact .meta{display:none}   /* count/updated dupes the summary line — drop it to slim the sticky browsing nav */
@@ -1888,7 +1915,7 @@
      bar is sticky while browsing. Desktop keeps the full brand in both states. */
   body.narrow .topbar.compact .tagline{display:none}
   body.narrow .topbar.compact .logo{font-size:23px}
-  body.narrow .topbar:not(.compact) .collapse-handle{position:sticky; bottom:0; z-index:41; box-shadow:0 -7px 18px var(--shade)}
+  body.narrow .topbar:not(.compact) .toolrow{position:sticky; bottom:0; z-index:41; box-shadow:0 -7px 18px var(--shade)}
 
   /* ── Phones (~≤560px): tighter spacing and type (only reached when layout-card is active) ── */
   @media (max-width:560px){
@@ -1912,7 +1939,7 @@
      and the panel works as it always has. applyFilterMode(). */
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   .frow{display:none}
-  body.fdesk .topbar .filter-summary, body.fdesk .collapse-handle, body.fdesk .resultbar{display:none}
+  body.fdesk .topbar .filter-summary, body.fdesk .toolrow, body.fdesk #dispMenu{display:none}
   body.fdesk .barwrap{position:relative}
   body.fdesk .barwrap:has(.fm-open){overflow:visible}
   body.fdesk .frow{display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding:0 var(--pad-x) 9px;
@@ -2228,11 +2255,66 @@ try{
            cycle. No user goal needed it that infinite scroll didn't serve, and the genuine
            "give me everything at once" path is the CSV export two buttons along. Page size is
            now fixed at PAGE_SIZE below. -->
-      <!-- The view switcher used to sit here, first in the tools cluster. It moved down to
-           #resultBar, immediately above the results it governs — read cold at the top of the
-           page, "Table / Card / Grid" are three unexplained words answering a question the
-           user hasn't asked yet. CSV and the rest stay: they're actions, not layouts. -->
       <div class="bar-tools">
+        <!-- Display (windows under 1280px): how the list looks, not which games are in it. A wider
+             window moves its three parts into the filter row (applyFilterMode). -->
+        <details class="help-menu" id="dispMenu">
+          <summary class="util-btn">Display</summary>
+          <div class="stats-pop disp-pop" id="dispPop">
+          <span class="rb-grp" id="viewGrp"><span class="rb-lbl">View</span>
+          <div class="seg viewseg" id="viewSwitch" role="group" aria-label="View mode">
+            <button data-view="table" aria-pressed="true"  title="Table — every column, one row per game. Needs a window at least 1280px wide; below 1366px the Tags column folds to a strip so the rest still fits.">Table</button>
+            <button data-view="card"  aria-pressed="false" title="Cards — the same data as the table, stacked one game per card. Used when the window is under 1280px. On a phone, tapping a card's thumbnail opens the game's preview clip in the player at the top of the screen.">Card</button>
+            <button data-view="grid"  aria-pressed="false" title="Grid — Steam box art with the QTPD score and both review scores (30-day and all-time) on each card, plus whatever you are sorting by. Hover the art to play the game's preview clip, or tap it on a phone; on a phone you can then swipe up (or press ⤢) to watch it in a bigger player that stays put while you keep scrolling. Click a card for price, length and playtime.">Grid</button>
+          </div>
+          </span>
+          <!-- Hover preview switch. Lives here with the other DISPLAY preferences (not in the
+               filter panel, which is about which games you see). It exists because the preview
+               downloads a ~480p video per hover: cheap on a desktop connection, rude on a
+               metered one, so it has to be switchable and the choice has to stick. Default on;
+               forced off, ignoring the saved value, when the OS asks for reduced motion.
+               It governs the phone's preview player too (see .stage): the player is nothing but
+               preview, so switching this off closes it and un-paints the badges that open it.
+               That matters more now than it did — the player does not download more per game, but
+               it makes people watch many more games, which is the whole point of it and also the
+               entire cost of it. -->
+          <span class="rb-grp" id="dispGrp" data-m="display"><span class="rb-pair"><span class="rb-lbl">Preview</span>
+          <div class="seg viewseg" role="group" aria-label="Hover video preview">
+            <button id="trailerToggle" aria-pressed="true"
+                    title="Play the game's Steam preview clip instead of a still — hover a table thumbnail, or in Grid view hover a card's box art (tap it on a phone; tap again to stop). On a phone, swiping up on a playing card — or tapping a thumbnail in Card view — moves it into a bigger player docked under this bar, and every card below then loads into that player on a tap. This is the same short silent loop Steam plays on its own store capsules — a few hundred KB, loaded only for the game you actually pick. Turn off to keep the stills only, and to switch the player off with them.">Video</button>
+          </div>
+          </span>
+          <!-- Rating colour scheme. A DISPLAY preference, so it sits here with View and Preview
+               rather than in the filter panel (which is about which games you see, not how they
+               are drawn). The two schemes answer different questions: Spectrum ranks (how much
+               better is this than that), Rarity sorts (which tier is this in). -->
+          <span class="rb-pair"><span class="rb-lbl">Colour</span>
+          <div class="seg viewseg" id="schemeSwitch" role="group" aria-label="Rating colour scheme">
+            <button data-scheme="spectrum" aria-pressed="true"></button>
+            <button data-scheme="rarity" aria-pressed="false"></button>
+          </div>
+          </span>
+          <!-- Skin: the page's colours (skins.css). Remembered in this browser, for this page and the four
+               others, and not part of a shared link. -->
+          <span class="rb-pair" id="skinPair"><span class="rb-lbl">Skin</span>
+          <div class="seg viewseg skinseg" id="skinSwitch" role="group" aria-label="Skin">
+            <button data-setskin="graphite" aria-pressed="false" aria-label="Graphite" title="Graphite — neutral charcoal with gold. The default."><i style="--a:#161718;--b:#e9b44c" aria-hidden="true"></i><span>Graphite</span></button>
+            <button data-setskin="slate" aria-pressed="false" aria-label="Slate" title="Slate — blue-grey with light blue, and green discounts."><i style="--a:#1f2935;--b:#66c0f4" aria-hidden="true"></i><span>Slate</span></button>
+            <button data-setskin="navy" aria-pressed="false" aria-label="Navy" title="Navy — the site's first colours, dark blue with gold."><i style="--a:#0e1320;--b:#ffc24d" aria-hidden="true"></i><span>Navy</span></button>
+            <button data-setskin="light" aria-pressed="false" aria-label="Light" title="Light — black on white, for a bright room."><i style="--a:#ffffff;--b:#8a5f00" aria-hidden="true"></i><span>Light</span></button>
+          </div>
+          </span>
+          </span>
+          <!-- The legend explains two load-bearing colours (gold = value, red->green = review score), so it carried the
+               page's colour key behind aria-hidden="true" — invisible to assistive tech precisely where colour is the only signal. The strip is now
+               exposed; only the swatches themselves are hidden, since they are decorative and would
+               otherwise read as empty elements between the words. -->
+          <div class="rb-legend" id="rbLegend">
+            <span class="rb-key" title="QTPD — Quality Time Per Dollar, the headline metric. Higher means more game-hours of value per dollar."><b class="k-q">QTPD</b> value score</span>
+            <span class="rb-key" title="Steam review score — the share of all reviews that are positive. Colour runs red (low) to green (high)."><i class="k-rev" aria-hidden="true"></i> review score</span>
+          </div>
+          </div>
+        </details>
         <!-- Stats menu (2026-11-16): the three data pages in one place. The game count and the
              data age in the strip beside it still open stats.html and monitor.html; players.html
              had no way in at all. -->
@@ -2338,8 +2420,8 @@ try{
           menu.addEventListener("click", e => {
             if(e.target.closest('a[href="#wishBox"]')){ e.preventDefault(); openWish(); }
           });
-          // The Stats menu closes the same two ways. Each opens under its own button (see .help-pop).
-          for(const m of [menu, document.getElementById("statsMenu")]){
+          // The Stats and Display menus close the same two ways. Each opens under its own button (see .help-pop).
+          for(const m of [menu, document.getElementById("statsMenu"), document.getElementById("dispMenu")]){
             const btn = m.querySelector("summary");
             btn.addEventListener("click", () => m.style.setProperty("--at", btn.offsetLeft + "px"));
             document.addEventListener("click", e => { if(m.open && !m.contains(e.target)) m.open = false; });
@@ -2776,16 +2858,15 @@ try{
       </div>
     </div>
 
-    <button class="collapse-handle" id="collapseBtn"><span id="collapseLabel">⌄ Show filters</span></button>
+    <div class="toolrow">
+      <button class="collapse-handle" id="collapseBtn" type="button"><span id="collapseLabel">⌄ Show filters</span></button>
+      <button class="sort-handle" id="sortBtn" type="button" aria-haspopup="true"><span>Sort:</span> <b></b></button>
+    </div>
   </div>
  </div>
 </div>
 
 <div class="wrap body">
-  <!-- Results bar: the view switcher, sitting on top of the thing it switches, plus a legend
-       for the grid's two unlabelled signals (the % and the gold edge). Both were reported as
-       "no idea what this is" — the switcher because it had no context, the card marks because
-       their only explanation lived in a hover tooltip. -->
   <!-- Preset shelves. Rendered from presets.json; hidden entirely when that file is absent,
        so the page degrades to exactly what it was before. -->
   <div class="presetbar" id="presetBar" hidden></div>
@@ -2793,60 +2874,6 @@ try{
        seo_snapshot.py (empty in the repo) INSIDE a <noscript>, so a visitor with JavaScript
        never sees it — the boot loader below covers the wait instead. -->
   <!--SEO_SNAPSHOT_START--><!--SEO_SNAPSHOT_END-->
-  <div class="resultbar" id="resultBar">
-    <span class="rb-grp" id="viewGrp"><span class="rb-lbl">View</span>
-    <div class="seg viewseg" id="viewSwitch" role="group" aria-label="View mode">
-      <button data-view="table" aria-pressed="true"  title="Table — every column, one row per game. Needs a window at least 1280px wide; below 1366px the Tags column folds to a strip so the rest still fits.">Table</button>
-      <button data-view="card"  aria-pressed="false" title="Cards — the same data as the table, stacked one game per card. Used when the window is under 1280px. On a phone, tapping a card's thumbnail opens the game's preview clip in the player at the top of the screen.">Card</button>
-      <button data-view="grid"  aria-pressed="false" title="Grid — Steam box art with the QTPD score and both review scores (30-day and all-time) on each card, plus whatever you are sorting by. Hover the art to play the game's preview clip, or tap it on a phone; on a phone you can then swipe up (or press ⤢) to watch it in a bigger player that stays put while you keep scrolling. Click a card for price, length and playtime.">Grid</button>
-    </div>
-    </span>
-    <!-- Hover preview switch. Lives here with the other DISPLAY preferences (not in the
-         filter panel, which is about which games you see). It exists because the preview
-         downloads a ~480p video per hover: cheap on a desktop connection, rude on a
-         metered one, so it has to be switchable and the choice has to stick. Default on;
-         forced off, ignoring the saved value, when the OS asks for reduced motion.
-         It governs the phone's preview player too (see .stage): the player is nothing but
-         preview, so switching this off closes it and un-paints the badges that open it.
-         That matters more now than it did — the player does not download more per game, but
-         it makes people watch many more games, which is the whole point of it and also the
-         entire cost of it. -->
-    <span class="rb-grp" id="dispGrp" data-m="display"><span class="rb-pair"><span class="rb-lbl">Preview</span>
-    <div class="seg viewseg" role="group" aria-label="Hover video preview">
-      <button id="trailerToggle" aria-pressed="true"
-              title="Play the game's Steam preview clip instead of a still — hover a table thumbnail, or in Grid view hover a card's box art (tap it on a phone; tap again to stop). On a phone, swiping up on a playing card — or tapping a thumbnail in Card view — moves it into a bigger player docked under this bar, and every card below then loads into that player on a tap. This is the same short silent loop Steam plays on its own store capsules — a few hundred KB, loaded only for the game you actually pick. Turn off to keep the stills only, and to switch the player off with them.">Video</button>
-    </div>
-    </span>
-    <!-- Rating colour scheme. A DISPLAY preference, so it sits here with View and Preview
-         rather than in the filter panel (which is about which games you see, not how they
-         are drawn). The two schemes answer different questions: Spectrum ranks (how much
-         better is this than that), Rarity sorts (which tier is this in). -->
-    <span class="rb-pair"><span class="rb-lbl">Colour</span>
-    <div class="seg viewseg" id="schemeSwitch" role="group" aria-label="Rating colour scheme">
-      <button data-scheme="spectrum" aria-pressed="true"></button>
-      <button data-scheme="rarity" aria-pressed="false"></button>
-    </div>
-    </span>
-    <!-- Skin: the page's colours (skins.css). Remembered in this browser, for this page and the four
-         others, and not part of a shared link. -->
-    <span class="rb-pair" id="skinPair"><span class="rb-lbl">Skin</span>
-    <div class="seg viewseg skinseg" id="skinSwitch" role="group" aria-label="Skin">
-      <button data-setskin="graphite" aria-pressed="false" aria-label="Graphite" title="Graphite — neutral charcoal with gold. The default."><i style="--a:#161718;--b:#e9b44c" aria-hidden="true"></i><span>Graphite</span></button>
-      <button data-setskin="slate" aria-pressed="false" aria-label="Slate" title="Slate — blue-grey with light blue, and green discounts."><i style="--a:#1f2935;--b:#66c0f4" aria-hidden="true"></i><span>Slate</span></button>
-      <button data-setskin="navy" aria-pressed="false" aria-label="Navy" title="Navy — the site's first colours, dark blue with gold."><i style="--a:#0e1320;--b:#ffc24d" aria-hidden="true"></i><span>Navy</span></button>
-      <button data-setskin="light" aria-pressed="false" aria-label="Light" title="Light — black on white, for a bright room."><i style="--a:#ffffff;--b:#8a5f00" aria-hidden="true"></i><span>Light</span></button>
-    </div>
-    </span>
-    </span>
-    <!-- The legend explains two load-bearing colours (gold = value, red->green = review score), so it carried the
-         page's colour key behind aria-hidden="true" — invisible to assistive tech precisely where colour is the only signal. The strip is now
-         exposed; only the swatches themselves are hidden, since they are decorative and would
-         otherwise read as empty elements between the words. -->
-    <div class="rb-legend" id="rbLegend">
-      <span class="rb-key" title="QTPD — Quality Time Per Dollar, the headline metric. Higher means more game-hours of value per dollar."><b class="k-q">QTPD</b> value score</span>
-      <span class="rb-key" title="Steam review score — the share of all reviews that are positive. Colour runs red (low) to green (high)."><i class="k-rev" aria-hidden="true"></i> review score</span>
-    </div>
-  </div>
   <div class="tablecard">
     <!-- Boot loader. The list needs ~14 data files (tens of MB) before anything can render, and
          the results area used to sit empty under the table header meanwhile. Progress is real:
@@ -6980,7 +7007,7 @@ function renderSummary(){
   const tagsPart = tagsFrag ? `${simLbl}<span class="sumlbl">tags</span> ${tagsFrag}${modeChip}` : "";
 
   const sortName = SORT_LABELS[state.sortKey] || state.sortKey;
-  const sortChip = `<button class="sumf plain" data-sumf="sort">${esc(sortName)} ${state.sortDir < 0 ? "↓" : "↑"}</button>`;
+  const sortText = `${sortName} ${state.sortDir < 0 ? "↓" : "↑"}`;
   const count = state._totalFiltered != null ? fmtN(state._totalFiltered) : "";
   const lead = [parts.join(" "), tagsPart].filter(Boolean).join(" ");
   const nTags = state.tagsInc.size + state.tagsExc.size;
@@ -6990,8 +7017,9 @@ function renderSummary(){
   // filters the page opens with.
   _on = on; _reset = hiding || nTags ? "clear" : changed ? "home" : "";
   const resetBtn = _reset ? `<button class="sumreset${_reset === "home" ? " home" : ""}" data-reset="1" title="${esc(RESET_TEXT[_reset][1])}">${RESET_TEXT[_reset][0]}</button>` : "";
-  host.innerHTML = resetBtn + `<span class="sumlbl">Showing</span> ${lead} <span class="sumlbl">· ${count} games</span> <span class="sumlbl">· sorted by</span> ${sortChip}`;
-  renderFilterRow(simLbl + tagsFrag + modeChip, `${sortName} ${state.sortDir < 0 ? "↓" : "↑"}`, count);
+  host.innerHTML = resetBtn + `<span class="sumlbl sumshow">Showing</span> ${lead} <span class="sumlbl sumn">${lead ? `<span class="sumshow">· </span>` : ""}${count} games</span>`;
+  $("#sortBtn b").textContent = sortText;
+  renderFilterRow(simLbl + tagsFrag + modeChip, sortText, count);
   applyLingerOpacities();
   // #6 — Random only makes sense once the user has narrowed to a list; hide it otherwise.
   const rb = $("#randomBtn"); if(rb) rb.style.display = active ? "" : "none";
@@ -7016,11 +7044,11 @@ function applyFilterMode(){
   closeFMenu();
   _fdesk = desk;
   document.body.classList.toggle("fdesk", desk);
-  const bar = $("#resultBar");
   if(desk){                                                // View joins the row, Preview and Colour a menu, the key the sort line
     setFiltersCompact(true);                               // a panel left open by a window that has since grown
     $("#rowEnd").prepend($("#rowSort"), $("#viewGrp")); $("#barFilters").append($("#dispGrp")); $("#gridSort").append($("#rbLegend"));
-  } else bar.append($("#viewGrp"), $("#dispGrp"), $("#rbLegend"));
+    $("#dispMenu").open = false;
+  } else $("#dispPop").append($("#viewGrp"), $("#dispGrp"), $("#rbLegend"));
 }
 function openFMenu(m){
   if(!_fdesk) return;
@@ -7195,7 +7223,7 @@ function showPopover(anchor){
   });
 }
 function closePopover(){
-  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop"); p.removeAttribute("aria-label");
+  $("#popHost").classList.remove("on"); const p = $("#popover"); p.onclick = null; p.innerHTML = ""; p.classList.remove("relpop", "ppop", "sortpop"); p.removeAttribute("aria-label");
   const rb = document.getElementById("relYearsBtn"); if(rb) rb.setAttribute("aria-expanded", "false");
 }
 
@@ -7343,6 +7371,7 @@ function buildSortPopover(anchor){
     pop.innerHTML = html;
   };
   renderContent();
+  pop.classList.add("sortpop");
   pop.onclick = e => {
     const k = e.target.closest("[data-sortk]");
     if(k){ if(state.sortKey !== k.dataset.sortk){ setSort(k.dataset.sortk); renderContent(); } return; }
@@ -7492,7 +7521,7 @@ function renderPresets(){
   if(!PRESETS){ host.hidden = true; host.innerHTML = ""; return; }
   host.hidden = false;
   const was = host.querySelector('[aria-pressed="true"]')?.dataset.preset || "", left = host.scrollLeft;
-  host.innerHTML = `<span class="presetbar-lbl">Start with</span>` + PRESETS.map(p =>
+  host.innerHTML = `<span class="presetbar-lbl">Quick filters</span>` + PRESETS.map(p =>
     `<button type="button" class="preset${p.tone === "niche" ? " niche" : ""}" data-preset="${esc(p.id)}"`
     + ` aria-pressed="${p.id === active}"`
     + ` title="${esc(p.label)} — ${esc(p.blurb)} Sets real filters; the bar above shows exactly which ones, and you can edit or clear any of them.">`
@@ -8440,6 +8469,7 @@ function init(data){
   });
   $("#wishClear").addEventListener("click", clearWishlist);
 
+  $("#sortBtn").addEventListener("click", e => buildSortPopover(e.currentTarget));
   $("#collapseBtn").addEventListener("click", () => {
     setFiltersCompact(!$("#topbar").classList.contains("compact"));
   });

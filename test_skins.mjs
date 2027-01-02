@@ -52,7 +52,7 @@ const main = async (c, query = "") => {
 const ground = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const lit = p => p.evaluate(() => [...document.querySelectorAll('#skinSwitch [aria-pressed="true"]')].map(b => b.dataset.setskin).join());
 const pick = async (p, name) => {
-  if (!await p.isVisible("#skinSwitch")) await p.click('.fbg[data-fm="display"] > .fb');
+  if (!await p.isVisible("#skinSwitch")) await p.click('.fbg[data-fm="display"] > .fb:visible, #dispMenu > summary:visible');
   await p.click(`#skinSwitch [data-setskin="${name}"]`); await p.waitForTimeout(60);
 };
 const SKINS = ["graphite", "slate", "navy", "light"];
@@ -109,7 +109,7 @@ for (const k of SKINS) for (const scheme of ["spectrum", "rarity"]) {
 console.log("\n== on a phone ==");
 const ph = await context({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true }), q = await main(ph);
 await pick(q, "light");
-check(await ground(q) === seen.light, "the switch is on the page and works");
+check(await ground(q) === seen.light, "the switch is in the Display menu and works");
 check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing runs off the side");
 
 none(errs, "no script errors");

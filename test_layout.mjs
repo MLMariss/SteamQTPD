@@ -226,11 +226,11 @@ none(moved, "scrolled anywhere near the top, nothing moves or flickers by itself
 await p.evaluate(() => scrollTo(0, 900));
 await p.waitForTimeout(100);
 const stuck = await p.evaluate(() => {
-  const s = document.querySelector(".filter-summary").getBoundingClientRect(), h = document.querySelector(".collapse-handle");
+  const s = document.querySelector(".filter-summary").getBoundingClientRect(), h = document.querySelector(".toolrow");
   return { top: s.top, line: getComputedStyle(h).borderBottomLeftRadius + getComputedStyle(document.querySelector(".barwrap")).borderBottomRightRadius,
            search: document.getElementById("q").getBoundingClientRect().bottom };
 });
-check(stuck.top <= 0 && stuck.top > -3 && stuck.search < 0, "further down, only the filter line stays, at the very top of the screen");
+check(stuck.top <= 0 && stuck.top > -3 && stuck.search < 0, "further down, only the filter line and the two buttons under it stay, at the very top of the screen");
 check(stuck.line === "0px0px", "...with square corners, flush with the list");
 check(await p.evaluate(() => !!document.querySelector(".gexp svg")), "the watch-bigger button has a drawn icon (47)");
 const corner = await p.evaluate(() => {
@@ -240,6 +240,42 @@ const corner = await p.evaluate(() => {
   return { still, playing };
 });
 check(corner.still === "true,false" && corner.playing === "false,true", "...and the new-low label makes way for it while a preview plays (51)");
+
+console.log("\n== phone: Display on the left, the links on the right, Filters and Sort side by side (2 Jan 2027) ==");
+await p.evaluate(() => scrollTo(0, 0));
+for (const w of [320, 360, 390, 412, 720, 721, 1000, 1279]) {
+  await p.setViewportSize({ width: w, height: 839 });
+  const r = await p.evaluate(() => {
+    const box = s => document.querySelector(s).getBoundingClientRect(), mid = s => box(s).top + box(s).height / 2;
+    const show = box("#collapseBtn"), sort = box("#sortBtn"), cut = [];
+    for (const k in SORT_LABELS) { state.sortKey = k; renderSummary(); const b = document.getElementById("sortBtn"); if (b.scrollWidth > b.clientWidth) cut.push(SORT_LABELS[k]); }
+    state.sortKey = "qtpd"; renderSummary();
+    document.getElementById("randomBtn").style.display = "";             // the fullest line: Lucky too
+    const tools = [...document.querySelectorAll(".bar-tools .util-btn")].map(e => e.getBoundingClientRect());
+    return { level: show.top === sort.top && show.height >= 42 && sort.height >= 42, cut, line: new Set(tools.map(t => t.top)).size === 1, small: tools.some(t => t.height < 40),
+      display: Math.round(box("#dispMenu").left + 9 - box("#logoToggle").left), right: Math.round(box("#searchBox").right - box("#helpBtn").right + 9), apart: box("#statsMenu").left - box("#dispMenu").right,
+      own: mid(".bar-tools") > box("#searchBox").bottom, over: document.documentElement.scrollWidth - innerWidth };
+  });
+  check(r.level && !r.cut.length && r.line && !r.small && r.over <= 0, `${w}px: both buttons level and a finger tall, every sort's name whole, the links on one line${r.cut.length ? " — cut: " + r.cut : ""}`);
+  if (w <= 720) check(r.own && !r.display && !r.right && r.apart >= 0, `${w}px: Display starts under the logo, ? ends under the search box`);
+}
+await p.setViewportSize(phone.viewport);
+await p.evaluate(() => { update(); document.querySelector("#dispMenu > summary").click(); });
+const disp = await p.evaluate(() => { const b = document.getElementById("dispPop").getBoundingClientRect(), s = document.querySelector("#dispMenu > summary").getBoundingClientRect();
+  return { on: [...document.querySelectorAll("#dispPop button, #rbLegend")].every(e => { const r = e.getBoundingClientRect(); return r.width && r.left >= b.left && r.right <= b.right; }), under: b.top - s.bottom, off: b.left < 0 || b.right > innerWidth }; });
+check(disp.on && disp.under >= 0 && disp.under < 12 && !disp.off, "Display opens under its button, with View, Preview, Colour, Skin and the key");
+await p.evaluate(() => document.querySelector('#dispPop [data-view="card"]').click());
+check(await p.evaluate(() => state.view === "card" && document.getElementById("dispMenu").open), "...stays open while they are changed");
+await p.evaluate(() => { setView("grid"); document.querySelector(".filter-summary").click(); });
+check(await p.evaluate(() => !document.getElementById("dispMenu").open), "...and closes on a tap outside");
+await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(80);
+await p.click("#sortBtn"); await p.waitForTimeout(80);
+const pop = await p.evaluate(() => { const b = document.getElementById("popover").getBoundingClientRect(), o = [...document.querySelectorAll("#popover button")];
+  return { all: o.length === Object.keys(SORT_LABELS).length + 2, tall: o.every(e => e.offsetHeight >= 42), on: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight }; });
+check(pop.all && pop.tall && pop.on, "further down the page, Sort is still there and lists every sort, each a finger tall");
+await p.click('#popover [data-sortk="price_final"]'); await p.click('#popover [data-sortdir="1"]');
+check(await p.evaluate(() => state.sortKey === "price_final" && state.sortDir === 1 && document.getElementById("sortBtn").textContent === "Sort: Price ↑"), "...and the button names the sort that was picked");
+await p.evaluate(() => { closePopover(); resetAll(); });
 
 console.log("\n== phone: Show filters opens where you are (49) ==");
 for (const y of [0, 60, 117, 130, 900, 3000]) {
