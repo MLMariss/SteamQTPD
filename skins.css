@@ -1,0 +1,30 @@
+/* The skins under Display besides Graphite, which is each page's own :root. One file for all five pages.
+   A page sets <html data-skin="…"> from localStorage["qtpd.skin"] before it draws (the script above its
+   <style>), and index.html's #skinSwitch writes it. A new skin is a block here and a button there.
+   --axis and below are for the charts of stats.html and monitor.html. */
+:root[data-skin="slate"]{
+  --bg:#171d25; --panel:#1f2935; --panel-2:#2a3746; --panel-3:#3c4d60; --line:#2b3745;
+  --text:#dfe6ec; --title:#ffffff; --muted:#aebdca; --muted-2:#94a5b4;
+  --gold:#66c0f4; --gold-deep:#3b7da3; --gold-soft:#1d3a4d; --blue:#a9c3da; --coral:#e9907c; --red:#e9907c; --deal:#a8d13a;
+  --teal:#8fc7a0; --green:#8fc7a0; --art:#10151b; --ring:#66c0f433;
+  --ok-bg:#213c38; --ok-ink:#a9dfc3; --no-bg:#43302f; --no-ink:#f2b5a8;
+  --axis:#56677a; --cmp:#b4c0cb; --dim:#3d4c5d; --mid:#5f7082;
+}
+:root[data-skin="navy"]{
+  --bg:#0e1320; --panel:#192133; --panel-2:#232e45; --panel-3:#35436a; --line:#26304a;
+  --text:#f1f4fb; --title:#ffffff; --muted:#b9c4dd; --muted-2:#94a0c0;
+  --gold:#ffc24d; --gold-deep:#b98a28; --gold-soft:#3a2f17; --blue:#7fa6ff; --coral:#ff8585; --red:#ff8585; --deal:#ff8585;
+  --teal:#5dd6a8; --green:#5dd6a8; --art:#0b0f18; --ring:#6f9bff33;
+  --ok-bg:#1c3528; --ok-ink:#9cf0c2; --no-bg:#3a2026; --no-ink:#ffb4b4;
+  --axis:#46557a; --cmp:#b3bacb; --dim:#34405e; --mid:#5a6480;
+}
+/* Light: the same roles the other way up. Its score colours are darkened in ratingRamp(). */
+:root[data-skin="light"]{
+  color-scheme:light;
+  --bg:#ffffff; --panel:#f5f5f3; --panel-2:#eaeae7; --panel-3:#d2d2cd; --line:#dfdfdb;
+  --text:#262625; --title:#000000; --muted:#51514c; --muted-2:#686862;
+  --gold:#8a5f00; --gold-deep:#c79a3b; --gold-soft:#f8ebcc; --blue:#2a61a1; --coral:#b53f2a; --red:#b53f2a; --deal:#b53f2a;
+  --teal:#1f7354; --green:#1f7354; --art:#dcdcd8; --ring:#2a61a133; --shade:#0003;
+  --ok-bg:#d9eee2; --ok-ink:#195a40; --no-bg:#f9dfd9; --no-ink:#96321f;
+  --axis:#9b9b95; --cmp:#8d8d87; --dim:#c9c9c4; --pos1:#7db0ec; --neg1:#e98f8f; --up:#1f7354; --down:#b53f2a;
+}

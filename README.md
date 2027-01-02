@@ -268,6 +268,11 @@ preference, not a filter — it's remembered per device and rides along in a sha
   score as a *category* instead of a position. Scores inside a tier look identical on purpose,
   and the tier's name is in the tooltip so the scheme doesn't depend on telling five hues apart.
 
+## Skins
+
+*Display → Skin* recolours the whole site: **Graphite** (default), **Slate**, **Navy** or **Light**. The
+browser remembers it; it is not part of a shared link. The colours are in `skins.css`.
+
 ## Setup (~5 min)
 1. Push these files to a **public** repo (keep the structure, incl. `.github/workflows/`).
 2. **Settings → Actions → General →** Workflow permissions: **Read and write**.

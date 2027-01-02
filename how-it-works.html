@@ -62,11 +62,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>try{var s=localStorage.getItem("qtpd.skin"); if(s) document.documentElement.dataset.skin=s}catch(e){}</script>
+<link rel="stylesheet" href="skins.css" />
 <style>
   /* Same tokens as index.html, so the two pages read as one site. */
   :root{
     --bg:#161718; --panel:#1f2022; --line:#2f3133;
-    --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97; --gold:#e9b44c;
+    --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97; --gold:#e9b44c; --gold-soft:#33291a;
     --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:var(--sans);
   }
   *{box-sizing:border-box}
@@ -88,7 +90,7 @@
            border:1px solid var(--line); border-radius:4px; padding:14px 16px; margin:12px 0}
   .cta{display:inline-block; margin-top:8px; padding:10px 16px; border:1px solid var(--gold);
        border-radius:4px; font-weight:600; text-decoration:none}
-  .cta:hover{background:#3a2f17}
+  .cta:hover{background:var(--gold-soft)}
   footer{margin-top:44px; padding-top:16px; border-top:1px solid var(--line);
          font-family:var(--mono); font-size:12px; color:var(--muted-2)}
   footer a{color:var(--muted)}

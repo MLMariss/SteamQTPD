@@ -22,9 +22,11 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>try{var s=localStorage.getItem("qtpd.skin"); if(s) document.documentElement.dataset.skin=s}catch(e){}</script>
+<link rel="stylesheet" href="skins.css" />
 <style>
   :root{
-    --bg:#161718; --panel:#1f2022; --panel-2:#2a2c2e; --line:#2f3133; --axis:#55585b;
+    --bg:#161718; --panel:#1f2022; --panel-2:#2a2c2e; --line:#2f3133; --axis:#55585b; --shade:#000a;
     --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97; --gold:#e9b44c;
     --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:var(--sans);
     /* Chart colours, validated on the old navy --panel (#192133; on #1f2022 each has slightly more contrast) with the dataviz six-check script.
@@ -51,7 +53,7 @@
      this page is a part of QTPD, and the wordmark takes you back to it. */
   .brand{display:inline-flex; align-items:baseline; gap:13px; margin-bottom:14px; text-decoration:none}
   .logo{font-weight:700; font-size:28px; letter-spacing:-.04em; line-height:1;
-        background:linear-gradient(180deg,#fff,#d6deef); -webkit-background-clip:text; background-clip:text; color:transparent}
+        color:var(--title)}
   .logo b{color:var(--gold); -webkit-text-fill-color:var(--gold)}
   .brand:hover .logo b{filter:brightness(1.15)}
   .brand:focus-visible{outline:2px solid var(--gold); outline-offset:3px; border-radius:4px}
@@ -78,7 +80,7 @@
               padding:7px 12px; cursor:pointer}
   .seg button:last-child{border-right:0}
   .seg button[aria-pressed="true"]{background:var(--panel-2); color:var(--title); font-weight:600}
-  .seg button:hover, .step:hover{background:rgba(255,255,255,.04)}
+  .seg button:hover, .step:hover{background:var(--panel-2)}
   .step{border:1px solid var(--line); border-radius:4px; padding:6px 11px; font-size:15px; line-height:1}
   .step:disabled{opacity:.35; cursor:default}
   .plabel{font-size:1.05rem; font-weight:600; color:var(--title); min-width:9.5em; text-align:center}
@@ -173,17 +175,17 @@
   .info::after{content:""; position:absolute; inset:-9px}
   .info:hover, .info[aria-expanded="true"]{border-color:var(--muted); color:var(--title)}
   .pop{position:absolute; z-index:30; width:max-content; max-width:min(380px, calc(100vw - 24px));
-       background:#0e0f10; border:1px solid var(--line); border-radius:4px; padding:9px 11px;
-       font-size:13px; line-height:1.45; color:var(--text); box-shadow:0 6px 18px rgba(0,0,0,.45)}
+       background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:9px 11px;
+       font-size:13px; line-height:1.45; color:var(--text); box-shadow:0 6px 18px var(--shade)}
 
   .chart{position:relative; width:100%}
   .chart svg{display:block; width:100%; overflow:visible}
   .chart:focus{outline:2px solid var(--axis); outline-offset:2px; border-radius:4px}
   .axis text{font-family:var(--sans); font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums}
   .empty{font-size:13px; color:var(--muted-2); padding:18px 0}
-  .tip{position:absolute; pointer-events:none; background:#0e0f10; border:1px solid var(--line);
+  .tip{position:absolute; pointer-events:none; background:var(--panel-2); border:1px solid var(--line);
        border-radius:4px; padding:7px 10px; font-size:13.5px; color:var(--muted); min-width:140px;
-       box-shadow:0 6px 18px rgba(0,0,0,.45); z-index:5; white-space:nowrap}
+       box-shadow:0 6px 18px var(--shade); z-index:5; white-space:nowrap}
   .tip .tt{font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px}
   .tip .row{display:flex; align-items:center; gap:7px}
   .tip .row b{color:var(--title); font-weight:600; font-variant-numeric:tabular-nums}
@@ -450,7 +452,7 @@ const DAY = 86400;
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const C = {sel:"var(--s1)", s2:"var(--s2)", cmp:"var(--cmp)", dim:"var(--dim)", panel:"#1f2022", line:"#2f3133", axis:"#55585b"};
+const C = {sel:"var(--s1)", s2:"var(--s2)", cmp:"var(--cmp)", dim:"var(--dim)", panel:"var(--panel)", line:"var(--line)", axis:"var(--axis)"};
 const START_MIN = 50;            // the timeline starts in the first year with this many releases
 const MIN_AT_RISK = 30;          // the first-sale curve stops where fewer games are still being watched
 const MIN_N = 20;                // a share or price over fewer games than this is not shown (2006's months hold ~5)
