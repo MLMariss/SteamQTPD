@@ -180,6 +180,16 @@ await p.click("#rowTagsMore"); await wait(p);
 check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
 await p.keyboard.press("Escape"); await p.evaluate(() => resetAll()); await wait(p);
 
+for (const w of [1280, 1536]) {          // .tight, then not
+  await p.setViewportSize({ width: w, height: 1000 });
+  await p.evaluate(tight => { resetAll(); if (tight) for (let i = 0; i < 9; i++) state.tagsExc.add("tag " + i); state.minPrice = 1; update(); }, w === 1280); await wait(p);
+  const wide = () => p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg")].filter(g => g.offsetWidth).map(g => Math.round(g.getBoundingClientRect().width)).join());
+  await p.mouse.move(5, 900); await wait(p, 60); const was = await wide(), moved = [];
+  for (const m of ["price", "reviews", "dates"]) { await p.hover(`.fbg[data-fm="${m}"] > .fb`); await wait(p, 60); if (await wide() !== was) moved.push(m); }
+  none(moved, `${w}px: pointing at a button changes no width`);
+}
+await p.mouse.move(5, 900); await p.evaluate(() => resetAll()); await wait(p);
+
 console.log("\n== shelves and sorting ==");
 await p.evaluate(() => {
   PRESETS = [{ id: "new", label: "New", blurb: "", query: "rel=1yr&minscore=80&adult=hide&sort=release_ts&dir=-1" },
