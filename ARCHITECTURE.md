@@ -1228,9 +1228,14 @@ found:
   New sales of popular games also get their end dates first. The early save keeps last pass's
   package prices and "not sold" verdicts, which are only re-checked later in the pass.
 - **`tags_refresh.py` → `tags.json`.** SteamSpy tags (SteamSpy, not Steam).
-- **`recent_refresh.py` → `recent.json`.** The 30-day rolling review score, on an offset
-  cron so it stays fresh; `RECENT_COOLDOWN_DAYS` controls how stale a score must be to
-  re-check. The frontend computes the recent-vs-all-time **trend** (improving / stable /
+- **`recent_refresh.py` → `recent.json`.** The 30-day rolling review score. `cooldown_days()` decides
+  how often a game is asked, by whether it **has** a score, not by when it was last patched: daily with
+  one (~8,300 games); weekly for one that could get one (100+ reviews, out under 180 days, or patched
+  within 90); monthly for the rest. Games under 10 reviews in all or under 45 days old cannot have one
+  and cost no call. That is ~14k calls, ~7 h a day, scores first and the oldest of those first. An
+  unusable reply (`FAILED`: no JSON, not `success: 1`, or no buckets at all) writes nothing, so the
+  stored score stays and the game is due again next run; five in a row end the run with a warning. It
+  used to be stored as "no score" for up to 30 days. The frontend computes the recent-vs-all-time **trend** (improving / stable /
   declining) and gates it on staleness.
 - **`upcoming_refresh.py` → `upcoming.json`** (workflow 2.11, daily 00:23 UTC, ahead of demos).
   Every pending game in `catalog.json` (read-only), batched `GetItems` 50 per call
@@ -3420,7 +3425,7 @@ something."
 | name, appid, release, rating %, review count, `last_update_ts` | `games.json` | `scraper.py` | `scraped_at` | age-tiered by time since release (6h → 15d, `REVIEW_TIERS`, re-checked mid-run under 30d); plus Steam `last_modified`, PICS review-drift, and a 30-day floor for everything past the ladder (`REVIEW_FLOOR_DAYS`, §6) |
 | price, discount, sale-end | `prices.json` | `price_and_sale.py` | `scraped_at` | no cooldown — whole non-free base re-batched hourly, on the hour |
 | tags | `tags.json` | `tags_refresh.py` | **none** | fetch-once, **no rescrape** ([ROADMAP.md](ROADMAP.md) §3.5) |
-| recent 30d % / count | `recent.json` | `recent_refresh.py` | `recent_scraped_at` | two-track: active 4d / dormant 30d |
+| recent 30d % / count | `recent.json` | `recent_refresh.py` | `recent_scraped_at` | with a score 1d / could get one 7d / rest 30d |
 | HLTB main/extra/complete/avg + `est` (**calibration only**, not shown) | `hltb.json` | `hltb_refresh.py` | `fetched_at` | partial 14d / full 365d; blank backoff 3→30→180d |
 | Length (hours, n_up, genre, raw/reason on adjusted rows) | `length.json` ← `playtime.json` + `length_coefs.json` | `length_model.py` (apply on every 2.3 pass; `--fit` weekly) | `generated_at` (file-level) | follows `playtime.json`; coefficients weekly |
 | median playtime ↑/↓ + n | `playtime.json` ← `playtime_raw/` | `playtime_refresh.py` → `playtime_summarize.py` | `scraped_at` (last visit), `walk_at` (last full walk) | release-age ladder 1d → 30d, popular games sooner (§9); floor 5 reviews |
@@ -3917,15 +3922,16 @@ Each job's knobs live at the top of its own script:
   each starting at `PASS_ALIGN_MINUTE` past the hour; it ends rather than begin a sweep with
   under `MIN_PASS_MINUTES` of budget left, and spends a leftover window on a partial sweep
   (resumed next pass) only if it is at least `MIN_CHUNK_MINUTES` long.
-- **`RECENT_COOLDOWN_DAYS` (4)** — staleness before a recent score is re-checked. Its two-track
-  partner is **`NOUPDATE_COOLDOWN_DAYS` (30)**; **`MIN_AGE_DAYS` (45)** skips games too new for
-  Steam to show a recent score at all, and **`RECENT_MIN_COUNT` (10)** is the count below which
-  Steam suppresses it.
-- **Two-track cooldowns (the shared shape).** `recent_refresh.py`, `playtime_refresh.py` and
+- **`SCORE_COOLDOWN_DAYS` (1) / `WATCH_COOLDOWN_DAYS` (7) / `IDLE_COOLDOWN_DAYS` (30)** — how often a
+  30-day score is re-checked (§7); **`WATCH_REVIEWS` (100)** and **`WATCH_AGE_DAYS` (180)** pick the
+  weekly ones. **`MIN_AGE_DAYS` (45)** skips games too new for Steam to show a recent score at all, and
+  **`RECENT_MIN_COUNT` (10)** is the count below which Steam suppresses it. `coverage.py` and
+  `freshness.py` import `cooldown_days()`, as they do playtime's.
+- **Two-track cooldowns (the shared shape).** `playtime_refresh.py` and
   `updates_refresh.py` each classify a game as *active* or *dormant* on
-  **`UPDATE_ACTIVE_DAYS` (90, all three)** — whether `last_update_ts` is within that window —
-  then apply **`COOLDOWN_DAYS` / `NOUPDATE_COOLDOWN_DAYS`**: recent **4 / 30**, playtime
-  **7 / 30**, updates **7 / 45**. `coverage.py` copies all six verbatim so Axis 2 can't drift
+  **`UPDATE_ACTIVE_DAYS` (90, both)** — whether `last_update_ts` is within that window —
+  then apply **`COOLDOWN_DAYS` / `NOUPDATE_COOLDOWN_DAYS`**: playtime
+  **7 / 30**, updates **7 / 45**. `coverage.py` uses the same values so Axis 2 can't drift
   from the real gates (§11.5).
 - **`DEPTH_LADDER` (`1000 → 2000 → 3000`) / `PER_GAME_CAP` (3000 = the ladder's last rung)**
   (playtime) — the per-game storage ceiling is a **ladder**, not a flat number: `cap_for(held)`
@@ -4120,6 +4126,12 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **30-day scores are re-read daily (2 Jan 2027).** The owner: "we are talking about 30 days reviews and if
+  they are 15 days old.. but the game has ruined or improved immensely - that is not seen". A game without
+  a recent update waited 30 days, 4,787 of 8,339 scores, while the job found nothing due and quit within a
+  minute. Checked against Steam, scores 14-30 days old were off by 7 points in the median and 29 of 70 by
+  10 or more; 2-5 days old, by 2 and none. Every score is now daily. A failed call also no longer erases a
+  score. §7; `test_recent_refresh.py`.
 - **Adverts no longer count as updates (2 Jan 2027).** The owner: "how come this tags the update but game
   had last update in 2015?" Civilization III's *Updated* came from a 2K sale post that said "season". The
   News-API rule now reads only the game's own posts, by title, and every stored date is rechecked over

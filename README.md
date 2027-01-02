@@ -344,7 +344,7 @@ Each job's knobs are at the top of its own script. The main ones:
   PICS review-drift trigger. Set `REVIEW_TIER_REFRESH=0` and `PICS_REV_DELTA=0` to fall back to
   the old "only re-scrape when Steam's `last_modified` moves" behaviour.
 - **`HLTB_MIN_SIMILARITY`** — HLTB title-match threshold. **`PRICE_BATCH`** — appids per
-  batched price call. **`RECENT_COOLDOWN_DAYS`** — how stale a recent score must be to recheck.
+  batched price call. **`SCORE_COOLDOWN_DAYS`** — how stale a 30-day score must be to recheck.
   **`--stale-days`** (pics, 14) — how old a PICS record must be to refetch.
 - **`MIN_REVIEWS_FOR_RATING` / `CONFIDENT_REVIEWS` / `CAP_MULT`** (ratings) — the weighted
   rating's eligibility floor (5), full-color threshold (10), and per-review playtime cap (2×).

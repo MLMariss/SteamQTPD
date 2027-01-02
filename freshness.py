@@ -377,7 +377,6 @@ def main():
 
     recent = CV.game_map(CV.load("recent.json"), "recent")
     recent_ts = {k: v.get("recent_scraped_at", 0) for k, v in recent.items()}
-    recent_empty = {k for k, v in recent.items() if v.get("recent_pct") is None}
 
     tags = CV.game_map(CV.load("tags.json"), "tags")
     tags_cov = sum(1 for v in tags.values() if v)
@@ -423,9 +422,7 @@ def main():
 
     # ---- buckets (coverage.py's gates verbatim — never re-derived here) ----
     b_scraper = CV.schedule_scraper(games)
-    b_recent = CV.schedule_two_track(games, recent_ts, CV.RECENT_COOLDOWN_DAYS,
-                                     CV.RECENT_NOUPDATE_COOLDOWN_DAYS,
-                                     empty_ids=recent_empty)
+    b_recent = CV.schedule_recent(games, recent)
     b_pt = CV.schedule_playtime(games, pt_scraped, floor_pred=pt_floor)
     b_pt_deep = CV.schedule_playtime_deep(pt_deep, pt_deep_unanchored)
     b_upd = CV.schedule_two_track(games, upd_ts, CV.UPD_COOLDOWN_DAYS,
@@ -476,7 +473,8 @@ def main():
         dict(key="2.2", kind="data", wf="recent.yml", label="30-day review scores", script="recent_refresh.py",
              owns="recent.json", stamp=json_stamp("recent.json"), ts_map=recent_ts,
              cov=two_track_cov(b_recent),
-             window=f"{CV.RECENT_COOLDOWN_DAYS}d active / {CV.RECENT_NOUPDATE_COOLDOWN_DAYS}d dormant",
+             window=f"{CV.RR.SCORE_COOLDOWN_DAYS}d with a score / {CV.RR.WATCH_COOLDOWN_DAYS}d could get one / "
+                    f"{CV.RR.IDLE_COOLDOWN_DAYS}d rest",
              note=""),
         dict(key="2.3", kind="data", wf="playtime-raw.yml", label="Playtime raw (shards)",
              script="playtime_refresh.py", owns="playtime_raw/",
