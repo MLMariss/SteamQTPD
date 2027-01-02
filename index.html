@@ -1943,23 +1943,20 @@
   @media (max-width:1999px){ #rowSort{display:none} }
   /* Short of room (fitFilterRow): All filters → All, Released games → Released, Clear all → Clear. */
   .frow.tight .fb-w{display:none}
-  body.fdesk .frow.tight, .frow.tight .frow-end{gap:5px}
-  .frow.tight .fb{padding-left:6px; padding-right:6px; gap:5px; font-size:12.5px}
-  .frow.tight .fb-x{padding-left:5px; padding-right:7px}
-  @media (max-width:1365px){ .frow.tight .fb::after{display:none} }
+  body.fdesk .frow.tight, .frow.tight .frow-end{gap:0}
+  .frow.tight .fb, .frow.tight #viewSwitch button{padding-left:5px; padding-right:5px; gap:4px; font-size:12.5px}
+  .frow.tight .fbg.on{margin:0 5px}
+  .frow.tight .fb-x{padding-left:4px}
+  @media (max-width:1439px){ .frow.tight .fb::after{display:none} }
   /* "Released games ✕", not "Release Released ✕" */
   .fbg[data-fm="release"] .fb-w{font-weight:500}
   .fbg[data-fm="release"].on .fb-l, .fbg[data-fm="release"]:not(.on) .fb-w{display:none}
   @media (max-width:1535px){
-    body.fdesk .frow, .frow-end{gap:6px}
-    .frow .fb{padding-left:8px; padding-right:8px; gap:6px; font-size:12.5px}
-    .frow .fbg.on > .fb{padding-right:2px}
-    .frow #viewSwitch button{padding-left:8px; padding-right:8px; font-size:12.5px}
+    .frow .fb, .frow #viewSwitch button{padding-left:7px; padding-right:7px; font-size:13.5px}
+    .fbg.on{margin:0 7px}
   }
   @media (max-width:1439px){
-    body.fdesk .frow, .frow-end{gap:5px}
-    .frow .fb{padding-left:6px; padding-right:6px; gap:5px}
-    .frow .fb-x{padding-left:5px; padding-right:7px}
+    .frow .fb, .frow #viewSwitch button{padding-left:6px; padding-right:6px; gap:4px; font-size:13px}
   }
 
   /* A menu draws a filter as one line: its name, then its buttons. */

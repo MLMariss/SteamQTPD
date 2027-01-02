@@ -172,8 +172,10 @@ for (const w of [1280, 1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 199
   }
   none(tall, `${w}px: every shelf`);
 }
+// More tags than any font fits on the line: how many do fit depends on it, and it is not the same everywhere.
+await p.evaluate(() => { for (let i = 0; i < 24; i++) state.tagsExc.add("a rather long tag name " + i); update(); }); await wait(p);
 const fold = await p.evaluate(() => { const m = document.querySelector("#rowTagsMore"); return { text: m.textContent, seen: [...document.querySelectorAll("#rowTags .chip")].filter(c => c.offsetWidth).length }; });
-check(!!fold.seen && fold.text === `+${7 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
+check(!!fold.seen && fold.text === `+${31 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
 await p.click("#rowTagsMore"); await wait(p);
 check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
 await p.keyboard.press("Escape"); await p.evaluate(() => resetAll()); await wait(p);
