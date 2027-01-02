@@ -248,7 +248,14 @@ for (const w of [320, 360, 390, 412, 720, 721, 1000, 1279]) {
   const r = await p.evaluate(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(), mid = s => box(s).top + box(s).height / 2;
     const show = box("#collapseBtn"), sort = box("#sortBtn"), cut = [];
-    for (const k in SORT_LABELS) { state.sortKey = k; renderSummary(); const b = document.getElementById("sortBtn"); if (b.scrollWidth > b.clientWidth) cut.push(SORT_LABELS[k]); }
+    // As it is, then with wider letters: a phone may draw the page in another font. "Sort:" may go, the name and its arrow may not.
+    for (const wider of ["", "1px"]) for (const k in SORT_LABELS) {
+      state.sortKey = k; renderSummary();
+      const b = document.getElementById("sortBtn"), name = b.querySelector("b"); b.style.letterSpacing = wider;
+      const n = name.getBoundingClientRect(), o = b.getBoundingClientRect();
+      if (n.left < o.left + 2 || n.right > o.right - 2 || n.top < o.top || n.bottom > o.bottom || n.height > 30) cut.push(SORT_LABELS[k] + (wider && " (wider letters)"));
+      b.style.letterSpacing = "";
+    }
     state.sortKey = "qtpd"; renderSummary();
     document.getElementById("randomBtn").style.display = "";             // the fullest line: Lucky too
     const tools = [...document.querySelectorAll(".bar-tools .util-btn")].map(e => e.getBoundingClientRect());

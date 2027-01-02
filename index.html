@@ -194,8 +194,12 @@
         font-family:var(--sans); font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   @media (hover:hover){ .collapse-handle:hover, .sort-handle:hover{background:var(--panel-3)} }   /* on touch it would stay lit after the tap */
   .collapse-handle:focus-visible, .sort-handle:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
-  .sort-handle span{color:var(--muted); font-weight:400}
-  .sort-handle b{font-weight:500}
+  /* One line high and packed to its last line: where "Sort:" and the name do not fit side by side (a narrow
+     phone, a wider fallback font) the word wraps out of sight and the name keeps its arrow. */
+  .sort-fit{display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-end; column-gap:.3em;
+        height:1.5em; line-height:1.5; overflow:hidden}
+  .sort-fit span{color:var(--muted); font-weight:400}
+  .sort-fit b{font-weight:500}
   .topbar:not(.compact) .toolrow{padding-top:10px}
   .topbar:not(.compact) .collapse-handle{max-width:none}
   .topbar:not(.compact) .sort-handle{display:none}
@@ -1893,6 +1897,7 @@
   @media (max-width:359px){
     .collapse-handle, .sort-handle{font-size:13.5px; padding:0 4px}
     body.narrow .bar-tools{gap:0}
+    body.narrow .util-btn{font-size:13px}
   }
   /* While browsing, only the filter-summary + the Show-filters bar stay on screen: the first row
      (logo, search, tools) scrolls off with the page, because the bar sticks at minus that row's
@@ -2860,7 +2865,7 @@ try{
 
     <div class="toolrow">
       <button class="collapse-handle" id="collapseBtn" type="button"><span id="collapseLabel">⌄ Show filters</span></button>
-      <button class="sort-handle" id="sortBtn" type="button" aria-haspopup="true"><span>Sort:</span> <b></b></button>
+      <button class="sort-handle" id="sortBtn" type="button" aria-haspopup="true"><span class="sort-fit"><span>Sort:</span> <b></b></span></button>
     </div>
   </div>
  </div>
