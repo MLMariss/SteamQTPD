@@ -2910,6 +2910,20 @@ popover), and in **desktop Grid** via its own **`#gridSort`** bar — split so `
 reflows when switching Table↔Grid on desktop. Both are wired by `bindSortControl()`, and
 `setSort()` / `syncMobileSort()` keep every entry point, the header arrow, and the URL in step.
 
+**The look (Jan 2027).** Graphite: one neutral ground, one typeface (IBM Plex Sans, whose digits are all
+one width), hairlines between rows. The rules that keep it from growing boxes again:
+- **A box is for something you type in, a menu, or a picture.** Everything else is words: a tag is a word
+  with a comma (`.tag::after`, part of its width, so `fitTags()` counts it), a filter or shelf a word with
+  a gold underline while it is on. In menus, a choice is one soft block with the pick lighter (`.seg`).
+- **Gold is for the logo, a filter that is on, and QTPD.** Coral marks a discount, a falling trend and
+  *Clear all*; green a rising one. Sale countdowns are grey until the last day, and a discounted grid
+  card no longer has a gold edge: its badge says it.
+- Corners are 4px, menus 6px. No gradients, no capitals with wide spacing.
+- The review-score colours (`RATING_SCHEMES`) are the same steps, softened to sit on charcoal.
+- The ✕ that hides a game shows on the row being pointed at, and always on a touch screen.
+- Tokens are in `:root` of `index.html`, repeated in `stats.html`, `players.html`, `monitor.html` and
+  `how-it-works.html`. `--mono` is still the name for figures and small labels, and is the same face now.
+
 **The filter row and its menus (desktop, Jan 2027).** Open, the filter panel was 1,014px tall on a 2K
 screen at 125% (2048×1152) and hid every game: it drew every option of ~35 filters at once, though a
 visitor changes two or three. From 1280px up (`body.fdesk`) the panel, the summary line and *Show
@@ -4073,6 +4087,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   `ubuntu-24.04` is the quick fix while the cause is found.
 
 ## 16. Recent changes
+
+- **A calmer look (1 Jan 2027).** The owner: "the colors and those pill-like buttons all scream like AI
+  slop site". Navy, gradients, card frames, tracked capitals and the monospace face are gone; tags,
+  filters, shelves and buttons are words. 273 rounded boxes on a 2K screen became about 20, in the same
+  layout. All five pages and the favicon. §11 *The look*.
 
 - **Sorting: one arrow, and a picked sort stays (1 Jan 2027).** The QTPD header kept a down arrow
   whatever the sort was; only the sorted column has one now. A sort picked by hand outlasts the shelf's

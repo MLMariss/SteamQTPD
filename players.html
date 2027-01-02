@@ -14,18 +14,18 @@
 <link rel="canonical" href="https://mlmariss.github.io/SteamQTPD/players.html" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#0e1320; --panel:#192133; --panel-2:#212c42; --line:#2c3858; --axis:#46557a;
-    --text:#f1f4fb; --title:#ffffff; --muted:#b9c4dd; --muted-2:#94a0c0; --gold:#ffc24d;
-    --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"Chivo Mono",ui-monospace,monospace;
+    --bg:#161718; --panel:#1f2022; --panel-2:#2a2c2e; --line:#2f3133; --axis:#55585b;
+    --text:#ecebe8; --title:#ffffff; --muted:#b9b8b3; --muted-2:#9d9c97; --gold:#e9b44c;
+    --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:var(--sans);
     --s1:#3987e5;                 /* the sparkline: monitor.html's first series colour */
     color-scheme:dark;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.5}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-variant-numeric:tabular-nums; line-height:1.5}
   main{max-width:1920px; margin:0 auto; padding:24px clamp(16px, 3vw, 48px) 56px}
   a{color:var(--gold)}
   .crumbs{font-family:var(--mono); font-size:12px; color:var(--muted-2); margin-bottom:14px}
@@ -35,7 +35,7 @@
   .lede{color:var(--muted); margin:0 0 18px; max-width:90ch}
   .asof{font-family:var(--mono); font-size:12.5px; color:var(--muted-2)}
   .sub{color:var(--muted-2); font-size:13.5px; margin:0 0 10px}
-  section{background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  section{background:var(--panel); border:1px solid var(--line); border-radius:6px;
           padding:16px 16px 12px; margin-bottom:18px; min-width:0}
   @media (max-width:520px){ section{padding:14px 12px 10px} }
   /* Most played beside the two trend lists once there is room for two tables. */

@@ -172,11 +172,23 @@ for (const w of [1280, 1366, 1439, 1440, 1535, 1536, 1679, 1680, 1879, 1880, 199
   }
   none(tall, `${w}px: every shelf`);
 }
+// More tags than any font fits on the line: how many do fit depends on it, and it is not the same everywhere.
+await p.evaluate(() => { for (let i = 0; i < 24; i++) state.tagsExc.add("a rather long tag name " + i); update(); }); await wait(p);
 const fold = await p.evaluate(() => { const m = document.querySelector("#rowTagsMore"); return { text: m.textContent, seen: [...document.querySelectorAll("#rowTags .chip")].filter(c => c.offsetWidth).length }; });
-check(!!fold.seen && fold.text === `+${7 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
+check(!!fold.seen && fold.text === `+${31 - fold.seen}`, `tags that do not fit are counted (${fold.seen} shown, ${fold.text})`);
 await p.click("#rowTagsMore"); await wait(p);
 check(await isOpen(p) && await p.evaluate(() => [...document.querySelectorAll("#tagrail .chip.exc")].length > 0 || !!document.querySelector("#tagrail").offsetWidth), "...and +N opens the Tags menu");
 await p.keyboard.press("Escape"); await p.evaluate(() => resetAll()); await wait(p);
+
+for (const w of [1280, 1536]) {          // .tight, then not
+  await p.setViewportSize({ width: w, height: 1000 });
+  await p.evaluate(tight => { resetAll(); if (tight) for (let i = 0; i < 9; i++) state.tagsExc.add("tag " + i); state.minPrice = 1; update(); }, w === 1280); await wait(p);
+  const wide = () => p.evaluate(() => [...document.querySelectorAll("#filterRow .fbg")].filter(g => g.offsetWidth).map(g => Math.round(g.getBoundingClientRect().width)).join());
+  await p.mouse.move(5, 900); await wait(p, 60); const was = await wide(), moved = [];
+  for (const m of ["price", "reviews", "dates"]) { await p.hover(`.fbg[data-fm="${m}"] > .fb`); await wait(p, 60); if (await wide() !== was) moved.push(m); }
+  none(moved, `${w}px: pointing at a button changes no width`);
+}
+await p.mouse.move(5, 900); await p.evaluate(() => resetAll()); await wait(p);
 
 console.log("\n== shelves and sorting ==");
 await p.evaluate(() => {
