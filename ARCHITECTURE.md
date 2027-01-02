@@ -2923,6 +2923,17 @@ one width), hairlines between rows. The rules that keep it from growing boxes ag
 - The ✕ that hides a game shows on the row being pointed at, and always on a touch screen.
 - Tokens are in `:root` of `index.html`, repeated in `stats.html`, `players.html`, `monitor.html` and
   `how-it-works.html`. `--mono` is still the name for figures and small labels, and is the same face now.
+- **Skins** (*Display → Skin*: Graphite, Slate, Navy, Light). Graphite is the page's own `:root` and what
+  every first visit gets, whatever the device prefers (owner). The others are blocks of tokens in
+  `skins.css`, which all five pages load and `pages.yml` stages. The choice is `localStorage`
+  `qtpd.skin`; each page's first script puts it on `<html data-skin>` before anything is drawn, so no
+  page flashes. It is not in the URL: a shared link must not recolour someone else's page.
+  - **A colour in a rule is a token**, or it stays dark in Light. Exceptions: what is drawn on a picture
+    (`.gart`, `.stage-box`, `.thumb` set the dark values again) and the chart series colours.
+  - The score colours are written into the rows, so `setSkin()` renders again. For Light `ratingRamp()`
+    darkens each step until it stands out 5:1 on white (`inkOnWhite()`), keeping its hue.
+  - **Adding one:** a block in `skins.css`, a button in `#skinSwitch`, its name in `SKINS` of
+    `test_skins.mjs`, which fails if a colour is missing or any text is under 4.5:1.
 
 **The filter row and its menus (desktop, Jan 2027).** Open, the filter panel was 1,014px tall on a 2K
 screen at 125% (2048×1152) and hid every game: it drew every option of ~35 filters at once, though a
@@ -4088,6 +4099,9 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Skins (Jan 2027).** *Display → Skin* offers Slate, Navy and Light beside Graphite, on all five pages and
+  remembered in the browser; a first visit is always Graphite. Tokens in the new `skins.css`. Also: the price
+  chart's grid lines, still navy, follow the page. §11 *The look*; `test_skins.mjs`.
 - **A calmer look (1 Jan 2027).** The owner: "the colors and those pill-like buttons all scream like AI
   slop site". Navy, gradients, card frames, tracked capitals and the monospace face are gone; tags,
   filters, shelves and buttons are words. 273 rounded boxes on a 2K screen became about 20, in the same
