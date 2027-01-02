@@ -2586,10 +2586,12 @@ range slider all read, so the swap is consistent everywhere. Any other price-typ
 uses the normal price-based score.
 
 **Preset shelves (`#presetBar` / `presets.json`, Sep 2026).** A row of one-click chips above the
-results — *Half off or better* · *New and well-reviewed* · *No AI, no strings* · *At its lowest
-price* · *Best deals under $10* · *Try before you buy* · *Co-op picks* — labelled **"Start with"**.
+results — *At its lowest price* · *Half off or better* · *New and well-reviewed* · *No AI, no
+strings* · *Best deals under $10* · *Try before you buy* · *Co-op picks* — labelled **"Quick filters"**.
 Seven shelves: what people look for when they are about to buy, strongest reason first (owner,
-1 Jan 2027). There were eleven; *Long games, highly rated*, *Short and cheap*, *Hidden gems* and
+1 Jan 2027; *Lowest price* leads since 2 Jan). They are square-cornered buttons and the label is smaller
+and greyer than they are: as plain words in one row, the label *Start with* asked to be clicked and the
+shelves did not (owner, 2 Jan 2027). There were eleven; *Long games, highly rated*, *Short and cheap*, *Hidden gems* and
 *Under-the-radar indie* went as too niche for the row, and with the last two the only users of the
 `niche` tone (dashed border), which still works. The chip shows `short` (*50%+ off*, *New hits*,
 *No AI*, *Lowest price*, *Under $10*, *Free demo*, *Co-op*); its tip and the crawlers' snapshot
@@ -2931,15 +2933,15 @@ progressive disclosure of secondary fields behind a tap is the remaining open it
 sortable header is hidden in Card and Grid, sorting needed another entry point. It was first
 solved with a **native `<select>` Sort control** (`#mobileSort`) in the bar — that control is
 **still in the markup but hidden on every screen size** (R6). Sorting is now reached two ways:
-on mobile via the **`sorted by …` chip** on the compact filter-summary line (which opens a sort
-popover), and in **desktop Grid** via its own **`#gridSort`** bar — split so `bar-main` never
+under 1280px via the **Sort button** (`#sortBtn`, which opens a sort popover; below), and in **desktop Grid** via its own **`#gridSort`** bar — split so `bar-main` never
 reflows when switching Table↔Grid on desktop. Both are wired by `bindSortControl()`, and
 `setSort()` / `syncMobileSort()` keep every entry point, the header arrow, and the URL in step.
 
 **The look (Jan 2027).** Graphite: one neutral ground, one typeface (IBM Plex Sans, whose digits are all
 one width), hairlines between rows. The rules that keep it from growing boxes again:
-- **A box is for something you type in, a menu, or a picture.** Everything else is words: a tag is a word
-  with a comma (`.tag::after`, part of its width, so `fitTags()` counts it), a filter or shelf a word with
+- **A box is for something you type in, a menu, a picture, or what should be tapped first:** the quick
+  filters, and a phone's *Show filters* and *Sort* (2 Jan 2027). Everything else is words: a tag is a word
+  with a comma (`.tag::after`, part of its width, so `fitTags()` counts it), a filter a word with
   a gold underline while it is on. In menus, a choice is one soft block with the pick lighter (`.seg`).
 - **Gold is for the logo, a filter that is on, and QTPD.** Coral marks a discount, a falling trend and
   *Clear all*; green a rising one. Sale countdowns are grey until the last day, and a discounted grid
@@ -2960,6 +2962,20 @@ one width), hairlines between rows. The rules that keep it from growing boxes ag
     darkens each step until it stands out 5:1 on white (`inkOnWhite()`), keeping its hue.
   - **Adding one:** a block in `skins.css`, a button in `#skinSwitch`, its name in `SKINS` of
     `test_skins.mjs`, which fails if a colour is missing or any text is under 4.5:1.
+
+**The bar under 1280px (2 Jan 2027).** From the owner's marked-up phone screenshot. Three lines:
+- **Search, then the links:** *Stats*, *Lucky*, *CSV*, the link and *?* on the right, as on a desktop;
+  *Display* (`#dispMenu`) on the left. Up to 720px they are a line of their own, above that they follow the
+  search box. Display holds View, Preview, Colour, Skin and the grid's colour key, set once and then left
+  alone; open over the list they took 130px of a phone. `applyFilterMode()` moves the same elements between this menu and
+  the filter row, so there is still one set of controls.
+- **What is on:** the summary chips and the count.
+- **Show filters | Sort** (`.toolrow`), 42px tall. Sorting was the last word of the summary line, easy to
+  miss and hard to hit. Both stay on screen with the chips while the list scrolls. With the panel open the
+  row is *Hide filters* alone, held at the bottom of the screen.
+
+The first game starts at 269px down a 412px-wide phone instead of 402px, and the part that stays on screen
+is 101px instead of 110px. `test_layout.mjs` checks the widths from 320 to 1279px.
 
 **The filter row and its menus (desktop, Jan 2027).** Open, the filter panel was 1,014px tall on a 2K
 screen at 125% (2048×1152) and hid every game: it drew every option of ~35 filters at once, though a
@@ -2984,7 +3000,7 @@ filters* are gone. The header is 129px and never pushes the list down.
   once it has scrolled off. The outside-click listener is in the capture phase because a tag chip is
   redrawn by its own click. Esc first closes what is open inside the menu.
 - **View sits at the end of the row**, Preview and Colour in *Display*, and the grid's colour key at
-  the end of its sort line, so `#resultBar` takes no height.
+  the end of its sort line.
 - **One line, so a shelf never pushes the list down** (`fitFilterRow()`). Short of room, each button
   names one filter and counts the rest (*on sale +1*), then the row drops words (`.tight`: *All*,
   *Released*, *Clear*), then tag chips fold behind a *+N* that opens Tags. Under 2000px *Sort* goes (the
@@ -3095,9 +3111,8 @@ sort-only.
 
 Outside the accordions: the **title search**, the **wishlist import** row (a global action,
 §12), and — when the bar is collapsed — the **filter summary line** of clickable chips with
-inline popover editors, a **Clear all** / **Recommended filters** button, and the **`sorted by …`** chip that is how sorting
-is reached on mobile (§3.4 L2, R5, R6). The `.bar-tools` cluster holds the **view switcher**
-(Table · Card · Grid) and **`Lucky`** (random pick from the filtered set, shown only once a
+inline popover editors, a **Clear all** / **Recommended filters** button and the game count
+(§3.4 L2, R5, R6). The `.bar-tools` cluster holds the **Display** menu (under 1280px) and **`Lucky`** (random pick from the filtered set, shown only once a
 filter is active), **`CSV`** (column-picker export of the whole filtered set) and **`🔗`**
 (copy the current state URL).
 
@@ -4137,6 +4152,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
   News-API rule now reads only the game's own posts, by title, and every stored date is rechecked over
   about two days. Of 180 games whose date no Steam update label backed, 126 had an advert, a press article
   or other news; an estimated 9,000 games in all. §9.5; `test_update_posts.py`.
+- **Phone bar: Filters and Sort side by side, Display in a menu; quick filters are buttons (2 Jan 2027).**
+  The owner, from screenshots: the links had moved from the right on a desktop to the left on a phone, the
+  display settings took the most room for the least use, sorting was "almost impossible to find", and the
+  *Start with* row gave "no vibe at all" that it could be clicked. *Lowest price* now opens that row.
+  §11 *The bar under 1280px*, *Preset shelves*; `test_layout.mjs`.
 - **Skins (Jan 2027).** *Display → Skin* offers Slate, Navy and Light beside Graphite, on all five pages and
   remembered in the browser; a first visit is always Graphite. Tokens in the new `skins.css`. Also: the price
   chart's grid lines, still navy, follow the page. §11 *The look*; `test_skins.mjs`.

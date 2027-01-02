@@ -54,7 +54,7 @@ for (const w of [1280, 1366, 1440, 1536, 1679, 1680, 1879, 1880, 1920, 2048, 256
   await p.setViewportSize({ width: w, height: 1000 }); await wait(p, 150);
   const r = await p.evaluate(() => ({ row: document.querySelector("#filterRow").offsetHeight, bar: document.querySelector("#topbar").offsetHeight,
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    old: ["#filterSummary", "#collapseBtn", "#barFilters", "#resultBar"].filter(s => document.querySelector(s).offsetWidth) }));
+    old: ["#filterSummary", "#collapseBtn", "#sortBtn", "#barFilters", "#dispMenu"].filter(s => document.querySelector(s).offsetWidth) }));
   check(r.row < 60 && r.bar < 140 && r.sideways <= 0, `${w}px: one line (${r.row}px, header ${r.bar}px)`);
   same(r.old, [], `${w}px: nothing of the old panel is drawn`);
 }
@@ -258,11 +258,11 @@ await p.close();
 console.log("\n== under 1280px: the panel, as before ==");
 const n = await open(1100);
 await n.click("#collapseBtn"); await wait(n);
-check(await n.evaluate(() => !document.querySelector("#filterRow").offsetWidth && ["steamid", "minprice", "qmin"].every(i => document.getElementById(i).offsetWidth) && !document.querySelector(".fm-foot").offsetWidth && !!document.querySelector("#resultBar #viewSwitch")), "Show filters opens every section, and View sits over the list");
+check(await n.evaluate(() => !document.querySelector("#filterRow").offsetWidth && ["steamid", "minprice", "qmin"].every(i => document.getElementById(i).offsetWidth) && !document.querySelector(".fm-foot").offsetWidth && !!document.querySelector("#dispMenu #viewSwitch")), "Show filters opens every section, and View is in the Display menu");
 await n.setViewportSize({ width: 1400, height: 1000 }); await wait(n, 200);
 check(!await isOpen(n) && await n.evaluate(() => !!document.querySelector("#filterRow #viewSwitch")), "a window that grows swaps the open panel for the row");
 await n.setViewportSize({ width: 1100, height: 1000 }); await wait(n, 200);
-check(await n.evaluate(() => [...document.querySelectorAll("#resultBar button")].map(b => b.textContent.trim()).slice(0, 4).join() === "Table,Card,Grid,Video"), "...and back, in the same order");
+check(await n.evaluate(() => [...document.querySelectorAll("#dispMenu button")].map(b => b.textContent.trim()).slice(0, 4).join() === "Table,Card,Grid,Video"), "...and back, in the same order");
 await n.close();
 
 console.log("\n== shelves: one line, turned by the mouse wheel ==");

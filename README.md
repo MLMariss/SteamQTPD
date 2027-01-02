@@ -145,10 +145,10 @@ goes straight back to hidden. Each row also has a slim `[x]` to hide that game f
   and ▼ players who didn't (red). A long playtime on a "not recommended" is a credible
   signal. Hover for the sample size.
 
-## Start with a shelf
-Above the results is a row of one-click **preset shelves** — *Half off or better* · *New and
-well-reviewed* · *No AI, no strings* · *At its lowest price* · *Best deals under $10* · *Try before
-you buy* · *Co-op picks* — each under a short name ("No AI", "Under $10"), with the full one in its
+## Start with a quick filter
+Above the results is a row of one-click buttons, **Quick filters** (the code calls them preset shelves) —
+*At its lowest price* · *Half off or better* · *New and well-reviewed* · *No AI, no strings* · *Best deals
+under $10* · *Try before you buy* · *Co-op picks* — each under a short name ("No AI", "Under $10"), with the full one in its
 tip. The row is one line: swipe it, or turn the mouse wheel over it. Each one is just a set of
 filters, so after you click it the filter row (on a phone, the summary line) shows you exactly
 which controls it moved and you can edit or clear any of them. A shelf brings its own sort, unless you
@@ -204,7 +204,7 @@ Sort by any column incl. QTPD, Weighted, Playtime, rating, price, release date. 
 Sale** column's header splits into two sort targets — click **Price** to sort by current price,
 **Sale** to sort by discount depth. The **Tags** column header has a **hide** button that folds the
 column away and gives the space to bigger cover art and full titles. Where the header isn't
-visible, sorting moves to the "sorted by …" chip on the filter summary line (Card, and Grid on a
+visible, sorting moves to the **Sort** button beside *Show filters* (Card, and Grid on a
 phone) or to the sort line above the grid (Grid on a desktop).
 
 On a desktop the filters are a row of buttons under the search box, each opening a small menu over
