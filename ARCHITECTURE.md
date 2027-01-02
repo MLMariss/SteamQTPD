@@ -702,7 +702,8 @@ resolve or hit `MAX_RECHECK`, then moved to `skipped`; §3.1. Strikes count at m
 its strikes keep counting and its record is marked `unknown` — §11 *Status unknown*), and **`runs`** (the last
 `RUNS_KEPT` = 400 runs, one line each — `start`, `saved`, `stored`, `new`, `refreshed`, `pending`,
 `reviews_answered` / `_failed` / `_zero_kept`, `final` — upserted at every save by
-`record_run()`, read by `monitor.py`; §11.7). (`tba_probed`, the retired TBA
+`record_run()`, read by `monitor.py`; §11.7), and, while a recheck of update dates runs, `news_recheck`
+(appids left) with `news_rule` / `news_rule_at` (§9.5). (`tba_probed`, the retired TBA
 sweep's rotation state, is dropped on the first save after Oct 2026.) Ints in memory, string
 keys on disk.
 
@@ -1894,6 +1895,26 @@ year", per game.
 cheap (huge `api.steampowered.com` budget, no storefront contention) but it is ONE timestamp
 with **no magnitude** — the News feed doesn't expose an update's size. The **store events**
 endpoint does, via a native `event_type`, so the big/small split lives here, in its own job.
+
+**What the News-API date counts (Jan 2027).** The News API doesn't say what kind of post an item is,
+so `_is_update_item()` has to judge. It reads only the game's **own** posts (`feeds=` community
+announcements and Valve's old `steam_updates`; press articles share the feed otherwise) and only their
+**titles**: the `patchnotes` tag or a patch word (patch, hotfix, changelog, bug fix) settles it; "update",
+"fixed" or a version number counts unless the title is also an advert or a progress report (sale, % off,
+festival, upcoming, development update). It used to scan the body for words like "season" and "build"
+and trust the moderators' `mod_reviewed` tag, so Civilization III (last update post: April 2015) read
+"2026-12-17" off a 2K sale post wishing "an extra cozy gaming season". Measured against Steam's own
+`event_type` on 180 games it was not tuned on: adverts and events counted as updates 17% → 4%, press
+articles 40 of 289 → 0, labelled updates found 95% → 91%. The 9% costs little: those posts carry the
+label, so they come in through `updates.json`, which the page reads too. Only games under
+`MIN_REVIEWS_FLOOR` have no such second source; of 150 sampled, 134 kept their date and nearly all the
+rest had been launch news or adverts.
+
+**Rechecking after a rule change.** Bump `NEWS_RULE` with any change to `_is_update_item()`. The next run
+queues every stored date in `catalog.json` `news_recheck`, most-reviewed first, and `recheck_updates()`
+spends the first `NEWS_RECHECK_MINUTES` (15) of each run on it, ~7,500 games a time: about two days for
+all ~92k, against ~3 weeks by normal refreshes. A game scraped since the change is skipped, a failed
+lookup goes to the back, and the key disappears when the queue is empty. `test_update_posts.py`.
 
 **The magnitude signal (`event_type`).** `store.steampowered.com/events/ajaxgetpartnereventspageable/`
 (`clan_accountid=0&appid=N&offset=0&count=50&l=english`) returns `events[]`, each carrying an
@@ -4099,6 +4120,11 @@ revert is just `STEAM_DELAY` back to 2.0 and/or fewer slots.
 
 ## 16. Recent changes
 
+- **Adverts no longer count as updates (2 Jan 2027).** The owner: "how come this tags the update but game
+  had last update in 2015?" Civilization III's *Updated* came from a 2K sale post that said "season". The
+  News-API rule now reads only the game's own posts, by title, and every stored date is rechecked over
+  about two days. Of 180 games whose date no Steam update label backed, 126 had an advert, a press article
+  or other news; an estimated 9,000 games in all. §9.5; `test_update_posts.py`.
 - **Skins (Jan 2027).** *Display → Skin* offers Slate, Navy and Light beside Graphite, on all five pages and
   remembered in the browser; a first visit is always Graphite. Tokens in the new `skins.css`. Also: the price
   chart's grid lines, still navy, follow the page. §11 *The look*; `test_skins.mjs`.

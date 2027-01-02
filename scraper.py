@@ -219,29 +219,33 @@ def storefront_pace():
             now = time.monotonic()
         _sf_next_ok = now + STOREFRONT_MIN_INTERVAL
 
-# News items counted as "updates" (vs sale posts / announcements). The store page's
-# ?updates=true filter is driven by Steam update events; the public news feed doesn't
-# always tag them cleanly, so this is a good-enough heuristic: the patchnotes tag is
-# the strong signal, keywords are the fallback, and obvious sale posts are excluded.
+# News items counted as "updates" (vs sale posts / announcements). The News API doesn't say what
+# kind of post an item is, so this reads the game's OWN posts (never the press articles in the same
+# feed) and judges them by their TITLE: the patchnotes tag or a patch word settles it; "update" and
+# the like count unless the title is also an advert or a progress report. Until Jan 2027 it scanned
+# the body too, for words like "season" and "build": a 2K sale post ("an extra cozy gaming season!")
+# dated Civilization III's last update to 2026 instead of 2015 (§9.5).
 #
-# NOTE (quick-fix layer): this is the cheap News-API fallback for last_update_ts only.
-# True major/minor magnitude comes from updates_refresh.py -> updates.json, which reads
-# the store events endpoint's structured event_type (12=minor, 13=major). This heuristic
-# stays as the broad, budget-free coverage floor for games that job hasn't reached yet.
-_UPDATE_TAGS = {"patchnotes", "mod_reviewed"}
-# Matched against title + feedlabel + the (now non-empty) body blurb, word-ish substrings.
-_UPDATE_WORDS = ("update", "patch", "hotfix", "changelog", "change log", "release notes",
-                 "patch notes", "patchnotes", "version", "build ", "rev ", "bug fix",
-                 "bugfix", "fixes", "fixed", "balance", "rebalance", "content update",
-                 "season", "new content", "improvements", "optimization", "optimisation")
-# Only strong sale/marketing signals — kept tight so a patch post that merely *mentions*
-# a sale in its body isn't wrongly excluded (body is now scanned, so this must not over-fire).
-_NOT_UPDATE = ("% off", "weekend deal", "midweek madness", "daily deal", "wishlist now",
-               "add to your wishlist", "pre-order", "preorder", "coming soon",
-               "release date trailer", "announcement trailer", "soundtrack",
-               "now available on", "out now on", "cross promotion")
-# Feedlabels that are pure marketing channels — never updates regardless of wording.
-_NOT_UPDATE_FEEDS = {"steam_updates_sale", "steam_community_announcements_sale"}
+# This is the broad fallback for last_update_ts only. Posts that Steam itself labels as updates
+# (event_type 12/13/14) come from updates_refresh.py -> updates.json, and the page shows the newer
+# of the two, so a patch whose title says nothing still counts once that job has read the game.
+_OWN_FEEDS = ("steam_community_announcements", "steam_updates")
+_PATCH_TITLE = re.compile(
+    r"\b(hot ?-?fix(es)?|patch(es|ed)?|change ?-?logs?|release notes|bug ?-?fix(es)?)\b"
+    r"|更新日志|补丁|パッチ|패치|патч", re.I)
+_UPDATE_TITLE = re.compile(
+    r"\b(updates?|updated|fix(es|ed)|build \d+|new version|version \d|ver\.? ?\d|v ?\d+\.\d"
+    r"|(?!20\d\d)\d+\.\d+\.\d+)\b|更新|修复|修正|アップデート|업데이트|обновлени", re.I)
+_NOT_UPDATE_TITLE = re.compile(
+    r"\b(sales?|deals?|discount(s|ed)?|save (up to|big|\d)|festival|fest|giveaway|wishlist"
+    r"|pre-?(orders?|purchase)|coming soon|upcoming|postponed|delayed|hiatus|trailer|livestream"
+    r"|steam awards|in the works|on its way|an update (on|from)"
+    r"|(dev|development|developer|community|status|progress|production|roadmap|release date"
+    r"|kickstarter) update|dev(elopment|eloper)? ?(diary|log|blog)|devlogs?)\b|\$\d|%", re.I)
+# Bump when _is_update_item changes: recheck_updates() then looks every stored date up again.
+NEWS_RULE = 2
+NEWS_RECHECK_MINUTES = 15        # of each run, until the queue is empty
+NEWS_RECHECK_THREADS = 4
 
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 SEARCH_URL = "https://store.steampowered.com/search/results/"
@@ -628,26 +632,14 @@ def keep_reviews(fetched, prev):
 
 
 def _is_update_item(item):
-    """True if a news item looks like a game update/patch rather than a sale post.
-
-    Quick-fix improvements over the old title-only check:
-      * the `patchnotes` tag is still the strong positive signal (short-circuits),
-      * the body blurb (`contents`) is now scanned too — previously discarded because
-        the fetch used maxlength=1, so any patch whose *title* dodged the keyword list
-        was invisible (this is what made e.g. Cyberpunk read as "no updates"),
-      * exclusions are tightened to strong sale/marketing phrases + marketing feeds only,
-        so a patch post that merely mentions a sale in its body isn't dropped.
-    """
-    tags = item.get("tags") or []
-    if any(t in _UPDATE_TAGS for t in tags):
+    """True if a news item is one of the game's own posts and its title reads as an update."""
+    if item.get("feedname") not in _OWN_FEEDS:
+        return False
+    if "patchnotes" in (item.get("tags") or []):
         return True
-    feed = str(item.get("feedname", "")).lower()
-    if feed in _NOT_UPDATE_FEEDS:
-        return False
-    text = " ".join(str(item.get(k, "")) for k in ("title", "feedlabel", "contents")).lower()
-    if any(bad in text for bad in _NOT_UPDATE):
-        return False
-    return any(w in text for w in _UPDATE_WORDS)
+    title = str(item.get("title") or "")
+    return bool(_PATCH_TITLE.search(title)
+                or (_UPDATE_TITLE.search(title) and not _NOT_UPDATE_TITLE.search(title)))
 
 
 def last_update_from_news(appid):
@@ -656,11 +648,10 @@ def last_update_from_news(appid):
     cheap to refresh broadly. Returns a unix ts, None (no update posts found), or
     FAILED (no usable reply — the caller keeps the stored value).
 
-    maxlength=300 (was 1): the body blurb is now needed so _is_update_item() can match
-    on content, not just the title — the maxlength=1 truncation was the main reason real
-    patches were missed. 300 chars is enough for the keyword scan while keeping payloads
-    small; count=30 (was 20) gives a little more history headroom for chatty feeds."""
-    params = {"appid": appid, "count": 30, "maxlength": 300, "format": "json"}
+    `feeds` asks for the game's own posts only, so the 30 items aren't used up by press coverage
+    (30 articles hid every post of a popular game). Only titles are read: maxlength=1."""
+    params = {"appid": appid, "count": 30, "maxlength": 1, "format": "json",
+              "feeds": ",".join(_OWN_FEEDS)}
     if STEAM_API_KEY:
         params["key"] = STEAM_API_KEY
     data = get("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/",
@@ -671,6 +662,44 @@ def last_update_from_news(appid):
     items = data["appnews"].get("newsitems") or []
     stamps = [it.get("date") for it in items if _is_update_item(it) and it.get("date")]
     return max(stamps) if stamps else None
+
+
+def recheck_updates(processed, catalog, deadline):
+    """After a change of NEWS_RULE, look every stored update date up again under the new rule,
+    most-reviewed games first. A normal refresh would take ~3 weeks to reach them all. The queue
+    lives in catalog.json, so each run carries on where the last one stopped; a game scraped since
+    the change is already right and is dropped, and one that fails goes to the back."""
+    if catalog.get("news_rule") != NEWS_RULE:
+        dated = [r for r in processed.values() if r.get("last_update_ts")]
+        dated.sort(key=lambda r: -(r.get("review_count") or 0))
+        catalog.update(news_rule=NEWS_RULE, news_rule_at=int(time.time()),
+                       news_recheck=[r["appid"] for r in dated])
+    since = catalog.get("news_rule_at") or 0
+    queue = deque(a for a in catalog.get("news_recheck") or []
+                  if str(a) in processed and processed[str(a)].get("scraped_at", 0) < since)
+    if not queue:
+        catalog.pop("news_recheck", None)
+        return
+
+    def look_up(aid):
+        return FAILED if time.time() >= deadline else last_update_from_news(aid)
+
+    n = moved = 0
+    with ThreadPoolExecutor(max_workers=NEWS_RECHECK_THREADS) as ex:
+        while queue and time.time() < deadline:
+            batch = [queue.popleft() for _ in range(min(100, len(queue)))]
+            stamps = list(ex.map(look_up, batch))
+            for aid, ts in zip(batch, stamps):
+                if ts is FAILED:
+                    queue.append(aid)
+                    continue
+                n += 1
+                moved += processed[str(aid)].get("last_update_ts") != ts
+                processed[str(aid)]["last_update_ts"] = ts
+            if all(ts is FAILED for ts in stamps):
+                break                          # the News API isn't answering: next run
+    catalog["news_recheck"] = list(queue)
+    log(f"Update dates rechecked: {n} ({moved} changed), {len(queue)} to go")
 
 
 _DAY_FORMATS = ("%d %b, %Y", "%b %d, %Y", "%d %B, %Y", "%B %d, %Y")
@@ -1332,6 +1361,8 @@ def main():
             log(f"Budget capped by the job clock: {max(0, left) // 60} min, so the final save "
                 f"lands inside the job's {job_timeout}-min timeout")
             budget = max(0, left)
+    recheck_updates(processed, catalog,
+                    start + min(NEWS_RECHECK_MINUTES * 60, budget - TIME_BUFFER))
     last_commit = last_tick = time.time()
     n_new = n_ref = n_pend = n_shell = 0
 

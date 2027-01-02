@@ -56,7 +56,8 @@ def steam(reviews, news, appid=236390, descriptors=None):
 SENT = []
 ZERO = {"response": {"query_summary": {"total_positive": 0, "total_negative": 0}}}
 REAL = {"response": {"query_summary": {"total_positive": 600, "total_negative": 400}}}
-NEWS = {"appnews": {"newsitems": [{"date": 1792800000, "tags": ["patchnotes"]}]}}
+NEWS = {"appnews": {"newsitems": [{"date": 1792800000, "tags": ["patchnotes"],
+                                 "feedname": "steam_community_announcements"}]}}
 NO_NEWS = {"appnews": {"newsitems": []}}
 PREV = {"appid": 236390, "rating_pct": 71, "review_count": 792828, "last_update_ts": 1792000000}
 
