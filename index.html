@@ -1409,14 +1409,15 @@
         display:flex; flex-direction:column; gap:3px}
   .gmeta-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
   /* Bottom line of the panel: QTPD on the left, the active sort's value on the right. The right
-     half used to be empty space. */
-  .gmeta-bot{display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-height:1.45em}
+     half used to be empty space. On a phone's card a long value ("1,575,577 rev", "13d 03h 23m left")
+     does not fit beside QTPD: it takes the next line, still at the right, rather than run off the card. */
+  .gmeta-bot{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 6px; min-height:1.45em}
   .gq{font-family:var(--mono); font-size:13px; font-weight:600; color:var(--gold); white-space:nowrap}
   .gq.na{color:var(--muted-2); font-weight:400}
   /* Whatever the grid is currently sorted by, when the card doesn't already show it. Deliberately
      quieter than QTPD — this is corroboration for the ordering, not a second headline. */
   .gsortval{font-family:var(--mono); font-size:12.5px; color:var(--muted); white-space:nowrap; flex:none;
-        font-variant-numeric:tabular-nums}
+        margin-left:auto; font-variant-numeric:tabular-nums}
   .gsortval.na{color:var(--muted-2)}
   .gsvu{margin-left:4px; font-size:11px; color:var(--muted-2)}
   /* Top third of the current results by QTPD — the mark that used to be a gold ring around the
