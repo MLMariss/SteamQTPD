@@ -2977,6 +2977,10 @@ one width), hairlines between rows. The rules that keep it from growing boxes ag
 The first game starts at 269px down a 412px-wide phone instead of 402px, and the part that stays on screen
 is 101px instead of 110px. `test_layout.mjs` checks the widths from 320 to 1279px.
 
+A Grid card shows the value it is sorted by at the right of its QTPD line (`gridSortValueHTML()`). On a
+phone a long one (*1,575,577 rev*, *13d 03h 23m left*) does not fit there and takes the next line
+(`.gmeta-bot` wraps); it used to run off the card.
+
 **The filter row and its menus (desktop, Jan 2027).** Open, the filter panel was 1,014px tall on a 2K
 screen at 125% (2048×1152) and hid every game: it drew every option of ~35 filters at once, though a
 visitor changes two or three. From 1280px up (`body.fdesk`) the panel, the summary line and *Show

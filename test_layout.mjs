@@ -284,6 +284,23 @@ await p.click('#popover [data-sortk="price_final"]'); await p.click('#popover [d
 check(await p.evaluate(() => state.sortKey === "price_final" && state.sortDir === 1 && document.getElementById("sortBtn").textContent === "Sort: Price ↑"), "...and the button names the sort that was picked");
 await p.evaluate(() => { closePopover(); resetAll(); });
 
+console.log("\n== phone: the value a card is sorted by is never cut off (2 Jan 2027) ==");
+for (const w of [320, 360, 390, 412]) {
+  await p.setViewportSize({ width: w, height: 839 });
+  none(await p.evaluate(() => {
+    const cut = new Set();
+    for (const src of ["all", "recent"]) for (const k in SORT_LABELS) {
+      state.ratingSource = src; state.sortKey = k; render();
+      for (const v of document.querySelectorAll(".gcard .gsortval")) {
+        const line = v.parentElement.getBoundingClientRect(), r = v.getBoundingClientRect();
+        if (r.right > line.right + 1 || r.left < line.left - 1 || r.bottom > v.closest(".gcard").getBoundingClientRect().bottom) cut.add(`${SORT_LABELS[k]}: ${v.textContent}`);
+      }
+    }
+    resetAll(); return [...cut];
+  }), `${w}px: every sort`);
+}
+await p.setViewportSize(phone.viewport);
+
 console.log("\n== phone: Show filters opens where you are (49) ==");
 for (const y of [0, 60, 117, 130, 900, 3000]) {
   const r = await p.evaluate(async y => {
